@@ -3,149 +3,443 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#050403"/>
 <title>StudyFlow • Sign In</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
 <style>
+:root{
+  --gold:#d4af37; --gold-hi:#f5dc8a; --gold-lo:#8a6416;
+  --ink:#050403; --panel:rgba(14,11,7,.62);
+  --txt:#f7f1e3; --mu:#9a8d70; --dim:#4a3f2a;
+}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-html,body{height:100%;font-family:'DM Sans',sans-serif;}
+html,body{height:100%;}
 body{
-  background:#080a12;color:#eef0ff;
-  display:flex;align-items:center;justify-content:center;min-height:100vh;
+  font-family:'DM Sans',sans-serif;color:var(--txt);background:var(--ink);
+  min-height:100vh;overflow-x:hidden;
   background-image:
-    radial-gradient(ellipse 70% 60% at 20% 10%, rgba(79,70,229,.18) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(109,40,217,.14) 0%, transparent 60%);
+    radial-gradient(ellipse 60% 50% at 30% 40%, rgba(212,175,55,.10), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 90%, rgba(138,100,22,.12), transparent 70%);
 }
+::selection{background:rgba(212,175,55,.35);color:#fff;}
 
-.card{
-  width:100%;max-width:420px;
-  background:rgba(13,15,26,.95);
-  border:1px solid rgba(255,255,255,.09);
-  border-radius:24px;
-  padding:2.5rem 2rem;
-  box-shadow:0 25px 60px rgba(0,0,0,.5);
-  backdrop-filter:blur(20px);
-  margin:1rem;
-  animation:fadeUp .4s ease both;
-}
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+/* ── 3D stage ── */
+#stage{position:fixed;inset:0;z-index:0;display:block;}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 85% 75% at 50% 50%, transparent 40%, rgba(0,0,0,.85) 100%);}
+.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite;}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
 
-/* Logo */
-.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:1.75rem;}
-.logo-icon{
-  width:44px;height:44px;border-radius:13px;
-  background:linear-gradient(135deg,#4f46e5,#6d28d9);
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 0 20px rgba(129,140,248,.4);
-  font-size:1.3rem;
-}
-.logo-text{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-.03em;
-  background:linear-gradient(110deg,#fff 20%,#818cf8 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+/* ── Layout ── */
+.shell{position:relative;z-index:3;min-height:100vh;display:grid;
+  grid-template-columns:1.15fr minmax(360px,460px);align-items:center;
+  gap:3rem;padding:3rem clamp(1.25rem,5vw,5rem);}
 
-/* Heading */
-.heading{text-align:center;margin-bottom:2rem;}
-.heading h1{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:800;margin-bottom:.4rem;}
-.heading p{font-size:.85rem;color:#5a6480;line-height:1.6;}
+.hero{align-self:end;padding-bottom:4vh;max-width:560px;pointer-events:none;}
+.eyebrow{display:inline-flex;align-items:center;gap:.6rem;font-size:.7rem;font-weight:600;
+  letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;}
+.eyebrow::before{content:'';width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));}
+.hero h2{text-shadow:0 4px 30px rgba(0,0,0,.8);font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:clamp(2.6rem,5.4vw,4.8rem);line-height:.98;letter-spacing:-.01em;}
+.hero h2 em{font-style:italic;font-weight:500;
+  background:linear-gradient(100deg,var(--gold-hi) 0%,var(--gold) 45%,var(--gold-lo) 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{text-shadow:0 2px 14px rgba(0,0,0,.9);margin-top:1.25rem;color:var(--mu);font-size:.95rem;line-height:1.7;max-width:420px;}
 
-/* Google button */
-.google-btn{
-  width:100%;display:flex;align-items:center;justify-content:center;gap:12px;
-  padding:.85rem 1.5rem;
-  background:white;color:#1a1a2e;
-  border:none;border-radius:13px;
-  font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;
-  cursor:pointer;transition:all .2s;
-  box-shadow:0 2px 16px rgba(0,0,0,.25);
-  position:relative;overflow:hidden;
-}
-.google-btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.35);}
-.google-btn:active{transform:scale(.98);}
-.google-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
-.google-btn svg{width:20px;height:20px;flex-shrink:0;}
+/* ── Card ── */
+.card{position:relative;padding:2.6rem 2.2rem 2rem;border-radius:26px;
+  background:var(--panel);
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:0 40px 90px rgba(0,0,0,.65), inset 0 1px 0 rgba(245,220,138,.08);
+  animation:rise .9s cubic-bezier(.2,.8,.2,1) .15s both;}
+/* animated gold hairline border */
+.card::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:conic-gradient(from var(--ang,0deg),rgba(212,175,55,.08),rgba(245,220,138,.9),rgba(212,175,55,.08) 30%,rgba(212,175,55,.08) 60%,rgba(245,220,138,.6),rgba(212,175,55,.08));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spinBorder 8s linear infinite;pointer-events:none;}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false;}
+@keyframes spinBorder{to{--ang:360deg}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
 
-/* Spinner inside button */
-.spinner{
-  width:18px;height:18px;border-radius:50%;
-  border:2.5px solid rgba(26,26,46,.2);
-  border-top-color:#4f46e5;
-  animation:spin .7s linear infinite;
-  display:none;
-}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:2rem;}
+.logo-mark{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#f5dc8a,#d4af37 45%,#8a6416);
+  box-shadow:0 0 0 1px rgba(245,220,138,.4),0 10px 30px rgba(212,175,55,.35);}
+.logo-mark svg{width:24px;height:24px;}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:700;letter-spacing:.01em;}
+.logo-text span{color:var(--gold);}
+.tag{margin-left:auto;font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(212,175,55,.35);padding:.35rem .6rem;border-radius:99px;}
+
+.heading h1{font-family:'Cormorant Garamond',serif;font-size:2.1rem;font-weight:600;line-height:1.1;margin-bottom:.5rem;}
+.heading p{font-size:.86rem;color:var(--mu);line-height:1.65;margin-bottom:1.9rem;}
+
+/* Google button — dark/gold */
+.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:1rem 1.5rem;border-radius:14px;border:1px solid rgba(212,175,55,.45);
+  background:linear-gradient(180deg,#16120b,#0b0906);color:var(--txt);
+  font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;letter-spacing:.01em;
+  cursor:pointer;position:relative;overflow:hidden;isolation:isolate;
+  transition:transform .25s,border-color .25s,box-shadow .25s;}
+.google-btn::after{content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(110deg,transparent 30%,rgba(245,220,138,.22) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .8s;}
+.google-btn:hover{transform:translateY(-2px);border-color:var(--gold-hi);
+  box-shadow:0 14px 34px rgba(212,175,55,.22),0 0 0 4px rgba(212,175,55,.08);}
+.google-btn:hover::after{transform:translateX(120%);}
+.google-btn:active{transform:scale(.985);}
+.google-btn:disabled{opacity:.65;cursor:progress;transform:none;}
+.google-btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;}
+.g-ico{width:28px;height:28px;border-radius:8px;background:#fff;display:grid;place-items:center;flex-shrink:0;}
+.g-ico svg{width:17px;height:17px;}
+.spinner{width:18px;height:18px;border-radius:50%;border:2px solid rgba(212,175,55,.2);
+  border-top-color:var(--gold-hi);animation:spin .7s linear infinite;display:none;}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* Divider */
-.divider{display:flex;align-items:center;gap:.75rem;margin:1.5rem 0;}
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07);}
-.divider span{font-size:.72rem;color:#2e3450;white-space:nowrap;}
+.divider{display:flex;align-items:center;gap:.8rem;margin:1.8rem 0 1.1rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.25),transparent);}
+.divider span{font-size:.62rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);}
 
-/* Features */
-.features{display:flex;flex-direction:column;gap:.6rem;}
-.feat{display:flex;align-items:center;gap:10px;padding:.6rem .75rem;
-  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);
-  border-radius:10px;font-size:.8rem;color:#5a6480;}
-.feat-icon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.85rem;}
-.feat-icon.v{background:rgba(52,211,153,.12);}
-.feat-icon.p{background:rgba(129,140,248,.12);}
-.feat-icon.a{background:rgba(251,191,36,.12);}
+.features{display:grid;gap:.55rem;}
+.feat{display:flex;align-items:center;gap:12px;padding:.7rem .85rem;border-radius:12px;
+  background:rgba(212,175,55,.03);border:1px solid rgba(212,175,55,.09);
+  font-size:.82rem;color:#c8bb9c;transition:background .25s,border-color .25s,transform .25s;}
+.feat:hover{background:rgba(212,175,55,.07);border-color:rgba(212,175,55,.25);transform:translateX(3px);}
+.feat-icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;
+  background:linear-gradient(145deg,rgba(245,220,138,.18),rgba(138,100,22,.12));border:1px solid rgba(212,175,55,.2);}
+.feat-icon svg{width:15px;height:15px;stroke:var(--gold-hi);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
-/* Footer */
-.footer{text-align:center;margin-top:1.5rem;font-size:.72rem;color:#2e3450;line-height:1.7;}
-.footer a{color:#818cf8;text-decoration:none;}
-.footer a:hover{text-decoration:underline;}
+.footer{text-align:center;margin-top:1.6rem;font-size:.72rem;color:var(--dim);line-height:1.8;}
+.footer a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(212,175,55,.3);}
+.footer a:hover{color:var(--gold-hi);border-color:var(--gold-hi);}
 
-/* Error toast */
-.err-toast{
-  display:none;
-  background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.25);
-  color:#f87171;border-radius:10px;padding:.65rem 1rem;
-  font-size:.8rem;text-align:center;margin-bottom:1rem;
-  animation:fadeUp .2s ease;
+.err-toast{display:none;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);
+  color:#fca5a5;border-radius:12px;padding:.7rem 1rem;font-size:.8rem;text-align:center;margin-bottom:1rem;}
+
+/* warp flash on success */
+.flash{position:fixed;inset:0;z-index:10;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.95),rgba(212,175,55,.6) 30%,rgba(5,4,3,1) 75%);
+  transition:opacity .9s ease;}
+.flash.on{opacity:1;}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;gap:1.5rem;padding:2rem 1rem;align-content:center;}
+  .hero{align-self:auto;padding:36vh 0 0;text-align:center;margin:0 auto;}
+  .hero p{display:none;}
+  .hero .eyebrow{justify-content:center;}
+  .hero p{margin-inline:auto;}
+  .card{max-width:460px;width:100%;margin:0 auto;}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.card::before,.grain{animation:none!important;}
 }
 </style>
+<link rel="stylesheet" href="theme-gold.css">
 </head>
 <body>
 
-<div class="card">
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div class="flash" id="flash"></div>
 
-  <div class="logo">
-    <div class="logo-icon">⚡</div>
-    <span class="logo-text">StudyFlow</span>
+<main class="shell">
+  <section class="hero">
+    <div class="eyebrow">StudyFlow · Gold Edition</div>
+    <h2>Where focus<br>turns into <em>gold.</em></h2>
+    <p>Your materials, your AI study partner and your study circle — refined into one quiet, beautiful place to do your best work.</p>
+  </section>
+
+  <div class="card">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#120e06" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+      </div>
+      <span class="logo-text">Study<span>Flow</span></span>
+      <span class="tag">Members</span>
+    </div>
+
+    <div class="heading">
+      <h1>Welcome back</h1>
+      <p>Sign in with your Google account to enter your study dashboard.</p>
+    </div>
+
+    <div class="err-toast" id="errToast" role="alert"></div>
+
+    <button class="google-btn" id="googleBtn" onclick="signInWithGoogle()">
+      <span class="g-ico">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+      </span>
+      <span id="btnText">Continue with Google</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+
+    <div class="divider"><span>Included</span></div>
+
+    <div class="features">
+      <div class="feat"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg></div>Every study material &amp; resource, curated</div>
+      <div class="feat"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg></div>AI study assistant powered by Groq</div>
+      <div class="feat"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>Group chat &amp; private messaging</div>
+    </div>
+
+    <div class="footer">
+      By signing in you agree to our <a href="terms.html">Terms of Service</a><br>
+      Only Google sign-in is supported
+    </div>
   </div>
+</main>
 
-  <div class="heading">
-    <h1>Welcome Back</h1>
-    <p>Sign in with your Google account to access your study dashboard</p>
-  </div>
+<!-- ═════════════ Three.js scene: golden astrolabe ═════════════ -->
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-  <div class="err-toast" id="errToast"></div>
+const canvas = document.getElementById("stage");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  <button class="google-btn" id="googleBtn" onclick="signInWithGoogle()">
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-    </svg>
-    <span id="btnText">Continue with Google</span>
-    <div class="spinner" id="spinner"></div>
-  </button>
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+} catch (e) { console.warn("WebGL unavailable, using CSS background"); canvas.remove(); }
 
-  <div class="divider"><span>what you get</span></div>
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x050403, 1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
-  <div class="features">
-    <div class="feat"><div class="feat-icon v">📚</div>Access all study materials & resources</div>
-    <div class="feat"><div class="feat-icon p">🤖</div>AI study assistant powered by Groq</div>
-    <div class="feat"><div class="feat-icon a">👥</div>Group chat & private messaging</div>
-  </div>
+  const scene  = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x050403, 0.045);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, 0, 11);
 
-  <div class="footer">
-    By signing in you agree to our
-    <a href="terms.html">Terms of Service</a><br>
-    Only Google sign-in is supported
-  </div>
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
-</div>
+  // Gold materials
+  const gold = new THREE.MeshPhysicalMaterial({ color: 0xd4af37, metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  const goldBrushed = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 1, roughness: 0.42 });
+  const goldDark = new THREE.MeshStandardMaterial({ color: 0x8a6416, metalness: 1, roughness: 0.35 });
+  const blackGlass = new THREE.MeshPhysicalMaterial({ color: 0x2a1c08, metalness: 0.85, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.55, flatShading: true });
 
+  // Group — positioned left on desktop, centered on mobile
+  const rig = new THREE.Group();
+  scene.add(rig);
+
+  // Core: faceted obsidian crystal wrapped in a gold wire cage
+  const coreGeo = new THREE.IcosahedronGeometry(1.25, 0);
+  const core = new THREE.Mesh(coreGeo, blackGlass);
+  rig.add(core);
+  const cage = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.32, 0)),
+    new THREE.LineBasicMaterial({ color: 0xf5dc8a, transparent: true, opacity: 0.9 })
+  );
+  rig.add(cage);
+  // inner glow
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffd86b }));
+  rig.add(glow);
+  const light = new THREE.PointLight(0xffcf6b, 30, 12, 2);
+  rig.add(light);
+
+  // Astrolabe rings
+  const rings = [];
+  const ringSpec = [
+    { r: 2.2, t: 0.045, mat: gold,        tilt: [0.3, 0, 0.2],  speed: [0.25, 0.1, 0] },
+    { r: 2.75, t: 0.03, mat: goldBrushed, tilt: [1.2, 0.4, 0],  speed: [0, 0.18, 0.12] },
+    { r: 3.35, t: 0.06, mat: goldDark,    tilt: [-0.6, 0.9, 0.3], speed: [0.08, 0, -0.14] },
+  ];
+  ringSpec.forEach((s, i) => {
+    const g = new THREE.Group();
+    g.rotation.set(...s.tilt);
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(s.r, s.t, 24, 220), s.mat);
+    g.add(torus);
+    // tick marks around ring, like an astrolabe scale
+    const ticks = 72;
+    const tickGeo = new THREE.BoxGeometry(0.018, i === 2 ? 0.22 : 0.14, 0.018);
+    const inst = new THREE.InstancedMesh(tickGeo, goldBrushed, ticks);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(1,1,1);
+    for (let k = 0; k < ticks; k++) {
+      const a = (k / ticks) * Math.PI * 2;
+      const len = k % 6 === 0 ? 1.8 : 1;
+      p.set(Math.cos(a) * (s.r - 0.12), Math.sin(a) * (s.r - 0.12), 0);
+      q.setFromAxisAngle(new THREE.Vector3(0,0,1), a + Math.PI/2);
+      sc.set(1, len, 1);
+      m.compose(p, q, sc); inst.setMatrixAt(k, m);
+    }
+    g.add(inst);
+    // orbiting bead
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(i === 1 ? 0.09 : 0.12, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffe7a3 }));
+    bead.userData = { r: s.r, phase: i * 2.1, speed: 0.6 - i * 0.12 };
+    g.add(bead);
+    rig.add(g);
+    rings.push({ g, s, bead });
+  });
+
+  // Floating gold "pages" — thin plates drifting around (study motif)
+  const plates = [];
+  const plateGeo = new THREE.BoxGeometry(0.42, 0.56, 0.012);
+  for (let i = 0; i < 14; i++) {
+    const mesh = new THREE.Mesh(plateGeo, i % 3 ? goldBrushed : gold);
+    const rad = 4 + Math.random() * 3.5, a = Math.random() * Math.PI * 2;
+    mesh.position.set(Math.cos(a) * rad, (Math.random() - 0.5) * 5, Math.sin(a) * rad - 2);
+    mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    mesh.userData = { a, rad, y: mesh.position.y, spd: 0.03 + Math.random() * 0.05, spin: (Math.random() - 0.5) * 0.6 };
+    scene.add(mesh); plates.push(mesh);
+  }
+
+  // Gold dust
+  const N = 2600;
+  const pos = new Float32Array(N * 3), seeds = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const r = 2 + Math.pow(Math.random(), 0.7) * 16;
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    pos[i*3] = r * Math.sin(ph) * Math.cos(th);
+    pos[i*3+1] = r * Math.cos(ph) * 0.6;
+    pos[i*3+2] = r * Math.sin(ph) * Math.sin(th) - 3;
+    seeds[i] = Math.random();
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  dustGeo.setAttribute("seed", new THREE.BufferAttribute(seeds, 1));
+  const dustMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uWarp: { value: 0 } },
+    vertexShader: `
+      attribute float seed; uniform float uTime, uPR, uWarp; varying float vA;
+      void main(){
+        vec3 p = position;
+        float t = uTime * (0.15 + seed * 0.25);
+        p.y += sin(t + seed * 40.0) * 0.35;
+        p.x += cos(t * 0.8 + seed * 20.0) * 0.25;
+        p.z += uWarp * 18.0 * seed;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = (1.2 + seed * 2.6) * uPR * (14.0 / -mv.z) * (1.0 + uWarp * 2.0);
+        vA = 0.35 + 0.65 * abs(sin(uTime * (0.6 + seed) + seed * 60.0));
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vA;
+      void main(){
+        float d = length(gl_PointCoord - 0.5);
+        float a = smoothstep(0.5, 0.0, d);
+        vec3 c = mix(vec3(0.83,0.62,0.18), vec3(1.0,0.92,0.65), a);
+        gl_FragColor = vec4(c, a * vA);
+      }`
+  });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  scene.add(dust);
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0x2a1f0f, 0.6));
+  const key = new THREE.DirectionalLight(0xfff1cc, 2.2); key.position.set(5, 6, 8); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xd4af37, 1.6); rim.position.set(-6, -2, -4); scene.add(rim);
+
+  // Post
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.85, 0.6, 0.72);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  // Resize / layout
+  function layout() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    composer.setSize(w, h);
+    bloom.setSize(w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const mobile = w < 900;
+    rig.position.set(mobile ? 0 : -3.0, mobile ? 3.1 : 1.15, 0);
+    rig.scale.setScalar(mobile ? 0.5 : 0.82);
+  }
+  addEventListener("resize", layout); layout();
+
+  // Pointer parallax
+  const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+  addEventListener("pointermove", e => {
+    target.x = (e.clientX / innerWidth - 0.5) * 2;
+    target.y = (e.clientY / innerHeight - 0.5) * 2;
+  });
+
+  // Warp state, triggered on sign-in
+  let warp = 0, warpTarget = 0, boost = 1;
+  window.__sfWarp = (on) => { warpTarget = on ? 1 : 0; };
+  window.__sfSpin = (v) => { boost = v; };
+
+  const clock = new THREE.Clock();
+  let spinMul = 1;
+  function frame() {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    const motion = reduced ? 0.15 : 1;
+    spinMul += (boost - spinMul) * 0.04;
+    warp += (warpTarget - warp) * 0.035;
+
+    cur.x += (target.x - cur.x) * 0.04;
+    cur.y += (target.y - cur.y) * 0.04;
+    camera.position.x = cur.x * 0.8;
+    camera.position.y = -cur.y * 0.5;
+    camera.position.z = 11 - warp * 6;
+    camera.lookAt(rig.position.x * 0.35, rig.position.y * 0.35, 0);
+
+    const k = dt * motion * spinMul;
+    core.rotation.y += k * 0.3; core.rotation.x += k * 0.12;
+    cage.rotation.copy(core.rotation);
+    glow.scale.setScalar(1 + Math.sin(t * 2) * 0.06);
+    light.intensity = 26 + Math.sin(t * 2) * 6 + warp * 60;
+
+    rings.forEach(({ g, s, bead }) => {
+      g.rotation.x += s.speed[0] * k; g.rotation.y += s.speed[1] * k; g.rotation.z += s.speed[2] * k;
+      const a = t * bead.userData.speed * motion * spinMul + bead.userData.phase;
+      bead.position.set(Math.cos(a) * bead.userData.r, Math.sin(a) * bead.userData.r, 0);
+    });
+
+    plates.forEach(p => {
+      const u = p.userData;
+      u.a += u.spd * dt * motion;
+      p.position.x = Math.cos(u.a) * u.rad;
+      p.position.z = Math.sin(u.a) * u.rad - 2;
+      p.position.y = u.y + Math.sin(t * 0.5 + u.rad) * 0.3;
+      p.rotation.x += u.spin * dt * motion; p.rotation.y += u.spin * 0.7 * dt * motion;
+    });
+
+    dust.rotation.y = t * 0.012 * motion;
+    dustMat.uniforms.uTime.value = t * motion;
+    dustMat.uniforms.uWarp.value = warp;
+    bloom.strength = 0.85 + warp * 1.4;
+
+    composer.render();
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) clock.getDelta(); });
+}
+</script>
+
+<!-- ═════════════ Firebase auth (logic unchanged) ═════════════ -->
 <script type="module">
 import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
@@ -165,39 +459,49 @@ const auth     = getAuth(app);
 const db       = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
+async function upsertUser(user) {
+  const userRef  = doc(db, "users", user.uid);
+  const existing = await getDoc(userRef);
+  if (!existing.exists()) {
+    await setDoc(userRef, {
+      uid:          user.uid,
+      email:        user.email || "",
+      displayName:  user.displayName || user.email.split("@")[0],
+      name:         user.displayName || user.email.split("@")[0],
+      photoURL:     user.photoURL || "",
+      createdAt:    serverTimestamp(),
+      lastActive:   serverTimestamp(),
+      isOnline:     true,
+      messagesSent: 0,
+      streak:       0,
+      score:        0
+    });
+  } else {
+    // Returning user — update safe fields only (never premium)
+    await setDoc(userRef, {
+      displayName: user.displayName || existing.data().displayName || "",
+      name:        user.displayName || existing.data().name || "",
+      photoURL:    user.photoURL || existing.data().photoURL || "",
+      lastActive:  serverTimestamp(),
+      isOnline:    true
+    }, { merge: true });
+  }
+}
+
+// Gold warp transition, then go to dashboard
+function enterDashboard() {
+  window.__sfWarp?.(true);
+  window.__sfSpin?.(6);
+  setTimeout(() => document.getElementById("flash").classList.add("on"), 450);
+  setTimeout(() => { location.href = "index.html"; }, 1300);
+}
+
 // If already signed in AND we're not mid-sign-in, go to dashboard
 let signingIn = false;
 onAuthStateChanged(auth, async user => {
-  if(user && !signingIn) {
-    // Update presence for returning users who bypass the sign-in button
-    try {
-      const userRef = doc(db, "users", user.uid);
-      const existing = await getDoc(userRef);
-      if (!existing.exists()) {
-        await setDoc(userRef, {
-          uid: user.uid,
-          email: user.email || "",
-          displayName: user.displayName || user.email.split("@")[0],
-          name: user.displayName || user.email.split("@")[0],
-          photoURL: user.photoURL || "",
-          createdAt: serverTimestamp(),
-          lastActive: serverTimestamp(),
-          isOnline: true,
-          messagesSent: 0,
-          streak: 0,
-          score: 0
-        });
-      } else {
-        await setDoc(userRef, {
-          displayName: user.displayName || existing.data().displayName || "",
-          name: user.displayName || existing.data().name || "",
-          photoURL: user.photoURL || existing.data().photoURL || "",
-          lastActive: serverTimestamp(),
-          isOnline: true
-        }, { merge: true });
-      }
-    } catch(e) { console.error("presence update:", e); }
-    location.href = "index.html";
+  if (user && !signingIn) {
+    try { await upsertUser(user); } catch (e) { console.error("presence update:", e); }
+    enterDashboard();
   }
 });
 
@@ -210,54 +514,23 @@ function setLoading(on) {
   document.getElementById("googleBtn").disabled = on;
   document.getElementById("btnText").textContent = on ? "Signing in…" : "Continue with Google";
   document.getElementById("spinner").style.display = on ? "block" : "none";
+  window.__sfSpin?.(on ? 3 : 1);
 }
 
-window.signInWithGoogle = async function() {
+window.signInWithGoogle = async function () {
   signingIn = true;
   setLoading(true);
   document.getElementById("errToast").style.display = "none";
   try {
     const result = await signInWithPopup(auth, provider);
-    const user   = result.user;
-
-    // Create or update user doc — only safe fields, no premium
-    const userRef  = doc(db, "users", user.uid);
-    const existing = await getDoc(userRef);
-
-    if (!existing.exists()) {
-      // Brand new user — create doc
-      await setDoc(userRef, {
-        uid:         user.uid,
-        email:       user.email || "",
-        displayName: user.displayName || user.email.split("@")[0],
-        name:        user.displayName || user.email.split("@")[0],
-        photoURL:    user.photoURL || "",
-        createdAt:   serverTimestamp(),
-        lastActive:  serverTimestamp(),
-        isOnline:    true,
-        messagesSent: 0,
-        streak:      0,
-        score:       0
-      });
-    } else {
-      // Returning user — update safe fields only
-      await setDoc(userRef, {
-        displayName: user.displayName || existing.data().displayName || "",
-        name:        user.displayName || existing.data().name || "",
-        photoURL:    user.photoURL || existing.data().photoURL || "",
-        lastActive:  serverTimestamp(),
-        isOnline:    true
-      }, { merge: true });
-    }
-
-    location.href = "index.html";
-
-  } catch(err) {
+    await upsertUser(result.user);
+    enterDashboard();
+  } catch (err) {
     signingIn = false;
     setLoading(false);
     // User closed popup — don't show error
-    if(err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") return;
-    if(err.code === "auth/popup-blocked") {
+    if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") return;
+    if (err.code === "auth/popup-blocked") {
       showError("Popup was blocked. Please allow popups for this site and try again.");
     } else {
       showError("Sign-in failed: " + (err.message || "Unknown error"));

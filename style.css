@@ -1,25 +1,25 @@
 /* style.css - Global shared styles for StudyFlow */
 
 :root {
-  --bg: #f8fafc;
-  --sidebar: #ffffff;
-  --text: #1e293b;
-  --text-sec: #64748b;
-  --card: #ffffff;
-  --border: #e2e8f0;
-  --primary: #6366f1;
-  --success: #22c55e;
-  --danger: #ef4444;
-  --accent: #a855f7;
+  --bg: #070605;
+  --sidebar: #0c0a07;
+  --text: #f7f1e3;
+  --text-sec: #8a7f68;
+  --card: #110e09;
+  --border: rgba(212,175,55,.14);
+  --primary: #d4af37;
+  --success: #34d399;
+  --danger: #f87171;
+  --accent: #b8860b;
 }
 
-[data-theme="dark"] {
-  --bg: #0f172a;
-  --sidebar: #1e293b;
-  --text: #f8fafc;
-  --text-sec: #94a3b8;
-  --card: #1e293b;
-  --border: #334155;
+[data-theme="light"] {
+  --bg: #faf6ec;
+  --sidebar: #ffffff;
+  --text: #1a140a;
+  --text-sec: #6b5e44;
+  --card: #ffffff;
+  --border: #eadfc4;
 }
 
 * {
@@ -113,6 +113,6 @@ h1 {
 }
 
 .btn:disabled {
-  background: #cbd5e1;
+  background: #3d3320;
   cursor: not-allowed;
 }

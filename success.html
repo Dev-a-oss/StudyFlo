@@ -10,10 +10,10 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
 :root{
-  --primary:#818cf8;--primary-deep:#4f46e5;--primary-glow:rgba(129,140,248,.22);
-  --bg:#080a12;--surface:#0d0f1a;
+  --primary:#d4af37;--primary-deep:#b8860b;--primary-glow:rgba(212,175,55,.22);
+  --bg:#080705;--surface:#110e09;
   --card:rgba(255,255,255,.04);--card-border:rgba(255,255,255,.08);--border:rgba(255,255,255,.07);
-  --txt:#eef0ff;--txt-muted:#5a6480;--txt-dim:#2e3450;
+  --txt:#f7f1e3;--txt-muted:#8a7f68;--txt-dim:#3d3320;
   --green:#34d399;--amber:#fbbf24;--red:#f87171;
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
@@ -30,8 +30,8 @@ body{
 body::before{
   content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
-    radial-gradient(ellipse 70% 60% at 50% 40%, rgba(79,70,229,.2) 0%, transparent 65%),
-    radial-gradient(ellipse 50% 40% at 15% 0%,  rgba(109,40,217,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 60% at 50% 40%, rgba(184,134,11,.2) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 40% at 15% 0%,  rgba(138,100,22,.12) 0%, transparent 60%),
     radial-gradient(ellipse 40% 30% at 85% 100%,rgba(251,191,36,.07) 0%, transparent 60%);
 }
 
@@ -48,7 +48,7 @@ body::before{
 /* Card */
 .card{
   position:relative;z-index:10;
-  background:rgba(13,15,26,.9);
+  background:rgba(17,14,9,.9);
   border:1px solid rgba(251,191,36,.2);
   border-radius:28px;
   padding:3rem 2.5rem 2.5rem;
@@ -164,15 +164,15 @@ body::before{
 .btn-dashboard{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   width:100%;padding:.85rem 1.5rem;border-radius:14px;border:none;
-  background:linear-gradient(135deg,#4f46e5,#6d28d9);color:white;
+  background:linear-gradient(135deg,#b8860b,#8a6416);color:white;
   font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;
   cursor:pointer;text-decoration:none;
   transition:transform .18s,box-shadow .18s;
-  box-shadow:0 4px 18px rgba(79,70,229,.4);
+  box-shadow:0 4px 18px rgba(184,134,11,.4);
   animation:slideUp .5s ease .55s both;
 }
 .btn-dashboard i{width:16px;height:16px;}
-.btn-dashboard:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(79,70,229,.6);}
+.btn-dashboard:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(184,134,11,.6);}
 
 /* User info pill */
 .user-pill{
@@ -185,6 +185,7 @@ body::before{
 }
 .user-pill i{width:13px;height:13px;}
 </style>
+<link rel="stylesheet" href="theme-gold.css">
 </head>
 <body>
 
@@ -267,7 +268,7 @@ const G = id => document.getElementById(id);
 // ── FLOATING PARTICLES ──
 function spawnParticles(){
   const container = G("particles");
-  const colors    = ["rgba(251,191,36,.5)","rgba(129,140,248,.4)","rgba(52,211,153,.35)","rgba(255,255,255,.2)"];
+  const colors    = ["rgba(251,191,36,.5)","rgba(212,175,55,.4)","rgba(52,211,153,.35)","rgba(255,255,255,.2)"];
   for(let i=0;i<22;i++){
     const p   = document.createElement("div");
     p.className = "p";
@@ -306,7 +307,7 @@ function setStatus(text, type="loading"){
 // ── CONFETTI BURST ──
 function fireConfetti(){
   const end = Date.now() + 2200;
-  const colors = ["#818cf8","#fbbf24","#34d399","#ffffff","#4f46e5"];
+  const colors = ["#d4af37","#fbbf24","#34d399","#ffffff","#b8860b"];
   (function frame(){
     confetti({ particleCount:4, angle:60,  spread:55, origin:{x:0,y:.65}, colors });
     confetti({ particleCount:4, angle:120, spread:55, origin:{x:1,y:.65}, colors });
