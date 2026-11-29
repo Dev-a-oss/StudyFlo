@@ -11,17 +11,21 @@
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="app-shell.css">
 <link rel="stylesheet" href="theme-gold.css">
+<script src="customize.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
 /* ── Layout ── */
-.row{display:grid;gap:1.1rem;margin-bottom:1.1rem;}
-.row-top{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);}
-.row-feed{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);grid-auto-flow:row dense;}
+.board > *{grid-column:span 12;}
+.w-focus{grid-column:span 7!important;} .w-streak{grid-column:span 5!important;}
+.w-tasks,.w-week,.w-exams{grid-column:span 4!important;}
+.w-library,.w-chat{grid-column:span 6!important;}
+.board > [hidden]{display:none!important;}
 
 /* ── Membership note ── */
-.member{display:none;align-items:center;gap:1rem;padding:.85rem 1.1rem .85rem 1.25rem;margin-bottom:1.1rem;
+.member{display:none;align-items:center;gap:1rem;padding:.85rem 1.1rem .85rem 1.25rem;margin-bottom:var(--gap);
   border-radius:16px;border:1px solid var(--line2);
-  background:linear-gradient(100deg,rgba(212,175,55,.12),rgba(212,175,55,.02) 60%);}
+  background:linear-gradient(100deg,rgba(var(--acc),.12),rgba(var(--acc),.02) 60%);}
 .member.show{display:flex;}
 .member p{flex:1;font-size:.9rem;color:#d9cdb1;}
 .member strong{color:var(--gold-hi);font-weight:600;}
@@ -34,9 +38,9 @@
 .focus{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2rem;padding:1.6rem 1.8rem 1.8rem;}
 .dial{position:relative;width:clamp(200px,22vw,250px);aspect-ratio:1;}
 .dial svg{width:100%;height:100%;transform:rotate(-90deg);}
-.dial .track{stroke:rgba(212,175,55,.1);}
-.dial .ticks{stroke:rgba(212,175,55,.28);}
-.dial .prog{stroke:url(#goldGrad);stroke-linecap:round;transition:stroke-dashoffset .6s linear;filter:drop-shadow(0 0 6px rgba(212,175,55,.45));}
+.dial .track{stroke:rgba(var(--acc),.1);}
+.dial .ticks{stroke:rgba(var(--acc),.28);}
+.dial .prog{stroke:url(#goldGrad);stroke-linecap:round;transition:stroke-dashoffset .6s linear;filter:drop-shadow(0 0 6px rgba(var(--acc),.45));}
 .dial-in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;}
 .clock{font:600 clamp(2.8rem,5vw,3.6rem)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em;}
 .clock-sub{font-size:.78rem;color:var(--mu);margin-top:.4rem;}
@@ -45,15 +49,15 @@
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);margin-bottom:1.1rem;max-width:340px;}
 .seg button{border:0;background:none;cursor:pointer;padding:.45rem .2rem;border-radius:9px;font-size:.78rem;font-weight:600;color:var(--mu);transition:all .2s;line-height:1.2;}
 .seg button small{display:block;font-size:.66rem;font-weight:500;opacity:.75;}
-.seg button[aria-pressed="true"]{background:rgba(212,175,55,.16);color:var(--gold-hi);}
+.seg button[aria-pressed="true"]{background:rgba(var(--acc),.16);color:var(--gold-hi);}
 .seg button:focus-visible{outline:2px solid var(--gold-hi);}
 .ctrls{display:flex;gap:.6rem;flex-wrap:wrap;}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 1.2rem;border-radius:12px;
   font-size:.88rem;font-weight:600;cursor:pointer;border:1px solid var(--line2);background:transparent;transition:all .2s;text-decoration:none;}
 .btn:hover{border-color:var(--gold);color:var(--gold-hi);}
 .btn-gold{border:0;color:#120e06;min-width:130px;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));
-  box-shadow:0 10px 26px rgba(212,175,55,.22);}
-.btn-gold:hover{color:#120e06;transform:translateY(-1px);box-shadow:0 14px 32px rgba(212,175,55,.32);}
+  box-shadow:0 10px 26px rgba(var(--acc),.22);}
+.btn-gold:hover{color:#120e06;transform:translateY(-1px);box-shadow:0 14px 32px rgba(var(--acc),.32);}
 .btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
 .sessions{margin-top:1.1rem;font-size:.8rem;color:var(--mu);display:flex;align-items:center;gap:.5rem;}
 .pips{display:flex;gap:4px;}
@@ -67,8 +71,9 @@
 .streak-l{font-size:.95rem;color:#d9cdb1;}
 .streak-note{font-size:.82rem;color:var(--mu);margin-top:.5rem;min-height:1.3em;}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:1.1rem 0 .2rem;}
+.cal-sum{font-size:.78rem;color:var(--mu);margin:.6rem 0 1rem;}
 .cal em{font-style:normal;font-size:.68rem;color:var(--dim);text-align:center;}
-.cal span{height:26px;border-radius:7px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.08);}
+.cal span{height:clamp(26px,3.2vw,38px);border-radius:8px;background:rgba(var(--acc),.06);border:1px solid rgba(var(--acc),.08);}
 .cal span.on{background:linear-gradient(145deg,var(--gold-hi),var(--gold-deep));border-color:transparent;}
 .cal span.today{outline:1px solid var(--gold);outline-offset:2px;}
 .cal-legend{display:flex;justify-content:space-between;font-size:.7rem;color:var(--dim);}
@@ -84,12 +89,12 @@
 /* ── Lists ── */
 .list{list-style:none;padding:0 .6rem .7rem;}
 .item{display:flex;align-items:center;gap:.85rem;padding:.7rem .75rem;border-radius:12px;transition:background .15s;}
-.item:hover{background:rgba(212,175,55,.045);}
+.item:hover{background:rgba(var(--acc),.045);}
 .ftype{width:40px;height:46px;flex:none;border-radius:8px;display:grid;place-items:center;position:relative;
   background:linear-gradient(160deg,#211a0e,#140f08);border:1px solid var(--line2);
   font-size:.6rem;font-weight:700;letter-spacing:.04em;color:var(--gold);}
 .ftype::after{content:'';position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:0 8px 0 4px;
-  background:linear-gradient(225deg,var(--bg) 50%,rgba(212,175,55,.35) 50%);}
+  background:linear-gradient(225deg,var(--bg) 50%,rgba(var(--acc),.35) 50%);}
 .i-main{flex:1;min-width:0;}
 .i-title{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .i-meta{font-size:.76rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -102,7 +107,7 @@
 .when{font-size:.72rem;color:var(--dim);white-space:nowrap;align-self:flex-start;padding-top:.15rem;}
 .empty{padding:1.6rem 1.35rem 2rem;color:var(--mu);font-size:.88rem;}
 .empty a{color:var(--gold);}
-.skel{height:52px;margin:.35rem .75rem;border-radius:12px;background:linear-gradient(90deg,rgba(212,175,55,.04),rgba(212,175,55,.09),rgba(212,175,55,.04));
+.skel{height:52px;margin:.35rem .75rem;border-radius:12px;background:linear-gradient(90deg,rgba(var(--acc),.04),rgba(var(--acc),.09),rgba(var(--acc),.04));
   background-size:200% 100%;animation:sh 1.4s infinite;}
 @keyframes sh{to{background-position:-200% 0}}
 
@@ -112,21 +117,115 @@
   border:1px solid var(--line);background:var(--panel);transition:border-color .2s,transform .2s,background .2s;}
 .sc:hover,.sc:focus-visible{border-color:var(--line2);transform:translateY(-2px);background:var(--panel2);outline:none;}
 .sc-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--gold-hi);
-  background:rgba(212,175,55,.08);border:1px solid var(--line);}
+  background:rgba(var(--acc),.08);border:1px solid var(--line);}
 .sc b{font-size:.9rem;font-weight:600;display:block;}
 .sc span{font-size:.76rem;color:var(--mu);}
 
+/* ── Header tools ── */
+.kbd-btn{display:inline-flex;align-items:center;gap:.6rem;height:42px;padding:0 .9rem 0 .8rem;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--mu);font-size:.84rem;transition:color .15s,border-color .15s;}
+.kbd-btn:hover,.kbd-btn:focus-visible{color:var(--txt);border-color:var(--line2);outline:none;}
+kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px solid var(--line2);color:var(--gold-hi);background:rgba(var(--acc),.06);}
+
+/* ── Ambience ── */
+.amb{display:flex;align-items:center;gap:.6rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);flex-wrap:wrap;}
+.amb-l{font-size:.78rem;color:var(--mu);display:flex;align-items:center;gap:.35rem;}
+.amb-opts{display:flex;gap:.3rem;flex-wrap:wrap;}
+.amb-opts button{min-height:34px;padding:0 .7rem;border-radius:99px;border:1px solid var(--line);background:none;cursor:pointer;font-size:.76rem;color:var(--mu);}
+.amb-opts button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-hi);background:rgba(var(--acc),.1);}
+.amb input[type=range]{width:84px;accent-color:var(--gold);}
+
+/* ── Tasks ── */
+.tasks{display:flex;flex-direction:column;}
+.task-add{display:flex;gap:.5rem;padding:0 1.35rem .8rem;}
+.task-add input,.exam-add input{flex:1;min-height:42px;padding:0 .85rem;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.35);
+  color:var(--txt);font:16px var(--sans);outline:none;}
+.task-add input:focus,.exam-add input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--acc),.1);}
+.task-add input::placeholder,.exam-add input::placeholder{color:var(--dim);}
+.add-btn{width:42px;height:42px;flex:none;border-radius:11px;border:0;cursor:pointer;color:#120e06;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));}
+.add-btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.task-list{list-style:none;padding:0 .7rem;max-height:248px;overflow-y:auto;}
+.task{display:flex;align-items:center;gap:.7rem;padding:.5rem .65rem;border-radius:10px;}
+.task:hover{background:rgba(var(--acc),.04);}
+.task input{appearance:none;width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid var(--line2);cursor:pointer;display:grid;place-items:center;transition:all .2s;}
+.task input:checked{background:var(--gold);border-color:var(--gold);}
+.task input:checked::after{content:'';width:5px;height:9px;border:solid #120e06;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);}
+.task input:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.task span{flex:1;font-size:.88rem;overflow-wrap:anywhere;}
+.task.done span{color:var(--dim);text-decoration:line-through;}
+.x-btn{width:30px;height:30px;flex:none;border:0;border-radius:8px;background:none;color:var(--dim);cursor:pointer;opacity:0;display:grid;place-items:center;}
+.task:hover .x-btn,.exam:hover .x-btn,.x-btn:focus-visible{opacity:1;}
+.x-btn:hover{color:var(--bad);}
+@media (hover:none){.x-btn{opacity:.7;}}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1.35rem 1rem;margin-top:auto;font-size:.76rem;color:var(--mu);}
+.foot button{border:0;background:none;color:var(--gold);cursor:pointer;font-size:.76rem;}
+.foot button:hover{color:var(--gold-hi);}
+.meter{height:4px;border-radius:4px;background:rgba(var(--acc),.1);margin:0 1.35rem;overflow:hidden;}
+.meter i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));transition:width .5s;}
+
+/* ── Week chart ── */
+.week-body{padding:0 1.35rem 1.2rem;}
+.week-sum{display:flex;gap:1.6rem;margin-bottom:1rem;}
+.week-sum b{display:block;font:600 1.6rem/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;}
+.week-sum span{font-size:.74rem;color:var(--mu);}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5rem;align-items:end;height:130px;}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.35rem;}
+.bar i{width:100%;max-width:30px;min-height:3px;border-radius:6px 6px 3px 3px;background:rgba(var(--acc),.14);transition:height .6s cubic-bezier(.2,.8,.2,1);position:relative;}
+.bar.has i{background:linear-gradient(180deg,var(--gold-hi),var(--gold-deep));}
+.bar.today i{box-shadow:0 0 0 1px var(--gold-hi),0 0 16px rgba(var(--acc),.35);}
+.bar small{font-size:.68rem;color:var(--dim);}
+.bar.today small{color:var(--gold-hi);}
+.bar[data-m]:hover::before{content:attr(data-m);font-size:.68rem;color:var(--gold-hi);}
+
+/* ── Exams ── */
+.exam-add{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:.5rem;padding:0 1.35rem .8rem;}
+.exam-add #examName{grid-column:1 / -1;}
+.exam-add input[type=date]{color-scheme:dark;font-size:15px;}
+.exam-list{list-style:none;padding:0 .7rem .6rem;}
+.exam{display:flex;align-items:center;gap:.85rem;padding:.55rem .65rem;border-radius:10px;}
+.exam:hover{background:rgba(var(--acc),.04);}
+.days{width:52px;flex:none;text-align:center;line-height:1;}
+.days b{display:block;font:600 1.6rem/1 var(--serif);color:var(--gold-hi);font-variant-numeric:lining-nums tabular-nums;}
+.days span{font-size:.64rem;color:var(--mu);}
+.exam.soon .days b{color:#fca5a5;}
+.exam.past{opacity:.5;}
+
+/* ── Command palette ── */
+.cmd-scrim{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:12vh 1rem 1rem;}
+.cmd-scrim.on{display:flex;}
+.cmd{width:min(600px,100%);border-radius:18px;background:#0d0b08;border:1px solid var(--line2);box-shadow:0 40px 100px rgba(0,0,0,.7);overflow:hidden;animation:pop .18s ease;}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+.cmd-in{display:flex;align-items:center;gap:.7rem;padding:0 1.1rem;border-bottom:1px solid var(--line);}
+.cmd-in input{flex:1;height:56px;border:0;background:none;outline:none;color:var(--txt);font:16px var(--sans);}
+.cmd-in input::placeholder{color:var(--dim);}
+.cmd ul{list-style:none;max-height:min(380px,55vh);overflow-y:auto;padding:.4rem;}
+.cmd li{display:flex;align-items:center;gap:.75rem;padding:.65rem .8rem;border-radius:10px;cursor:pointer;font-size:.9rem;color:#d9cdb1;}
+.cmd li small{margin-left:auto;font-size:.72rem;color:var(--dim);}
+.cmd li[aria-selected="true"]{background:rgba(var(--acc),.12);color:var(--gold-hi);}
+.cmd li .g{width:58px;flex:none;font-size:.72rem;color:var(--dim);}
+.cmd-empty{padding:1.2rem;color:var(--mu);font-size:.88rem;}
+.help{width:min(440px,100%);padding:1.4rem 1.5rem;}
+.help h2{font:600 1.5rem var(--serif);margin-bottom:.8rem;}
+.help dl{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1rem;align-items:center;font-size:.88rem;color:#d9cdb1;}
+.help dt{text-align:right;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:500;padding:.7rem 1.1rem;border-radius:12px;
+  background:#15110b;border:1px solid var(--line2);font-size:.86rem;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:all .3s;pointer-events:none;}
+.toast.on{opacity:1;transform:translateX(-50%);}
+@media (max-width:760px){ .kbd-btn{display:none;}}
+
 @media (max-width:1100px){
-  .row-top{grid-template-columns:1fr;}
+  .w-focus,.w-streak{grid-column:span 12!important;}
+  .w-tasks,.w-week{grid-column:span 6!important;} .w-exams{grid-column:span 12!important;}
   .shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
 @media (max-width:760px){
-  .row-feed{grid-template-columns:1fr;}
+  .w-tasks,.w-week,.w-exams,.w-library,.w-chat{grid-column:span 12!important;}
   .focus{grid-template-columns:1fr;justify-items:center;text-align:center;padding:1.4rem 1.2rem 1.6rem;gap:1.2rem;}
   .focus-side p{margin-inline:auto;}
   .ctrls,.sessions{justify-content:center;}
   .shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .head-actions .icon-btn{display:none;}
+  .head-actions .icon-btn:not(#custOpen){display:none;}
 }
 @media (max-width:420px){
   .stat b{font-size:1.45rem;}
@@ -179,6 +278,8 @@
       <p class="lede" id="lede">Loading your study space…</p>
     </div>
     <div class="head-actions">
+      <button type="button" class="kbd-btn" id="cmdOpen" aria-label="Open command palette"><i data-lucide="search"></i>Search or jump<kbd id="kbdHint">Ctrl K</kbd></button>
+      <button type="button" class="icon-btn" id="custOpen" aria-label="Customize dashboard"><i data-lucide="sliders-horizontal"></i></button>
       <a href="dm.html" class="icon-btn" aria-label="Messages"><i data-lucide="mail"></i><span class="dot" id="dmDot" hidden></span></a>
       <a href="assistant.html" class="icon-btn" aria-label="AI Assistant"><i data-lucide="sparkles"></i></a>
       <a href="profile.html" class="av" id="topAv" aria-label="Your profile" style="width:42px;height:42px"></a>
@@ -192,13 +293,13 @@
   </div>
 
   <!-- Focus + Streak -->
-  <section class="row row-top">
-    <div class="card focus" aria-labelledby="focusTitle">
+  <div class="board" id="board">
+    <section class="card focus w-focus" data-widget="focus" data-name="Focus timer" aria-labelledby="focusTitle">
       <div class="dial">
         <svg viewBox="0 0 120 120" aria-hidden="true">
           <defs>
             <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f5dc8a"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6416"/>
+              <stop offset="0" style="stop-color:var(--gold-hi)"/><stop offset=".55" style="stop-color:var(--gold)"/><stop offset="1" style="stop-color:var(--gold-lo)"/>
             </linearGradient>
           </defs>
           <circle class="ticks" cx="60" cy="60" r="56" fill="none" stroke-width="2.5" stroke-dasharray="0.6 5.26"/>
@@ -224,47 +325,108 @@
           <button type="button" class="btn" id="resetBtn"><i data-lucide="rotate-ccw"></i>Reset</button>
         </div>
         <div class="sessions"><span class="pips" id="pips"></span><span id="sessText">No focus sessions yet today</span></div>
+        <div class="amb" role="group" aria-label="Ambient sound">
+          <span class="amb-l"><i data-lucide="headphones"></i>Ambience</span>
+          <span class="amb-opts" id="ambOpts">
+            <button type="button" data-snd="off" aria-pressed="true">Off</button>
+            <button type="button" data-snd="rain" aria-pressed="false">Rain</button>
+            <button type="button" data-snd="brown" aria-pressed="false">Brown noise</button>
+            <button type="button" data-snd="waves" aria-pressed="false">Waves</button>
+          </span>
+          <input type="range" id="ambVol" min="0" max="1" step="0.05" value="0.5" aria-label="Ambience volume">
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card streak">
+    <section class="card streak w-streak" data-widget="streak" data-name="Streak &amp; stats">
       <div class="streak-top">
         <span class="streak-n" id="streakN">–</span>
         <span class="streak-l" id="streakL">day streak</span>
       </div>
       <div class="streak-note" id="streakNote">&nbsp;</div>
       <div class="cal" id="cal" aria-label="Days you studied, last week and this week"></div>
+      <div class="cal-sum" id="calSum"></div>
       <div class="stats">
         <div class="stat"><b id="upN">–</b><span>Your uploads</span></div>
         <div class="stat"><b id="msgN">–</b><span>Messages sent</span></div>
         <div class="stat"><b id="onN">–</b><span><i class="live"></i>Online now</span></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Feeds -->
-  <section class="row row-feed">
-    <div class="card">
+    <section class="card tasks w-tasks" data-widget="tasks" data-name="Today's tasks" aria-labelledby="tasksTitle">
+      <div class="card-hd"><h2 id="tasksTitle">Today's tasks</h2><span class="more" id="taskCount" style="color:var(--mu)"></span></div>
+      <form class="task-add" id="taskForm" autocomplete="off">
+        <input id="taskInput" maxlength="140" placeholder="Add a task and press Enter" aria-label="New task">
+        <button class="add-btn" aria-label="Add task"><i data-lucide="plus"></i></button>
+      </form>
+      <div class="meter" aria-hidden="true"><i id="taskMeter"></i></div>
+      <ul class="task-list" id="taskList"></ul>
+      <div class="foot"><span id="taskFoot"></span><button type="button" id="taskClear" hidden>Clear completed</button></div>
+    </section>
+
+    <section class="card w-week" data-widget="week" data-name="Focus this week" aria-labelledby="weekTitle">
+      <div class="card-hd"><h2 id="weekTitle">Focus this week</h2></div>
+      <div class="week-body">
+        <div class="week-sum">
+          <div><b id="weekTotal">0m</b><span>Total, last 7 days</span></div>
+          <div><b id="weekAvg">0m</b><span>Daily average</span></div>
+        </div>
+        <div class="bars" id="bars" role="img" aria-label="Focus minutes per day"></div>
+      </div>
+    </section>
+
+    <section class="card w-exams" data-widget="exams" data-name="Exam countdown" aria-labelledby="examTitle">
+      <div class="card-hd"><h2 id="examTitle">Exam countdown</h2></div>
+      <form class="exam-add" id="examForm" autocomplete="off">
+        <input id="examName" maxlength="60" placeholder="Exam or deadline" aria-label="Exam name" required>
+        <input id="examDate" type="date" aria-label="Exam date" required>
+        <button class="add-btn" aria-label="Add exam"><i data-lucide="plus"></i></button>
+      </form>
+      <ul class="exam-list" id="examList"></ul>
+    </section>
+
+    <section class="card w-library" data-widget="library" data-name="New in the library">
       <div class="card-hd"><h2>New in the library</h2><a href="resources.html" class="more">All resources <i data-lucide="arrow-right"></i></a></div>
       <ul class="list" id="matList"><li class="skel"></li><li class="skel"></li><li class="skel"></li></ul>
-    </div>
-    <div class="card">
+    </section>
+    <section class="card w-chat" data-widget="chat" data-name="Group chat">
       <div class="card-hd"><h2>Group chat</h2><a href="chat.html" class="more">Open chat <i data-lucide="arrow-right"></i></a></div>
       <ul class="list" id="chatList"><li class="skel"></li><li class="skel"></li><li class="skel"></li></ul>
-    </div>
-  </section>
+    </section>
 
-  <!-- Shortcuts -->
-  <section class="shortcuts" aria-label="Shortcuts">
+    <section class="shortcuts" data-widget="shortcuts" data-name="Shortcuts" aria-label="Shortcuts">
     <a class="sc" href="upload.html"><span class="sc-ico"><i data-lucide="upload"></i></span><span><b>Share notes</b><span>Upload a file</span></span></a>
     <a class="sc" href="resources.html"><span class="sc-ico"><i data-lucide="search"></i></span><span><b>Find material</b><span>Search the library</span></span></a>
     <a class="sc" href="assistant.html"><span class="sc-ico"><i data-lucide="sparkles"></i></span><span><b>Ask the AI</b><span>Explain, quiz, summarise</span></span></a>
     <a class="sc" href="community.html"><span class="sc-ico"><i data-lucide="users"></i></span><span><b>Community</b><span>Groups &amp; shout-outs</span></span></a>
     <a class="sc" href="games.html"><span class="sc-ico"><i data-lucide="gamepad-2"></i></span><span><b>Study break</b><span>Five quick games</span></span></a>
   </section>
+  </div>
 
 </div>
 </main>
+
+<div class="cmd-scrim" id="cmdScrim">
+  <div class="cmd" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="cmd-in"><i data-lucide="search"></i><input id="cmdInput" placeholder="Type a command, page, or a new task…" aria-controls="cmdList" aria-autocomplete="list" role="combobox" aria-expanded="true"><kbd>Esc</kbd></div>
+    <ul id="cmdList" role="listbox"></ul>
+  </div>
+</div>
+<div class="cmd-scrim" id="helpScrim">
+  <div class="cmd help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Keyboard shortcuts</h2>
+    <dl>
+      <dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Command palette</dd>
+      <dt><kbd>/</kbd></dt><dd>Command palette</dd>
+      <dt><kbd>S</kbd></dt><dd>Start or pause the focus timer</dd>
+      <dt><kbd>R</kbd></dt><dd>Reset the timer</dd>
+      <dt><kbd>N</kbd></dt><dd>New task</dd>
+      <dt><kbd>C</kbd></dt><dd>Customize</dd>
+      <dt><kbd>?</kbd></dt><dd>This list</dd>
+    </dl>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ═════════ Data (Firebase) ═════════ -->
 <script type="module">
@@ -272,7 +434,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, getDocs, updateDoc, collection, query, orderBy, limit,
-  onSnapshot, where, serverTimestamp, arrayUnion
+  onSnapshot, where, serverTimestamp, arrayUnion, increment
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const app = initializeApp({
@@ -350,6 +512,9 @@ function renderStreak(days) {
     s.title = d.toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" }) + (set.has(k) ? " — studied" : "");
     cal.appendChild(s);
   }
+  let seen = 0;
+  for (let i = 0; i < 14; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (set.has(dayKey(d))) seen++; }
+  $("calSum").textContent = `Studied ${seen} of the last 14 days`;
   return n;
 }
 
@@ -375,9 +540,10 @@ onAuthStateChanged(auth, async user => {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
   addEventListener("pagehide", () => { updateDoc(ref, { isOnline:false, lastActive:serverTimestamp() }).catch(() => {}); });
 
-  // User doc: streak, messages, premium
+  // User doc: streak, messages, premium, planner, prefs
+  let ud = {};
   try {
-    const ud = (await getDoc(ref)).data() || {};
+    ud = (await getDoc(ref)).data() || {};
     const days = Array.isArray(ud.loginDates) ? ud.loginDates.slice() : [];
     if (!days.includes(today)) days.push(today);
     const streak = renderStreak(days);
@@ -390,6 +556,7 @@ onAuthStateChanged(auth, async user => {
                           : premium ? "Premium member. Everything is unlocked."
                           : "Here's what's happening in your study space.";
   } catch (e) { console.error("user doc:", e); $("lede").textContent = "Here's what's happening in your study space."; }
+  initPlanner(ref, ud);
 
   // Uploads by this user
   getDocs(query(collection(db, "materials"), where("uid", "==", user.uid)))
@@ -451,6 +618,152 @@ function preview(m) {
   if (m.gif) return "Sent a GIF";
   return m.text || "";
 }
+// ═════════ Planner: tasks, exams, focus log, synced appearance ═════════
+// Everything is stored on the user's own document (users/{uid}) and mirrored
+// to localStorage so it shows instantly and survives a flaky connection.
+const LS = {
+  get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const uid8 = () => Math.random().toString(36).slice(2, 10);
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200);
+}
+window.SFToast = toast;
+
+let userRef = null, tasks = [], exams = [], focusLog = {};
+
+const saveTasks = debounce(() => { LS.set("sf-tasks", tasks); userRef && updateDoc(userRef, { todo: tasks }).catch(e => console.warn("tasks:", e)); }, 500);
+const saveExams = debounce(() => { LS.set("sf-exams", exams); userRef && updateDoc(userRef, { exams }).catch(e => console.warn("exams:", e)); }, 500);
+
+function renderTasks() {
+  const list = $("taskList"), done = tasks.filter(t => t.done).length;
+  list.innerHTML = tasks.length ? tasks.map(t => `
+    <li class="task ${t.done ? "done" : ""}" data-id="${esc(t.id)}">
+      <input type="checkbox" ${t.done ? "checked" : ""} aria-label="Mark “${esc(t.text)}” ${t.done ? "not done" : "done"}">
+      <span>${esc(t.text)}</span>
+      <button class="x-btn" aria-label="Delete “${esc(t.text)}”"><i data-lucide="x"></i></button>
+    </li>`).join("") : `<li class="empty" style="padding:.6rem .65rem 1rem">Nothing planned yet. What's one thing you'll finish today?</li>`;
+  $("taskCount").textContent = tasks.length ? `${done} of ${tasks.length}` : "";
+  $("taskMeter").style.width = tasks.length ? (done / tasks.length * 100) + "%" : "0";
+  $("taskFoot").textContent = !tasks.length ? "" : done === tasks.length ? "All done. Well earned." : `${tasks.length - done} left`;
+  $("taskClear").hidden = !done;
+  icons();
+}
+function addTask(text) {
+  text = (text || "").trim().slice(0, 140);
+  if (!text) return false;
+  if (tasks.length >= 40) { toast("You have 40 tasks — clear some first."); return false; }
+  tasks.push({ id: uid8(), text, done: false, at: Date.now() });
+  renderTasks(); saveTasks(); return true;
+}
+$("taskForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (addTask($("taskInput").value)) $("taskInput").value = "";
+});
+$("taskList").addEventListener("click", e => {
+  const li = e.target.closest(".task"); if (!li) return;
+  const t = tasks.find(x => x.id === li.dataset.id); if (!t) return;
+  if (e.target.matches("input")) { t.done = e.target.checked; t.doneAt = t.done ? Date.now() : null; renderTasks(); saveTasks(); }
+  else if (e.target.closest(".x-btn")) { tasks = tasks.filter(x => x !== t); renderTasks(); saveTasks(); }
+});
+$("taskClear").addEventListener("click", () => { tasks = tasks.filter(t => !t.done); renderTasks(); saveTasks(); });
+
+function daysUntil(iso) {
+  const d = new Date(iso + "T00:00:00"), now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((d - now) / 864e5);
+}
+function renderExams() {
+  const list = $("examList");
+  exams.sort((a, b) => a.date.localeCompare(b.date));
+  list.innerHTML = exams.length ? exams.map(x => {
+    const n = daysUntil(x.date);
+    const cls = n < 0 ? "past" : n <= 3 ? "soon" : "";
+    const lbl = n < 0 ? "done" : n === 0 ? "today" : n === 1 ? "day" : "days";
+    const when = new Date(x.date + "T00:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    return `<li class="exam ${cls}" data-id="${esc(x.id)}">
+      <span class="days"><b>${n < 0 ? "✓" : n === 0 ? "0" : n}</b><span>${lbl}</span></span>
+      <div class="i-main"><div class="i-title">${esc(x.name)}</div><div class="i-meta">${esc(when)}</div></div>
+      <button class="x-btn" aria-label="Remove ${esc(x.name)}"><i data-lucide="x"></i></button>
+    </li>`;
+  }).join("") : `<li class="empty" style="padding:.4rem .65rem 1rem">Add an exam or deadline to see how many days you have left.</li>`;
+  icons();
+}
+$("examDate").min = dayKey(new Date());
+$("examForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("examName").value.trim().slice(0, 60), date = $("examDate").value;
+  if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  if (exams.length >= 20) { toast("That's 20 exams — remove a past one first."); return; }
+  exams.push({ id: uid8(), name, date });
+  $("examName").value = ""; $("examDate").value = "";
+  renderExams(); saveExams();
+});
+$("examList").addEventListener("click", e => {
+  const li = e.target.closest(".exam"); if (!li || !e.target.closest(".x-btn")) return;
+  exams = exams.filter(x => x.id !== li.dataset.id); renderExams(); saveExams();
+});
+
+function fmtMin(m) { return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? (m % 60) + "m" : ""}`.trim() : `${m}m`; }
+function renderWeek() {
+  const days = [], letters = ["S","M","T","W","T","F","S"];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+  const vals = days.map(d => +focusLog[dayKey(d)] || 0);
+  const max = Math.max(60, ...vals), total = vals.reduce((a, b) => a + b, 0);
+  $("weekTotal").textContent = fmtMin(total);
+  $("weekAvg").textContent = fmtMin(Math.round(total / 7));
+  $("bars").innerHTML = days.map((d, i) => `<div class="bar ${vals[i] ? "has" : ""} ${i === 6 ? "today" : ""}" data-m="${vals[i] ? fmtMin(vals[i]) : ""}"
+      title="${d.toLocaleDateString([], { weekday: "long" })}: ${fmtMin(vals[i])}"><i style="height:${Math.max(2, vals[i] / max * 100)}%"></i><small>${letters[d.getDay()]}</small></div>`).join("");
+  $("bars").setAttribute("aria-label", `Focus minutes, last 7 days: ${days.map((d, i) => `${d.toLocaleDateString([], { weekday: "short" })} ${vals[i]}`).join(", ")}`);
+}
+document.addEventListener("sf:focus", e => {
+  const m = e.detail.minutes, k = dayKey(new Date());
+  focusLog[k] = (+focusLog[k] || 0) + m;
+  // keep the last 60 days only
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 60);
+  Object.keys(focusLog).forEach(d => { if (d < dayKey(cutoff)) delete focusLog[d]; });
+  LS.set("sf-focuslog", focusLog); renderWeek();
+  toast(`+${m} min of focus logged`);
+  userRef && updateDoc(userRef, { [`focusLog.${k}`]: increment(m) }).catch(err => console.warn("focus log:", err));
+});
+
+// Load local copies first so widgets appear immediately
+tasks = LS.get("sf-tasks", []); exams = LS.get("sf-exams", []); focusLog = LS.get("sf-focuslog", {});
+renderTasks(); renderExams(); renderWeek();
+
+function initPlanner(ref, ud) {
+  userRef = ref;
+  if (Array.isArray(ud.todo)) tasks = ud.todo.filter(t => t && typeof t.text === "string").slice(0, 40);
+  // completed tasks from previous days are tidied away
+  const startToday = new Date(); startToday.setHours(0,0,0,0);
+  const before = tasks.length;
+  tasks = tasks.filter(t => !(t.done && t.doneAt && t.doneAt < startToday.getTime()));
+  if (tasks.length !== before) saveTasks();
+  if (Array.isArray(ud.exams)) exams = ud.exams.filter(x => x && x.name && /^\d{4}-\d{2}-\d{2}$/.test(x.date)).slice(0, 20);
+  if (ud.focusLog && typeof ud.focusLog === "object") {
+    // merge: take the larger value per day (local may hold minutes not yet synced)
+    for (const [k, v] of Object.entries(ud.focusLog)) focusLog[k] = Math.max(+v || 0, +focusLog[k] || 0);
+  }
+  LS.set("sf-tasks", tasks); LS.set("sf-exams", exams); LS.set("sf-focuslog", focusLog);
+  renderTasks(); renderExams(); renderWeek();
+
+  // Appearance follows the user across devices (photo backgrounds stay local)
+  if (window.SFPrefs) {
+    SFPrefs.adoptRemote(ud.prefs);
+    const push = debounce(p => {
+      const { t, accent, bg, dim, blur, font, density, widgets } = p;
+      updateDoc(ref, { prefs: { t, accent, bg, dim, blur, font, density, widgets } })
+        .then(() => { SFPrefs.synced = true; const el = document.getElementById("sfpSync"); if (el) el.textContent = "Saved to your account"; })
+        .catch(e => console.warn("prefs:", e));
+    }, 800);
+    SFPrefs.on(push);
+    SFPrefs.synced = true;
+  }
+}
+window.SFPlanner = { addTask, focusTaskInput: () => { const i = $("taskInput"); i.scrollIntoView({ block: "center", behavior: "smooth" }); i.focus({ preventScroll: true }); } };
+
 function watchChat(myUid) {
   const list = $("chatList");
   onSnapshot(query(collection(db, "messages"), orderBy("timestamp", "desc"), limit(12)), snap => {
@@ -520,7 +833,7 @@ function watchChat(myUid) {
   function finish() {
     clearInterval(tick); tick = null; left = 0; draw();
     const wasFocus = !/break/i.test(mode);
-    if (wasFocus) { setDone(getDone() + 1); drawSessions(); }
+    if (wasFocus) { setDone(getDone() + 1); drawSessions(); logFocus(total); }
     chime();
     if ("Notification" in window && Notification.permission === "granted") {
       new Notification("StudyFlow", { body: wasFocus ? "Focus session complete. Time for a break." : "Break's over. Ready to focus?", icon: "icons/icon-192.png" });
@@ -538,16 +851,182 @@ function watchChat(myUid) {
     endAt = Date.now() + left * 1000;
     tick = setInterval(step, 250); setRunning(true); draw();
   });
-  document.getElementById("resetBtn").addEventListener("click", () => {
+  function logFocus(secs) {
+    const min = Math.floor(secs / 60);
+    if (min >= 1) document.dispatchEvent(new CustomEvent("sf:focus", { detail: { minutes: min } }));
+  }
+  function reset() {
+    if (tick) step();
+    if (!/break/i.test(mode)) logFocus(total - left);   // count focused time even if stopped early
     clearInterval(tick); tick = null; left = total; draw(); setRunning(false);
-  });
+  }
+  document.getElementById("resetBtn").addEventListener("click", reset);
+  window.SFTimer = {
+    toggle: () => startBtn.click(), reset,
+    preset: min => segBtns.find(b => +b.dataset.min === min)?.click()
+  };
   segBtns.forEach(b => b.addEventListener("click", () => {
     segBtns.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    if (tick) step();
+    if (!/break/i.test(mode) && left < total) logFocus(total - left);
     clearInterval(tick); tick = null;
     total = left = +b.dataset.min * 60; mode = b.dataset.name;
     draw(); setRunning(false);
   }));
   draw(); drawSessions();
+}
+</script>
+
+<!-- ═════════ Ambience (generated in the browser, no audio files) ═════════ -->
+<script>
+{
+  let ctx = null, master = null, nodes = [], current = "off";
+  const btns = [...document.querySelectorAll("#ambOpts button")], vol = document.getElementById("ambVol");
+  try { vol.value = localStorage.getItem("sf-amb-vol") ?? vol.value; } catch {}
+
+  function noiseBuffer(kind) {
+    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch); let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+        else d[i] = w;
+      }
+    }
+    return buf;
+  }
+  function stop() { nodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch {} }); nodes = []; }
+  function play(kind) {
+    stop(); current = kind;
+    btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.snd === kind)));
+    if (kind === "off") return;
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    if (!master) { master = ctx.createGain(); master.connect(ctx.destination); }
+    master.gain.setTargetAtTime(+vol.value * 0.6, ctx.currentTime, 0.3);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(kind === "rain" ? "white" : "brown"); src.loop = true;
+    const g = ctx.createGain(); g.gain.value = 0;
+    if (kind === "rain") {
+      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7000;
+      src.connect(hp); hp.connect(lp); lp.connect(g);
+      g.gain.setTargetAtTime(0.35, ctx.currentTime, 0.8);
+      // soft flutter so it feels like rain rather than static
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.23; lg.gain.value = 0.06;
+      lfo.connect(lg); lg.connect(g.gain); lfo.start(); nodes.push(lfo, lg, hp, lp);
+    } else if (kind === "brown") {
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
+      src.connect(lp); lp.connect(g); g.gain.setTargetAtTime(0.9, ctx.currentTime, 0.8); nodes.push(lp);
+    } else {
+      // waves: low noise swelling every ~9 seconds
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100;
+      src.connect(lp); lp.connect(g); g.gain.value = 0.45;
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.11; lg.gain.value = 0.42;
+      lfo.connect(lg); lg.connect(g.gain);
+      const flo = ctx.createOscillator(), fg = ctx.createGain(); flo.frequency.value = 0.11; fg.gain.value = 500;
+      flo.connect(fg); fg.connect(lp.frequency); lfo.start(); flo.start(); nodes.push(lfo, lg, flo, fg, lp);
+    }
+    g.connect(master); src.start(); nodes.push(src, g);
+  }
+  btns.forEach(b => b.addEventListener("click", () => play(b.dataset.snd)));
+  vol.addEventListener("input", () => {
+    try { localStorage.setItem("sf-amb-vol", vol.value); } catch {}
+    if (master) master.gain.setTargetAtTime(+vol.value * 0.6, ctx.currentTime, 0.1);
+  });
+  window.SFAmbience = { play, get current() { return current; } };
+}
+</script>
+
+<!-- ═════════ Command palette + keyboard shortcuts ═════════ -->
+<script>
+{
+  const scrim = document.getElementById("cmdScrim"), input = document.getElementById("cmdInput"), list = document.getElementById("cmdList");
+  const help = document.getElementById("helpScrim");
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  document.getElementById("kbdHint").textContent = isMac ? "⌘ K" : "Ctrl K";
+  const go = href => () => { location.href = href; };
+  const P = () => window.SFPrefs;
+  const base = [
+    { g: "Go to", t: "Resources", run: go("resources.html") },
+    { g: "Go to", t: "Upload a file", run: go("upload.html") },
+    { g: "Go to", t: "AI Assistant", run: go("assistant.html") },
+    { g: "Go to", t: "Group chat", run: go("chat.html") },
+    { g: "Go to", t: "Messages", run: go("dm.html") },
+    { g: "Go to", t: "Community", run: go("community.html") },
+    { g: "Go to", t: "Study break games", run: go("games.html") },
+    { g: "Go to", t: "Profile", run: go("profile.html") },
+    { g: "Go to", t: "Settings", run: go("settings.html") },
+    { g: "Go to", t: "Premium", run: go("premium.html") },
+    { g: "Go to", t: "Help & FAQ", run: go("faq.html") },
+    { g: "Timer", t: "Start / pause focus timer", k: "S", run: () => window.SFTimer?.toggle() },
+    { g: "Timer", t: "Reset timer", k: "R", run: () => window.SFTimer?.reset() },
+    { g: "Timer", t: "25 minute focus", run: () => window.SFTimer?.preset(25) },
+    { g: "Timer", t: "50 minute deep work", run: () => window.SFTimer?.preset(50) },
+    { g: "Timer", t: "5 minute break", run: () => window.SFTimer?.preset(5) },
+    { g: "Sound", t: "Ambience: rain", run: () => window.SFAmbience?.play("rain") },
+    { g: "Sound", t: "Ambience: brown noise", run: () => window.SFAmbience?.play("brown") },
+    { g: "Sound", t: "Ambience: waves", run: () => window.SFAmbience?.play("waves") },
+    { g: "Sound", t: "Ambience: off", run: () => window.SFAmbience?.play("off") },
+    { g: "Tasks", t: "New task", k: "N", run: () => window.SFPlanner?.focusTaskInput() },
+    { g: "Look", t: "Customize dashboard", k: "C", run: () => P()?.openPanel() },
+    ...Object.entries(window.SFPrefs?.ACCENTS || {}).map(([k, a]) => ({ g: "Look", t: `Accent: ${a.name}`, run: () => P().set({ accent: k }) })),
+    ...Object.entries(window.SFPrefs?.BACKGROUNDS || {}).filter(([k]) => k !== "image").map(([k, n]) => ({ g: "Look", t: `Background: ${n}`, run: () => P().set({ bg: k }) })),
+    { g: "Help", t: "Keyboard shortcuts", k: "?", run: () => openHelp() }
+  ];
+  let items = [], sel = 0, last = null;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function score(t, q) {
+    t = t.toLowerCase(); if (!q) return 1;
+    if (t.includes(q)) return 3 - t.indexOf(q) / 100;
+    let i = 0; for (const ch of t) if (ch === q[i]) i++;   // in-order letters, e.g. "tmr" → timer
+    return i === q.length ? 1 : 0;
+  }
+  function render() {
+    const q = input.value.trim().toLowerCase();
+    items = base.map(c => ({ ...c, s: score(c.g + " " + c.t, q) })).filter(c => c.s > 0).sort((a, b) => b.s - a.s);
+    if (q) items.push({ g: "Tasks", t: `Add task “${input.value.trim().slice(0, 80)}”`, run: () => window.SFPlanner?.addTask(input.value) && window.SFToast?.("Task added") });
+    sel = Math.min(sel, Math.max(0, items.length - 1));
+    list.innerHTML = items.length ? items.map((c, i) =>
+      `<li role="option" id="cmd${i}" aria-selected="${i === sel}" data-i="${i}"><span class="g">${esc(c.g)}</span>${esc(c.t)}${c.k ? `<small><kbd>${esc(c.k)}</kbd></small>` : ""}</li>`).join("")
+      : `<li class="cmd-empty">No matches</li>`;
+    input.setAttribute("aria-activedescendant", items.length ? "cmd" + sel : "");
+    list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }
+  function run(i) { const c = items[i]; if (!c) return; close(); setTimeout(c.run, 10); }
+  function open() { last = document.activeElement; scrim.classList.add("on"); input.value = ""; sel = 0; render(); input.focus(); }
+  function close() { scrim.classList.remove("on"); last?.focus?.(); }
+  function openHelp() { last = document.activeElement; help.classList.add("on"); help.querySelector(".help").setAttribute("tabindex", "-1"); help.querySelector(".help").focus(); }
+  function closeHelp() { help.classList.remove("on"); last?.focus?.(); }
+
+  input.addEventListener("input", () => { sel = 0; render(); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % Math.max(1, items.length); render(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = (sel - 1 + items.length) % Math.max(1, items.length); render(); }
+    else if (e.key === "Enter") { e.preventDefault(); run(sel); }
+    else if (e.key === "Escape") close();
+  });
+  list.addEventListener("click", e => { const li = e.target.closest("[data-i]"); if (li) run(+li.dataset.i); });
+  list.addEventListener("mousemove", e => { const li = e.target.closest("[data-i]"); if (li && +li.dataset.i !== sel) { sel = +li.dataset.i; render(); } });
+  scrim.addEventListener("click", e => { if (e.target === scrim) close(); });
+  help.addEventListener("click", e => { if (e.target === help) closeHelp(); });
+  document.getElementById("cmdOpen").addEventListener("click", open);
+  document.getElementById("custOpen").addEventListener("click", () => P()?.openPanel());
+
+  addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); scrim.classList.contains("on") ? close() : open(); return; }
+    if (e.key === "Escape") { if (help.classList.contains("on")) closeHelp(); return; }
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || scrim.classList.contains("on") || document.querySelector(".sfp.on")) return;
+    const k = e.key.toLowerCase();
+    if (k === "/") { e.preventDefault(); open(); }
+    else if (e.key === "?") { e.preventDefault(); openHelp(); }
+    else if (k === "s") { e.preventDefault(); window.SFTimer?.toggle(); }
+    else if (k === "r") { e.preventDefault(); window.SFTimer?.reset(); }
+    else if (k === "n") { e.preventDefault(); window.SFPlanner?.focusTaskInput(); }
+    else if (k === "c") { e.preventDefault(); P()?.openPanel(); }
+  });
 }
 </script>
 
