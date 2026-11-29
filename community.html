@@ -178,6 +178,69 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .toast.on{opacity:1;transform:translateX(-50%);}
 .toast.err{border-color:rgba(248,113,113,.5);}
 
+
+/* ── Feed ── */
+.feed-wrap{max-width:680px;margin:0 auto;}
+.composer{padding:1rem 1.1rem;margin-bottom:var(--gap);}
+.cp-top{display:flex;gap:.8rem;align-items:flex-start;}
+.cp-top textarea{flex:1;min-height:52px;resize:vertical;border:0;background:none;color:var(--txt);font:16px/1.5 var(--sans);outline:none;padding:.55rem 0;}
+.cp-top textarea::placeholder{color:var(--dim);}
+.cp-imgs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 0 48px;}
+.cp-imgs span{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+.cp-imgs img{width:100%;height:100%;object-fit:cover;}
+.cp-imgs button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:14px;line-height:1;}
+.cp-bar{display:flex;gap:.5rem;align-items:center;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line);flex-wrap:wrap;}
+.cp-bar select.field{width:auto;min-height:40px;font-size:14px;}
+.cp-count{margin-left:auto;font-size:.72rem;color:var(--dim);}
+.cp-bar .btn-gold:disabled{opacity:.45;cursor:default;transform:none;}
+.cp-note{padding:.9rem 1.1rem;margin-bottom:var(--gap);font-size:.84rem;color:var(--mu);}
+.feed-chips{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;margin-bottom:var(--gap);}
+.feed-chips::-webkit-scrollbar{display:none;}
+.feed-chips .chip{flex:none;text-transform:capitalize;}
+.post{margin-bottom:var(--gap);overflow:hidden;}
+.skel-post{height:220px;background:linear-gradient(90deg,rgba(var(--acc),.03),rgba(var(--acc),.08),rgba(var(--acc),.03));background-size:200% 100%;animation:sh 1.4s infinite;}
+@keyframes sh{to{background-position:-200% 0}}
+.p-hd{display:flex;align-items:center;gap:.7rem;padding:1rem 1.1rem .6rem;}
+.p-hd .av{cursor:pointer;}
+.p-who{flex:1;min-width:0;}
+.p-name{font-weight:600;font-size:.92rem;display:flex;align-items:center;gap:.3rem;}
+.p-name svg{width:14px;height:14px;color:var(--gold-hi);}
+.p-time{font-size:.74rem;color:var(--dim);}
+.p-cat{font-size:.68rem;font-weight:700;padding:.25rem .65rem;border-radius:99px;border:1px solid var(--line2);color:var(--gold-hi);text-transform:capitalize;}
+.p-text{padding:0 1.1rem .8rem;font-size:.95rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:#efe6d2;}
+.p-text.long{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;}
+.more-btn{border:0;background:none;color:var(--gold);cursor:pointer;font-size:.82rem;padding:0 1.1rem .8rem;}
+.p-media{display:grid;gap:3px;background:#000;}
+.p-media.n1{grid-template-columns:1fr;} .p-media.n2{grid-template-columns:1fr 1fr;} .p-media.n3,.p-media.n4{grid-template-columns:1fr 1fr;}
+.p-media.n3 button:first-child{grid-row:span 2;}
+.p-media button{border:0;padding:0;background:#0b0907;cursor:zoom-in;display:block;overflow:hidden;}
+.p-media img{width:100%;height:100%;object-fit:cover;display:block;max-height:460px;}
+.p-media.n2 img,.p-media.n3 img,.p-media.n4 img{aspect-ratio:1;}
+.p-acts{display:flex;align-items:center;gap:.2rem;padding:.45rem .6rem;}
+.act{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 .7rem;border-radius:10px;border:0;background:none;color:var(--mu);cursor:pointer;font-size:.84rem;font-variant-numeric:tabular-nums;}
+.act svg{width:19px;height:19px;}
+.act:hover{color:var(--txt);background:rgba(var(--acc),.06);}
+.act:focus-visible{outline:2px solid var(--gold-hi);}
+.act[aria-pressed="true"]{color:var(--gold-hi);}
+.act.like[aria-pressed="true"] svg{fill:currentColor;}
+.act.save[aria-pressed="true"] svg{fill:currentColor;}
+.act.save{margin-left:auto;}
+.act:disabled{opacity:.4;cursor:default;}
+.p-comments{border-top:1px solid var(--line);padding:.7rem 1.1rem 1rem;}
+.p-comments[hidden]{display:none;}
+.cmt{display:flex;gap:.6rem;padding:.4rem 0;}
+.cmt .av{width:30px;height:30px;font-size:.75rem;}
+.cmt-b{background:rgba(var(--acc),.05);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:.45rem .75rem;font-size:.86rem;min-width:0;}
+.cmt-b b{font-size:.78rem;font-weight:600;display:block;}
+.cmt-b span{overflow-wrap:anywhere;}
+.cmt-t{font-size:.68rem;color:var(--dim);margin-top:.15rem;}
+.cmt-form{display:flex;gap:.5rem;margin-top:.5rem;}
+.cmt-form input{flex:1;}
+.cmt-empty{font-size:.82rem;color:var(--dim);padding:.3rem 0;}
+.ov .lb-box{position:relative;max-width:min(1100px,96vw);max-height:90vh;}
+.ov .lb-box img{max-width:100%;max-height:90vh;border-radius:12px;display:block;}
+.ov .lb-box .m-x{top:-48px;right:0;}
+
 /* ── Phone tab bar (same as dashboard) ── */
 .tabbar{display:none;}
 @media (max-width:860px){
@@ -262,14 +325,36 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   </header>
 
   <div class="tabs" role="tablist" aria-label="Community sections">
-    <button class="tab" role="tab" data-view="members" aria-selected="true"><i data-lucide="users"></i>Members</button>
+    <button class="tab" role="tab" data-view="feed" aria-selected="true"><i data-lucide="newspaper"></i>Feed</button>
+    <button class="tab" role="tab" data-view="members" aria-selected="false"><i data-lucide="users"></i>Members</button>
     <button class="tab" role="tab" data-view="leaderboard" aria-selected="false"><i data-lucide="trophy"></i>Leaderboard</button>
     <button class="tab" role="tab" data-view="groups" aria-selected="false"><i data-lucide="layers"></i>Groups</button>
     <button class="tab" role="tab" data-view="achievements" aria-selected="false"><i data-lucide="award"></i>Achievements</button>
     <button class="tab" role="tab" data-view="shoutouts" aria-selected="false"><i data-lucide="megaphone"></i>Shout-outs</button>
   </div>
 
-  <section class="view" id="view-members" role="tabpanel">
+  <section class="view" id="view-feed" role="tabpanel">
+    <div class="feed-wrap">
+      <div class="feed-main">
+        <form class="card composer" id="composer" autocomplete="off" hidden>
+          <div class="cp-top"><span class="av" id="cpAv"></span>
+            <textarea id="cpText" rows="2" maxlength="1000" placeholder="Share something with your class…" aria-label="Write a post"></textarea></div>
+          <div class="cp-imgs" id="cpImgs"></div>
+          <div class="cp-bar">
+            <label class="btn" title="Add photos"><i data-lucide="image-plus"></i><span>Photos</span><input type="file" id="cpFile" accept="image/*" multiple hidden></label>
+            <select class="field" id="cpCat" aria-label="Category"></select>
+            <span class="cp-count" id="cpCount"></span>
+            <button class="btn btn-gold" id="cpPost" disabled><i data-lucide="send"></i>Post</button>
+          </div>
+        </form>
+        <div class="card cp-note" id="cpNote" hidden></div>
+        <div class="feed-chips" id="feedChips" role="group" aria-label="Filter posts"></div>
+        <div id="feed"><div class="card post skel-post"></div><div class="card post skel-post"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-members" role="tabpanel" hidden>
     <div class="toolbar">
       <label class="search"><i data-lucide="search"></i><input id="search" type="search" placeholder="Search members" aria-label="Search members"></label>
       <div class="chips" role="group" aria-label="Filter members">
@@ -339,14 +424,16 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   </form>
 </div>
 
+<div class="ov" id="lightbox"><div class="lb-box"><button class="m-x" data-close aria-label="Close"><i data-lucide="x"></i></button><img id="lbImg" alt=""></div></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import {
-  getFirestore, collection, doc, onSnapshot, updateDoc, addDoc, getDocs,
-  serverTimestamp, query, orderBy, limit, where, arrayUnion, arrayRemove
+  getFirestore, collection, doc, getDoc, onSnapshot, updateDoc, addDoc, getDocs,
+  serverTimestamp, query, orderBy, limit, where, arrayUnion, arrayRemove, increment
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const app = initializeApp({
@@ -404,7 +491,7 @@ onAuthStateChanged(auth, async user => {
   try { const ms = await getDocs(collection(db, "materials")); ms.forEach(d => { const u = d.data().uid; if (u) uploadsBy[u] = (uploadsBy[u] || 0) + 1; }); } catch {}
   getDocs(query(collection(db, "shoutouts"), where("fromUid", "==", user.uid))).then(s => { myShoutsGiven = s.size; renderAchievements(); }).catch(() => {});
 
-  listenUsers(); listenGroups(); listenShoutouts();
+  listenUsers(); listenGroups(); listenShoutouts(); startFeed();
   onSnapshot(query(collection(db, "dms"), where("participants", "array-contains", user.uid)), snap => {
     let t = 0; snap.forEach(d => t += d.data()[`unread_${user.uid}`] || 0);
     $("navUnread").hidden = !t; $("navUnread").textContent = t > 9 ? "9+" : t;
@@ -598,6 +685,250 @@ $("shoutForm").addEventListener("submit", async e => {
 });
 function quickShout(u) { if (!u) return; show("shoutouts"); $("shoutTo").value = u.uid; $("shoutMsg").focus(); }
 
+// ═════════ Feed ═════════
+// The app's posts are read as they are. Field names are detected from existing
+// posts and reused exactly, so posts, likes and comments made here look the same
+// in the mobile app. Anything that can't be detected stays read-only.
+const CLD_CLOUD = "dllaxu3id", CLD_PRESET = "vibe_jolt_preset";
+const POST_COLLECTIONS = ["posts", "communityPosts", "community_posts", "feed"];
+const F = {
+  text:     ["text", "content", "caption", "body", "message", "desc", "description"],
+  images:   ["images", "imageUrls", "imageURLs", "imageUrl", "imageURL", "image", "media", "photos", "mediaUrls", "attachments"],
+  category: ["category", "subject", "tag", "topic"],
+  likes:    ["likes", "likedBy", "likeUids", "likeCount", "likesCount"],
+  comments: ["comments", "commentCount", "commentsCount"],
+  saves:    ["savedBy", "saves", "bookmarks", "bookmarkedBy"],
+  uid:      ["uid", "userId", "authorId", "authorUid", "ownerId", "createdBy", "userID"],
+  name:     ["authorName", "userName", "username", "displayName", "name", "senderName", "author", "createdByName"],
+  photo:    ["authorPhoto", "userPhoto", "photoURL", "photoUrl", "avatar", "profilePic", "authorAvatar"],
+  time:     ["createdAt", "timestamp", "time", "date", "postedAt", "created"]
+};
+let feedCol = null, S = {}, posts = [], feedFilter = "all", pending = [], mySaved = new Set(), cmtCache = {};
+
+const pick = (docs, names, test = () => true) => names.find(n => docs.some(d => d[n] !== undefined && d[n] !== null && test(d[n]))) || null;
+function detect(docs) {
+  const m = {};
+  for (const k of Object.keys(F)) m[k] = pick(docs, F[k]);
+  // photo must not be the post image; name must be a string
+  if (m.name && !docs.some(d => typeof d[m.name] === "string")) m.name = null;
+  const kindOf = k => { const d = docs.find(x => x[m[k]] !== undefined); const v = d?.[m[k]]; return Array.isArray(v) ? "array" : typeof v === "number" ? "number" : typeof v; };
+  m.likesKind = m.likes ? kindOf("likes") : null;
+  m.commentsKind = m.comments ? kindOf("comments") : null;
+  m.imagesKind = m.images ? kindOf("images") : null;
+  if (m.commentsKind === "array") {
+    const sample = docs.flatMap(d => Array.isArray(d[m.comments]) ? d[m.comments] : []).find(c => c && typeof c === "object");
+    m.cmtKeys = sample ? Object.keys(sample) : null;
+  }
+  const cats = [...new Set(docs.map(d => m.category && d[m.category]).filter(v => typeof v === "string" && v.trim()))];
+  m.categories = cats.length ? cats : ["general", "math", "science", "english", "history"];
+  m.timeKind = m.time ? (docs.find(d => d[m.time])?.[m.time]?.toDate ? "timestamp" : typeof docs.find(d => d[m.time])?.[m.time]) : null;
+  return m;
+}
+const imgsOf = p => {
+  const v = S.images ? p[S.images] : null;
+  const arr = Array.isArray(v) ? v : v ? [v] : [];
+  return arr.map(x => typeof x === "string" ? x : x?.url || x?.secure_url || x?.src || "").filter(u => safeUrl(u) || /^data:image\//.test(u)).slice(0, 4);
+};
+const timeOf = p => { const v = S.time ? p[S.time] : null; return toDate(v) || (typeof v === "number" ? new Date(v) : typeof v === "string" ? new Date(v) : null); };
+const likeList = p => S.likesKind === "array" ? (p[S.likes] || []) : [];
+const likeCount = p => S.likesKind === "array" ? likeList(p).length : +p[S.likes] || 0;
+const cmtCount = p => S.commentsKind === "array" ? (p[S.comments] || []).length : S.commentsKind === "number" ? +p[S.comments] || 0 : (cmtCache[p.id]?.length ?? null);
+
+async function startFeed() {
+  for (const name of POST_COLLECTIONS) {
+    try {
+      const snap = await getDocs(query(collection(db, name), limit(40)));
+      if (!snap.empty) { feedCol = name; S = detect(snap.docs.map(d => d.data())); break; }
+    } catch (e) { /* no access or no such collection */ }
+  }
+  console.info("[StudyFlow feed] collection:", feedCol, "fields:", S);
+  try { const ud = (await getDoc(doc(db, "users", me.uid))).data(); (ud?.savedPosts || []).forEach(id => mySaved.add(id)); } catch {}
+  setupComposer();
+  if (!feedCol) { $("feed").innerHTML = `<div class="card empty">No posts found yet.</div>`; return; }
+  const q = S.time ? query(collection(db, feedCol), orderBy(S.time, "desc"), limit(60)) : query(collection(db, feedCol), limit(60));
+  onSnapshot(q, snap => {
+    posts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!S.time) posts.reverse();
+    renderChips(); renderFeed();
+    const h = location.hash; if (h.startsWith("#post-")) { const el = document.getElementById(h.slice(1)); el?.scrollIntoView({ block: "start" }); }
+  }, e => { console.error("feed:", e); $("feed").innerHTML = `<div class="card empty">Couldn't load the feed right now.</div>`; });
+}
+
+const canPost = () => feedCol && S.text && S.uid && S.time;
+function setupComposer() {
+  if (!canPost()) {
+    $("cpNote").hidden = false;
+    $("cpNote").textContent = feedCol ? "Posting from the web is off until StudyFlow can match the way the app saves posts. You can still read, like and comment where supported." : "";
+    if (!feedCol) $("cpNote").hidden = true;
+    return;
+  }
+  $("composer").hidden = false;
+  $("cpAv").innerHTML = avHTML(me.displayName || me.email, me.photoURL);
+  $("cpCat").innerHTML = S.category ? S.categories.map(c => `<option value="${esc(c)}">${esc(c[0].toUpperCase() + c.slice(1))}</option>`).join("") : "";
+  $("cpCat").hidden = !S.category;
+  $("cpFile").closest("label").hidden = !S.images;
+  const sync = () => { const n = $("cpText").value.trim().length; $("cpPost").disabled = !n && !pending.length; $("cpCount").textContent = n > 800 ? `${1000 - n} left` : ""; };
+  $("cpText").addEventListener("input", sync);
+  $("cpFile").addEventListener("change", () => {
+    for (const f of [...$("cpFile").files]) { if (pending.length >= 4) { toast("Up to 4 photos per post"); break; } if (f.type.startsWith("image/")) pending.push({ f, url: URL.createObjectURL(f) }); }
+    $("cpFile").value = ""; drawPending(); sync();
+  });
+  $("cpImgs").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return; pending.splice(+b.dataset.rm, 1); drawPending(); sync(); });
+  $("composer").addEventListener("submit", async e => {
+    e.preventDefault();
+    const text = $("cpText").value.trim(); if (!text && !pending.length) return;
+    $("cpPost").disabled = true; $("cpPost").lastChild.textContent = pending.length ? "Uploading…" : "Posting…";
+    try {
+      const urls = [];
+      for (const p of pending) urls.push(await uploadImage(p.f));
+      const d = { [S.text]: text, [S.uid]: me.uid, [S.time]: S.timeKind === "number" ? Date.now() : serverTimestamp() };
+      if (S.name) d[S.name] = me.displayName || (me.email || "").split("@")[0] || "Student";
+      if (S.photo) d[S.photo] = me.photoURL || "";
+      if (S.category) d[S.category] = $("cpCat").value;
+      if (S.images && urls.length) d[S.images] = S.imagesKind === "string" ? urls[0] : urls;
+      if (S.likes) d[S.likes] = S.likesKind === "array" ? [] : 0;
+      if (S.comments) d[S.comments] = S.commentsKind === "array" ? [] : 0;
+      if (S.saves) d[S.saves] = [];
+      await addDoc(collection(db, feedCol), d);
+      $("cpText").value = ""; pending = []; drawPending(); toast("Posted to the feed");
+    } catch (err) { console.error(err); toast("Couldn't post. Check your connection.", true); }
+    $("cpPost").lastChild.textContent = "Post"; sync();
+  });
+}
+function drawPending() { $("cpImgs").innerHTML = pending.map((p, i) => `<span><img src="${p.url}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">×</button></span>`).join(""); }
+function uploadImage(file) {
+  const fd = new FormData();
+  fd.append("file", file); fd.append("upload_preset", CLD_PRESET); fd.append("folder", "studyflow/posts");
+  return fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, { method: "POST", body: fd })
+    .then(r => r.ok ? r.json() : Promise.reject(new Error("upload " + r.status))).then(j => j.secure_url);
+}
+
+function renderChips() {
+  const cats = S.category ? [...new Set(posts.map(p => p[S.category]).filter(v => typeof v === "string" && v))] : [];
+  const opts = [["all", "All"], ["saved", "Saved"], ["mine", "Mine"], ...cats.map(c => [c, c[0].toUpperCase() + c.slice(1)])];
+  $("feedChips").innerHTML = opts.map(([k, l]) => `<button class="chip" data-ff="${esc(k)}" aria-pressed="${feedFilter === k}">${esc(l)}</button>`).join("");
+}
+$("feedChips").addEventListener("click", e => { const b = e.target.closest("[data-ff]"); if (!b) return; feedFilter = b.dataset.ff; renderChips(); renderFeed(); });
+
+function authorOf(p) {
+  const uid = S.uid ? p[S.uid] : null, u = users.find(x => x.uid === uid);
+  return { uid, name: (S.name && typeof p[S.name] === "string" && p[S.name]) || u?.name || "Student", photo: (S.photo && p[S.photo]) || u?.photo || "", premium: !!u?.premium };
+}
+function renderFeed() {
+  let list = posts;
+  if (feedFilter === "saved") list = list.filter(p => isSaved(p));
+  else if (feedFilter === "mine") list = list.filter(p => S.uid && p[S.uid] === me.uid);
+  else if (feedFilter !== "all") list = list.filter(p => S.category && p[S.category] === feedFilter);
+  if (!list.length) { $("feed").innerHTML = `<div class="card empty">${feedFilter === "saved" ? "You haven't saved any posts yet." : feedFilter === "mine" ? "You haven't posted yet." : "No posts here yet."}</div>`; return; }
+  $("feed").innerHTML = list.map(p => {
+    const a = authorOf(p), imgs = imgsOf(p), text = S.text ? String(p[S.text] ?? "") : "";
+    const liked = likeList(p).includes(me.uid), lc = likeCount(p), cc = cmtCount(p);
+    const cat = S.category && typeof p[S.category] === "string" ? p[S.category] : "";
+    const long = text.length > 420 || text.split("\n").length > 7;
+    return `<article class="card post" id="post-${esc(p.id)}" data-id="${esc(p.id)}">
+      <div class="p-hd"><span class="av" data-user="${esc(a.uid || "")}">${avHTML(a.name, a.photo)}</span>
+        <div class="p-who"><div class="p-name">${esc(a.uid === me.uid ? a.name + " (you)" : a.name)}${a.premium ? '<i data-lucide="crown" aria-label="Premium"></i>' : ""}</div><div class="p-time">${esc(ago(timeOf(p)))}</div></div>
+        ${cat ? `<span class="p-cat">${esc(cat)}</span>` : ""}</div>
+      ${text ? `<div class="p-text ${long ? "long" : ""}">${esc(text)}</div>${long ? '<button class="more-btn" data-more>Show more</button>' : ""}` : ""}
+      ${imgs.length ? `<div class="p-media n${imgs.length}">${imgs.map(u => `<button data-img="${esc(u)}" aria-label="View photo"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join("")}</div>` : ""}
+      <div class="p-acts">
+        <button class="act like" data-like aria-pressed="${liked}" ${S.likesKind === "array" ? "" : "disabled"} aria-label="Like"><i data-lucide="heart"></i><span>${lc || ""}</span></button>
+        <button class="act" data-cmt aria-expanded="false" aria-label="Comments"><i data-lucide="message-circle"></i><span>${cc ?? ""}</span></button>
+        <button class="act" data-share aria-label="Copy link"><i data-lucide="link"></i></button>
+        <button class="act save" data-save aria-pressed="${isSaved(p)}" aria-label="Save"><i data-lucide="bookmark"></i></button>
+      </div>
+      <div class="p-comments" hidden></div>
+    </article>`;
+  }).join("");
+  icons();
+}
+const isSaved = p => mySaved.has(p.id) || (S.saves && Array.isArray(p[S.saves]) && p[S.saves].includes(me.uid));
+
+$("feed").addEventListener("click", async e => {
+  const art = e.target.closest(".post"); if (!art) return;
+  const p = posts.find(x => x.id === art.dataset.id); if (!p) return;
+  const ref = doc(db, feedCol, p.id);
+  if (e.target.closest("[data-more]")) { art.querySelector(".p-text").classList.remove("long"); e.target.remove(); return; }
+  if (e.target.closest("[data-img]")) { $("lbImg").src = e.target.closest("[data-img]").dataset.img; $("lightbox").classList.add("on"); return; }
+  if (e.target.closest("[data-user]")) { const u = users.find(x => x.uid === e.target.closest("[data-user]").dataset.user); if (u) openProfile(u); return; }
+  if (e.target.closest("[data-like]") && S.likesKind === "array") {
+    const on = !likeList(p).includes(me.uid);
+    p[S.likes] = on ? [...likeList(p), me.uid] : likeList(p).filter(x => x !== me.uid); renderFeed();
+    updateDoc(ref, { [S.likes]: on ? arrayUnion(me.uid) : arrayRemove(me.uid) }).catch(err => { console.error(err); toast("Couldn't update the like.", true); });
+    return;
+  }
+  if (e.target.closest("[data-save]")) {
+    const on = !isSaved(p);
+    on ? mySaved.add(p.id) : mySaved.delete(p.id);
+    if (S.saves) { p[S.saves] = on ? [...(p[S.saves] || []), me.uid] : (p[S.saves] || []).filter(x => x !== me.uid); updateDoc(ref, { [S.saves]: on ? arrayUnion(me.uid) : arrayRemove(me.uid) }).catch(console.error); }
+    else updateDoc(doc(db, "users", me.uid), { savedPosts: on ? arrayUnion(p.id) : arrayRemove(p.id) }).catch(console.error);
+    renderFeed(); toast(on ? "Saved" : "Removed from saved"); return;
+  }
+  if (e.target.closest("[data-share]")) {
+    const url = location.href.split("#")[0] + "#post-" + p.id;
+    try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { toast("Couldn't copy the link"); }
+    return;
+  }
+  if (e.target.closest("[data-cmt]")) {
+    const box = art.querySelector(".p-comments"), btn = e.target.closest("[data-cmt]");
+    box.hidden = !box.hidden; btn.setAttribute("aria-expanded", String(!box.hidden));
+    if (!box.hidden) loadComments(p, box);
+  }
+});
+$("feed").addEventListener("submit", async e => {
+  const f = e.target.closest(".cmt-form"); if (!f) return; e.preventDefault();
+  const art = f.closest(".post"), p = posts.find(x => x.id === art.dataset.id), input = f.querySelector("input"), text = input.value.trim();
+  if (!text || !p) return;
+  input.disabled = true;
+  try { await addComment(p, text); input.value = ""; loadComments(p, art.querySelector(".p-comments")); }
+  catch (err) { console.error(err); toast("Couldn't add the comment.", true); }
+  input.disabled = false; input.focus();
+});
+
+// Comments live either inside the post (an array) or in a "comments" sub-collection.
+const CK = { text: ["text", "comment", "content", "message", "body"], uid: ["uid", "userId", "authorId"], name: ["name", "userName", "authorName", "displayName", "username"],
+             photo: ["photoURL", "userPhoto", "authorPhoto", "avatar"], time: ["createdAt", "timestamp", "time", "date"] };
+const ck = (c, k) => CK[k].find(n => c && c[n] !== undefined);
+async function getComments(p) {
+  if (S.commentsKind === "array") return { where: "array", list: (p[S.comments] || []).filter(c => c && typeof c === "object") };
+  try {
+    const snap = await getDocs(query(collection(db, feedCol, p.id, "comments"), limit(100)));
+    return { where: "sub", list: snap.docs.map(d => d.data()) };
+  } catch { return { where: "none", list: [] }; }
+}
+let cmtShape = null;   // field names learned from the first real comment we see
+async function loadComments(p, box) {
+  box.innerHTML = `<div class="cmt-empty">Loading comments…</div>`;
+  const { where: at, list } = await getComments(p);
+  cmtCache[p.id] = list;
+  if (!cmtShape && list[0]) cmtShape = Object.fromEntries(Object.keys(CK).map(k => [k, ck(list[0], k)]));
+  const shape = cmtShape || {};
+  const sorted = list.slice().sort((a, b) => (toDate(a[shape.time])?.getTime() || +a[shape.time] || 0) - (toDate(b[shape.time])?.getTime() || +b[shape.time] || 0));
+  const canWrite = at === "sub" || (at === "array" && (shape.text || !list.length));
+  box.innerHTML = (sorted.length ? sorted.map(c => {
+    const u = users.find(x => x.uid === c[shape.uid]), name = c[shape.name] || u?.name || "Student";
+    const d = toDate(c[shape.time]) || (typeof c[shape.time] === "number" ? new Date(c[shape.time]) : null);
+    return `<div class="cmt"><span class="av">${avHTML(name, c[shape.photo] || u?.photo)}</span><div class="cmt-b"><b>${esc(name)}</b><span>${esc(c[shape.text] ?? "")}</span><div class="cmt-t">${esc(ago(d))}</div></div></div>`;
+  }).join("") : `<div class="cmt-empty">No comments yet.</div>`) +
+  (canWrite ? `<form class="cmt-form" autocomplete="off"><input class="field" maxlength="500" placeholder="Write a comment" aria-label="Write a comment"><button class="btn btn-gold" aria-label="Send comment"><i data-lucide="send"></i></button></form>` : "");
+  icons();
+}
+async function addComment(p, text) {
+  const sh = cmtShape || { text: "text", uid: "uid", name: "name", photo: "photoURL", time: "createdAt" };
+  const c = { [sh.text || "text"]: text, [sh.uid || "uid"]: me.uid, [sh.name || "name"]: me.displayName || (me.email || "").split("@")[0] || "Student" };
+  if (sh.photo) c[sh.photo] = me.photoURL || "";
+  const ref = doc(db, feedCol, p.id);
+  if (S.commentsKind === "array") {
+    c[sh.time || "createdAt"] = Date.now();                       // arrayUnion can't hold serverTimestamp
+    await updateDoc(ref, { [S.comments]: arrayUnion(c) });
+    p[S.comments] = [...(p[S.comments] || []), c];
+  } else {
+    c[sh.time || "createdAt"] = serverTimestamp();
+    await addDoc(collection(db, feedCol, p.id, "comments"), c);
+    if (S.commentsKind === "number") updateDoc(ref, { [S.comments]: increment(1) }).catch(() => {});
+  }
+}
+
 // ── Profile ──
 function openProfile(u) {
   if (!u) return;
@@ -619,12 +950,12 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
 function startDM(u) { if (u) location.href = `dm.html?room=${[me.uid, u.uid].sort().join("_")}&uid=${encodeURIComponent(u.uid)}&name=${encodeURIComponent(u.name)}`; }
 
 // ── Tabs (with #hash so a section can be linked) ──
-const VIEWS = ["members", "leaderboard", "groups", "achievements", "shoutouts"];
+const VIEWS = ["feed", "members", "leaderboard", "groups", "achievements", "shoutouts"];
 function show(v) {
-  if (!VIEWS.includes(v)) v = "members";
+  if (!VIEWS.includes(v)) v = "feed";
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === v)));
   VIEWS.forEach(x => $("view-" + x).hidden = x !== v);
-  if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
+  if (location.hash.slice(1) !== v && !location.hash.startsWith("#post-")) history.replaceState(null, "", "#" + v);
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => show(t.dataset.view)));
 document.querySelector(".tabs").addEventListener("keydown", e => {
