@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STARFALL: Outpost Zero</title>
+<style>
+  :root{--cy:#5ce1ff;--mg:#ff4df0;--or:#ffb347;--red:#ff3b4f}
+  html,body{margin:0;height:100%;overflow:hidden;background:#07040f;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#e8f6ff;user-select:none}
+  canvas#game{display:block;position:fixed;inset:0;width:100%;height:100%}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:20}
+  .hidden{display:none!important}
+  #title{background:radial-gradient(ellipse at 50% 120%,rgba(255,77,240,.35),transparent 60%),radial-gradient(ellipse at 50% -20%,rgba(92,225,255,.25),transparent 55%),rgba(5,3,14,.82)}
+  h1{margin:0;font-size:clamp(44px,9vw,110px);letter-spacing:.18em;font-weight:800;background:linear-gradient(180deg,#fff,#9fe9ff 45%,#ff4df0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(92,225,255,.45))}
+  h2{margin:.1em 0 1.2em;font-weight:400;letter-spacing:.5em;font-size:clamp(12px,1.8vw,18px);color:var(--cy)}
+  .story{max-width:620px;opacity:.82;line-height:1.5;font-size:15px;margin:0 20px 22px}
+  .btn{font:inherit;font-weight:700;letter-spacing:.2em;font-size:18px;padding:13px 40px;margin:6px;border:1px solid var(--cy);color:#fff;background:rgba(92,225,255,.12);cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+  .btn:hover{background:rgba(92,225,255,.35)}
+  .btn.alt{border-color:var(--mg);background:rgba(255,77,240,.12)}
+  .diff{display:flex;gap:8px;margin:6px 0 18px}
+  .diff button{font:inherit;font-size:13px;letter-spacing:.15em;padding:7px 16px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#cfe;cursor:pointer}
+  .diff button.on{border-color:var(--or);color:var(--or);background:rgba(255,179,71,.12)}
+  .keys{display:grid;grid-template-columns:auto auto auto auto;gap:4px 14px;font-size:13px;opacity:.8;margin-top:20px;text-align:left}
+  .keys b{color:var(--or);text-align:right}
+  #note{font-size:12px;opacity:.5;margin-top:16px}
+  #pause,#over{background:rgba(5,3,14,.78)}
+  .panel{border:1px solid rgba(92,225,255,.4);background:rgba(10,20,40,.6);padding:26px 40px;min-width:320px}
+  .panel h3{margin:0 0 16px;letter-spacing:.3em;font-size:28px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0;font-size:14px;letter-spacing:.1em}
+  .row input{width:180px}
+  .stats{display:grid;grid-template-columns:auto auto;gap:6px 26px;margin:6px 0 18px;font-size:16px;text-align:left}
+  .stats span:nth-child(odd){opacity:.7}
+  /* HUD */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10;text-shadow:0 0 6px rgba(0,0,0,.9)}
+  #cross{position:absolute;left:50%;top:50%;width:0;height:0}
+  #cross i{position:absolute;background:var(--cy);box-shadow:0 0 4px var(--cy)}
+  #cross .dot{width:3px;height:3px;left:-1.5px;top:-1.5px;border-radius:50%}
+  #cross .l,#cross .r{width:10px;height:2px;top:-1px}
+  #cross .t,#cross .b{width:2px;height:10px;left:-1px}
+  #hit{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0}
+  #hit:before,#hit:after{content:"";position:absolute;left:12px;top:-2px;width:2px;height:30px;background:#fff;transform:rotate(45deg)}
+  #hit:after{transform:rotate(-45deg)}
+  #hit.kill:before,#hit.kill:after{background:var(--red)}
+  #bars{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:min(440px,60vw)}
+  .bar{height:12px;border:1px solid rgba(92,225,255,.6);background:rgba(0,10,20,.55);margin-bottom:5px;position:relative;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+  .bar>div{position:absolute;left:0;top:0;bottom:0;width:100%}
+  #shieldFill{background:linear-gradient(90deg,#2aa8ff,#7ef0ff);box-shadow:0 0 12px #5ce1ff}
+  #hpBar{height:7px;border-color:rgba(255,255,255,.35)}
+  #hpFill{background:linear-gradient(90deg,#ff3b4f,#ff8a5c)}
+  #shieldBar.low{animation:blink .35s infinite}
+  @keyframes blink{50%{border-color:var(--red);background:rgba(255,40,60,.35)}}
+  #waveBox{position:absolute;right:24px;top:20px;text-align:right}
+  #waveTxt{font-size:22px;letter-spacing:.25em;font-weight:700;color:var(--or)}
+  #enemTxt{font-size:13px;letter-spacing:.15em;opacity:.85}
+  #scoreTxt{font-size:26px;font-weight:700;margin-top:6px}
+  #ammoBox{position:absolute;right:28px;bottom:24px;text-align:right}
+  #ammoTxt{font-size:52px;font-weight:800;line-height:1}
+  #ammoTxt small{font-size:22px;opacity:.7;font-weight:600}
+  #wName{letter-spacing:.2em;font-size:13px;color:var(--cy);margin-top:4px}
+  #nades{font-size:14px;margin-top:6px;letter-spacing:.1em}
+  #radar{position:absolute;left:22px;bottom:22px;width:170px;height:170px}
+  #msg{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:clamp(26px,4.5vw,52px);font-weight:800;letter-spacing:.25em;text-align:center;opacity:0;transition:opacity .3s;white-space:nowrap}
+  #msg small{display:block;font-size:16px;letter-spacing:.3em;font-weight:500;opacity:.85;margin-top:6px}
+  #feed{position:absolute;right:28px;bottom:150px;text-align:right;font-size:14px;letter-spacing:.08em}
+  #feed div{margin-top:4px;animation:fade 2.5s forwards}
+  @keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+  #prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font-size:15px;letter-spacing:.15em;opacity:.9}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,0,30,.75) 100%)}
+  #shieldFx{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;box-shadow:inset 0 0 120px 30px rgba(92,225,255,.8)}
+  #scope{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;background:radial-gradient(circle at center,transparent 0,transparent 32vmin,rgba(0,0,0,.92) 33vmin)}
+  #scope:after{content:"";position:absolute;left:50%;top:50%;width:64vmin;height:64vmin;transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(255,77,240,.6);background:linear-gradient(rgba(255,77,240,.5),rgba(255,77,240,.5)) center/1px 100% no-repeat,linear-gradient(rgba(255,77,240,.5),rgba(255,77,240,.5)) center/100% 1px no-repeat}
+  .dmg{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;opacity:0}
+  .dmg:before{content:"";position:absolute;left:50%;top:0;width:60px;height:10px;margin-left:-30px;border-radius:50%/100% 100% 0 0;background:var(--red);box-shadow:0 0 12px var(--red)}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="bars">
+    <div class="bar" id="shieldBar"><div id="shieldFill"></div></div>
+    <div class="bar" id="hpBar"><div id="hpFill"></div></div>
+  </div>
+  <div id="cross"><i class="dot"></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="b"></i></div>
+  <div id="hit"></div>
+  <div class="dmg"></div><div class="dmg"></div><div class="dmg"></div><div class="dmg"></div>
+  <div id="waveBox"><div id="waveTxt">WAVE 1</div><div id="enemTxt"></div><div id="scoreTxt">0</div></div>
+  <div id="ammoBox"><div id="ammoTxt">36<small> / 252</small></div><div id="wName">PULSE RIFLE</div><div id="nades"></div></div>
+  <canvas id="radar" width="340" height="340"></canvas>
+  <div id="feed"></div>
+  <div id="prompt"></div>
+  <div id="msg"></div>
+</div>
+<div id="vignette"></div><div id="shieldFx"></div><div id="scope"></div>
+
+<div id="title" class="screen">
+  <h1>STARFALL</h1>
+  <h2>OUTPOST ZERO</h2>
+  <p class="story">Kepler Relay, the last listening post on the moon Vesh-4, has gone dark. Something came up out of the rifts beneath the surface. You're the only marine still standing. Hold the relay for ten waves until the evac ship arrives.</p>
+  <div class="diff" id="diff">
+    <button data-d="0">RECRUIT</button><button data-d="1" class="on">VETERAN</button><button data-d="2">NIGHTMARE</button>
+  </div>
+  <button class="btn" id="play">DEPLOY</button>
+  <div class="keys">
+    <b>WASD</b><span>Move</span><b>Mouse</b><span>Look / fire</span>
+    <b>Space</b><span>Jump</span><b>Right-click</b><span>Aim / zoom</span>
+    <b>Shift</b><span>Sprint</span><b>R</b><span>Reload</span>
+    <b>1 2 3 / Wheel</b><span>Switch weapon</span><b>G</b><span>Grenade</span>
+    <b>F</b><span>Melee</span><b>Esc</b><span>Pause</span>
+  </div>
+  <div id="note">Best score: <span id="best">0</span> · Needs keyboard &amp; mouse and a WebGL browser</div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="panel">
+    <h3>PAUSED</h3>
+    <div class="row">SENSITIVITY <input type="range" id="sens" min="0.2" max="3" step="0.05"></div>
+    <div class="row">FIELD OF VIEW <input type="range" id="fov" min="65" max="105" step="1"></div>
+    <div class="row">VOLUME <input type="range" id="vol" min="0" max="1" step="0.05"></div>
+    <button class="btn" id="resume">RESUME</button><br>
+    <button class="btn alt" id="quit">ABANDON MISSION</button>
+  </div>
+</div>
+
+<div id="over" class="screen hidden">
+  <div class="panel">
+    <h3 id="overTitle">KIA</h3>
+    <div id="overSub" style="margin:-6px 0 14px;opacity:.8"></div>
+    <div class="stats" id="stats"></div>
+    <button class="btn" id="again">DEPLOY AGAIN</button>
+    <button class="btn alt hidden" id="endless">KEEP FIGHTING</button><br>
+    <button class="btn alt" id="menu">MAIN MENU</button>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
