@@ -65,6 +65,11 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border-radius:4px
 .hero-body{display:flex;align-items:flex-end;gap:1.5rem;position:relative;z-index:1;}
 
 /* Avatar */
+.av-cam{position:absolute;left:-4px;bottom:-2px;width:34px;height:34px;border-radius:50%;border:2px solid var(--bg);cursor:pointer;display:grid;place-items:center;
+  color:#120e06;background:linear-gradient(145deg,#f5dc8a,#d4af37 55%,#b8860b);box-shadow:0 6px 16px rgba(0,0,0,.4);z-index:2;}
+.av-cam svg{width:15px;height:15px;}
+.av-cam:hover{transform:scale(1.06);}
+.av-cam:focus-visible{outline:2px solid #f5dc8a;outline-offset:2px;}
 .av-wrap{position:relative;flex-shrink:0;margin-bottom:-32px;}
 .av-ring{width:96px;height:96px;border-radius:50%;padding:3px;
   background:linear-gradient(135deg,var(--pd),#8a6416);
@@ -299,9 +304,10 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border-radius:4px
     <div class="hero-body">
       <div class="av-wrap">
         <div class="av-ring" id="avRing">
-          <div class="av-inner" id="avInner">?</div>
+          <div class="av-inner" id="avInner" data-my-avatar>?</div>
         </div>
         <div class="av-online"></div>
+        <button type="button" class="av-cam" id="avCam" aria-label="Change profile photo" title="Change profile photo"><i data-lucide="camera"></i></button>
       </div>
       <div class="hero-info">
         <div class="hero-name" id="heroName">Loading…</div>
@@ -475,7 +481,7 @@ onAuthStateChanged(auth,async user=>{
   G("iEmail").textContent=user.email;
 
   if(user.photoURL){
-    G("avInner").innerHTML=`<img src="${user.photoURL}" alt="${esc(name)}">`;
+    G("avInner").innerHTML=`<img src="${esc(user.photoURL)}" alt="${esc(name)}" referrerpolicy="no-referrer">`;
   } else {
     G("avInner").textContent=name[0].toUpperCase();
   }
@@ -691,6 +697,12 @@ lucide.createIcons();
   document.querySelectorAll(".ni").forEach(a=>a.addEventListener("click",()=>{if(window.innerWidth<=768)close();}));
 })();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+</script>
+<script type="module">
+// profile photo editor
+import { openAvatarEditor, paintAvatar } from "./avatar.js";
+document.getElementById("avCam").addEventListener("click", openAvatarEditor);
+addEventListener("sf:avatar", e => { const el = document.getElementById("avInner"); paintAvatar(el, document.getElementById("heroName")?.textContent || "", e.detail.url); });
 </script>
 </body>
 </html>

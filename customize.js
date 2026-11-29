@@ -259,6 +259,23 @@
     refreshWidgets: applyWidgets
   };
 
+
+  // Broken profile photos (expired or rate-limited links) fall back to a person icon
+  if (!window.__sfAvFallback) {
+    window.__sfAvFallback = true;
+    const AV = ".av,.bav,.conv-av,.mu-av,.pu-av,.big-av,.ch-av,.av-inner,.sp-av,.ss-av,.feed-av,.mcard-av,.lb-av,.modal-av,.gm-av,.shout-from,.cmt .av,.p-hd .av,#callAv,#icAv,#topAvatar,[data-my-avatar]";
+    const ICON = '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+    document.addEventListener("error", e => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement) || img.dataset.sfFallback) return;
+      const box = img.closest(AV); if (!box) return;
+      img.dataset.sfFallback = "1";
+      const wrap = document.createElement("span");
+      wrap.style.cssText = "display:grid;place-items:center;width:100%;height:100%;color:inherit";
+      wrap.innerHTML = ICON; img.replaceWith(wrap);
+    }, true);
+  }
+
   const boot = () => { renderBg(); applyWidgets(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

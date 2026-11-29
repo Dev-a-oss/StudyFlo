@@ -373,9 +373,10 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
   </nav>
   <div class="side-foot">
     <a href="profile.html" class="me">
-      <span class="av" id="sideAv"></span>
+      <span class="av" id="sideAv" data-my-avatar></span>
       <span style="min-width:0"><span class="me-name" id="sideName" style="display:block">&nbsp;</span><span class="me-mail" id="sideMail" style="display:block">&nbsp;</span></span>
     </a>
+    <button type="button" class="me-cam" id="meCam" aria-label="Change profile photo" title="Change profile photo"><i data-lucide="camera"></i></button>
   </div>
 </aside>
 
@@ -393,7 +394,7 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
       <button type="button" class="icon-btn" id="custOpen" aria-label="Customize dashboard"><i data-lucide="sliders-horizontal"></i></button>
       <a href="dm.html" class="icon-btn" aria-label="Messages"><i data-lucide="mail"></i><span class="dot" id="dmDot" hidden></span></a>
       <a href="assistant.html" class="icon-btn" aria-label="AI Assistant"><i data-lucide="sparkles"></i></a>
-      <a href="profile.html" class="av" id="topAv" aria-label="Your profile" style="width:42px;height:42px"></a>
+      <a href="profile.html" class="av" id="topAv" data-my-avatar aria-label="Your profile" style="width:42px;height:42px"></a>
     </div>
   </header>
 
@@ -1414,6 +1415,13 @@ function watchChat(myUid) {
   window.lucide && lucide.createIcons();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
+</script>
+<script type="module">
+// profile photo editor
+import { openAvatarEditor, paintAvatar } from "./avatar.js";
+document.getElementById("meCam")?.addEventListener("click", openAvatarEditor);
+addEventListener("sf:avatar", e => document.querySelectorAll("[data-my-avatar]").forEach(el =>
+  paintAvatar(el, document.getElementById("sideName")?.textContent || "", e.detail.url)));
 </script>
 </body>
 </html>

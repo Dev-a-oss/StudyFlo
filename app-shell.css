@@ -44,7 +44,11 @@ button{font:inherit;color:inherit;}
 .badge{margin-left:auto;min-width:20px;padding:1px 6px;border-radius:99px;font-size:.66rem;font-weight:700;text-align:center;
   background:var(--gold);color:#120e06;}
 .side-foot{padding:1rem 1.2rem 1.3rem;border-top:1px solid var(--line);}
-.me{display:flex;align-items:center;gap:.7rem;text-decoration:none;}
+.side-foot{display:flex;align-items:center;gap:.4rem;}
+.me{display:flex;align-items:center;gap:.7rem;text-decoration:none;flex:1;min-width:0;}
+.me-cam{width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mu);cursor:pointer;display:grid;place-items:center;}
+.me-cam:hover,.me-cam:focus-visible{color:var(--gold-hi);border-color:var(--line2);outline:none;}
+.me-cam svg{width:16px;height:16px;}
 .me-name{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .me-mail{font-size:.72rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 

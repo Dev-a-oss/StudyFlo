@@ -300,9 +300,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   </nav>
   <div class="side-foot">
     <a href="profile.html" class="me">
-      <span class="av" id="sideAv"></span>
+      <span class="av" id="sideAv" data-my-avatar></span>
       <span style="min-width:0"><span class="me-name" id="sideName" style="display:block">&nbsp;</span><span class="me-mail" id="sideMail" style="display:block">&nbsp;</span></span>
     </a>
+    <button type="button" class="me-cam" id="meCam" aria-label="Change profile photo" title="Change profile photo"><i data-lucide="camera"></i></button>
   </div>
 </aside>
 
@@ -337,7 +338,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <div class="feed-wrap">
       <div class="feed-main">
         <form class="card composer" id="composer" autocomplete="off" hidden>
-          <div class="cp-top"><span class="av" id="cpAv"></span>
+          <div class="cp-top"><span class="av" id="cpAv" data-my-avatar></span>
             <textarea id="cpText" rows="2" maxlength="1000" placeholder="Share something with your class…" aria-label="Write a post"></textarea></div>
           <div class="cp-imgs" id="cpImgs"></div>
           <div class="cp-bar">
@@ -435,6 +436,8 @@ import {
   getFirestore, collection, doc, getDoc, onSnapshot, updateDoc, addDoc, getDocs,
   serverTimestamp, query, orderBy, limit, where, arrayUnion, arrayRemove, increment
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+import { openAvatarEditor } from "./avatar.js";
 
 const app = initializeApp({
   apiKey:"AIzaSyA-4YyVROZz-OIAGTWhpMMpuJe2Xag9Fig", authDomain:"vibe-jolt.firebaseapp.com", projectId:"vibe-jolt",
@@ -938,8 +941,9 @@ function openProfile(u) {
   $("pSub").textContent = `${titleOf(u.level)} · rank #${u.rank} · ${u.online ? "online now" : "offline"}`;
   $("pBadges").innerHTML = (u.premium ? '<span class="badge-s">Premium</span>' : "") + (u.streak >= 3 ? `<span class="badge-s">${u.streak}-day streak</span>` : "");
   $("pStats").innerHTML = `<div><b>${u.xp.toLocaleString()}</b><span>XP</span></div><div><b>${u.c.uploads}</b><span>Files shared</span></div><div><b>${Math.round(u.c.focus / 60)}h</b><span>Focused</span></div>`;
-  $("pBtns").innerHTML = mine ? `<a class="btn" href="profile.html" style="grid-column:1/-1">Edit your profile</a>` :
+  $("pBtns").innerHTML = mine ? `<button class="btn btn-gold" id="pPhoto"><i data-lucide="camera"></i>Change photo</button><a class="btn" href="profile.html">Your profile</a>` :
     `<button class="btn btn-gold" id="pDm"><i data-lucide="mail"></i>Message</button><button class="btn" id="pShout"><i data-lucide="megaphone"></i>Shout-out</button>`;
+  if (mine) $("pPhoto").onclick = () => { closeAll(); openAvatarEditor(); };
   if (!mine) { $("pDm").onclick = () => startDM(u); $("pShout").onclick = () => { closeAll(); quickShout(u); }; }
   $("profileOv").classList.add("on"); icons();
   setTimeout(() => $("profileOv").querySelector(".m-x").focus(), 30);
@@ -976,6 +980,13 @@ show(location.hash.slice(1));
   window.lucide && lucide.createIcons();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
+</script>
+<script type="module">
+// profile photo editor
+import { openAvatarEditor, paintAvatar } from "./avatar.js";
+document.getElementById("meCam")?.addEventListener("click", openAvatarEditor);
+addEventListener("sf:avatar", e => document.querySelectorAll("[data-my-avatar]").forEach(el =>
+  paintAvatar(el, document.getElementById("sideName")?.textContent || "", e.detail.url)));
 </script>
 </body>
 </html>
