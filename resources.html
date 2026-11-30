@@ -289,7 +289,7 @@ function kind(m) {
 // Cloudinary images get a small thumbnail instead of the full-size file
 const thumbUrl = u => /res\.cloudinary\.com\/.+\/image\/upload\//.test(u) ? u.replace("/image/upload/", "/image/upload/c_fill,w_640,h_400,q_auto,f_auto/") : u;
 
-let me = null, files = [], people = {}, saved = new Set(), filter = "all", shown = 24, pendingDel = null;
+let me = null, files = [], people = {}, saved = new Set(), filter = new URLSearchParams(location.search).has("mine") ? "mine" : "all", shown = 24, pendingDel = null;
 const view = { get: () => LS.get("sf-lib-view", "grid"), set: v => LS.set("sf-lib-view", v) };
 
 onAuthStateChanged(auth, async user => {

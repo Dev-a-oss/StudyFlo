@@ -2,653 +2,448 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<meta name="theme-color" content="#b8860b"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<link rel="manifest" href="/manifest.json"/>
-<link rel="apple-touch-icon" href="/icons/icon-192.png"/>
-<title>StudyFlow • Upload Material</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#070605"/>
+<title>StudyFlow • Upload</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app-shell.css">
+<link rel="stylesheet" href="theme-gold.css">
+<script src="customize.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
-:root{
-  --primary:#d4af37;--primary-deep:#b8860b;--primary-glow:rgba(212,175,55,.22);
-  --bg:#080705;--sidebar:#0e0c08;--surface:#110e09;
-  --card:rgba(255,255,255,.04);--card-border:rgba(255,255,255,.08);--border:rgba(255,255,255,.07);
-  --txt:#f7f1e3;--txt-muted:#8a7f68;--txt-dim:#3d3320;
-  --green:#34d399;--amber:#fbbf24;--red:#f87171;
-}
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-html,body{height:100%;overflow:hidden;}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);display:flex;}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:radial-gradient(ellipse 60% 50% at 15% 0%,rgba(184,134,11,.13) 0%,transparent 60%),
-             radial-gradient(ellipse 50% 40% at 85% 100%,rgba(138,100,22,.09) 0%,transparent 60%);}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--gap);align-items:start;}
+.side-col{display:grid;gap:var(--gap);position:sticky;top:1.5rem;}
+.form-card{padding:1.4rem;}
+.steps{display:grid;gap:1.2rem;}
+.lbl{display:flex;align-items:baseline;gap:.4rem;font-size:.82rem;font-weight:600;color:#d9cdb1;margin-bottom:.45rem;}
+.lbl em{font-style:normal;font-weight:500;color:var(--dim);font-size:.74rem;}
+.lbl .cnt{margin-left:auto;font-weight:500;color:var(--dim);font-size:.72rem;font-variant-numeric:tabular-nums;}
 
-/* ── SIDEBAR ── */
-nav{width:250px;min-width:250px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:relative;z-index:10;}
-nav::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,var(--primary-glow) 40%,var(--primary-glow) 60%,transparent);pointer-events:none;}
-.logo{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:9px;padding:1.75rem 1.4rem;text-decoration:none;border-bottom:1px solid var(--border);}
-.logo i{width:20px;height:20px;color:var(--primary);filter:drop-shadow(0 0 6px var(--primary));}
-.logo-text{background:linear-gradient(110deg,#fff 20%,var(--primary) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.nav-scroll{flex:1;overflow-y:auto;padding:.8rem .7rem 1rem;}
-.nav-scroll::-webkit-scrollbar{width:3px;}
-.nav-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border-radius:3px;}
-.nav-label{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:var(--txt-dim);padding:.9rem 12px .35rem;user-select:none;}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;text-decoration:none;color:var(--txt-muted);font-size:.855rem;font-weight:500;border-radius:10px;margin-bottom:2px;transition:background .16s,color .16s;position:relative;}
-.nav-item i{width:15px;height:15px;flex-shrink:0;}
-.nav-item:hover{background:rgba(212,175,55,.08);color:var(--txt);}
-.nav-item.active{background:rgba(212,175,55,.13);color:var(--primary);}
-.nav-item.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--primary);border-radius:0 3px 3px 0;box-shadow:0 0 8px var(--primary);}
-.chip{margin-left:auto;background:rgba(212,175,55,.15);color:var(--primary);font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:20px;}
+/* drop zone */
+.drop{position:relative;display:grid;justify-items:center;gap:.5rem;padding:2.4rem 1.2rem;border-radius:18px;text-align:center;cursor:pointer;
+  border:1.5px dashed rgba(var(--acc),.35);background:radial-gradient(90% 120% at 50% 0%,rgba(var(--acc),.07),transparent 70%);transition:border-color .2s,background .2s;}
+.drop:hover,.drop.over{border-color:var(--gold);background:radial-gradient(90% 120% at 50% 0%,rgba(var(--acc),.14),transparent 70%);}
+.drop:focus-within{outline:2px solid var(--gold-hi);outline-offset:3px;}
+.drop[hidden],.steps[hidden]{display:none;}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.drop .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 14px 34px rgba(var(--acc),.25);}
+.drop .ic svg{width:24px;height:24px;}
+.drop b{font:600 1.5rem/1.1 var(--serif);margin-top:.3rem;}
+.drop p{font-size:.85rem;color:var(--mu);}
+.drop p u{color:var(--gold-hi);text-decoration:none;font-weight:600;}
+.types{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;margin-top:.4rem;}
+.types span{font-size:.68rem;font-weight:700;letter-spacing:.06em;padding:.2rem .5rem;border-radius:6px;border:1px solid var(--line);color:var(--mu);}
 
-/* ── MAIN ── */
-main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;z-index:1;}
-.topbar{padding:1.1rem 2rem;border-bottom:1px solid var(--border);background:rgba(8,7,5,.88);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
-.topbar-left .topbar-greet{font-size:.75rem;color:var(--txt-muted);margin-bottom:2px;}
-.topbar-left .topbar-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-.03em;}
-.topbar-right{display:flex;align-items:center;gap:.6rem;}
-.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--txt-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .16s;text-decoration:none;}
-.icon-btn i{width:16px;height:16px;}
-.icon-btn:hover{border-color:rgba(212,175,55,.3);color:var(--primary);}
-.content{flex:1;overflow-y:auto;padding:2rem;}
-.content::-webkit-scrollbar{width:4px;}
-.content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border-radius:4px;}
+/* chosen file */
+.file{display:none;align-items:center;gap:.9rem;padding:.8rem;border-radius:16px;border:1px solid var(--line2);background:rgba(var(--acc),.05);}
+.file.on{display:flex;}
+.thumb{width:64px;height:64px;flex:none;border-radius:12px;display:grid;place-items:center;overflow:hidden;color:var(--gold-hi);background:rgba(var(--acc),.1);border:1px solid var(--line);}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;}
+.thumb svg{width:24px;height:24px;}
+.file .meta{flex:1;min-width:0;}
+.file .meta b{display:block;font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.file .meta span{font-size:.78rem;color:var(--mu);}
+.x{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mu);cursor:pointer;display:grid;place-items:center;}
+.x:hover{color:#fca5a5;border-color:rgba(248,113,113,.4);}
+.x svg{width:16px;height:16px;}
+.err{display:none;font-size:.82rem;color:#fca5a5;margin-top:.5rem;}
+.err.on{display:block;}
 
-/* ── UPLOAD CARD ── */
-.upload-card{max-width:700px;margin:0 auto;background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:2.5rem;box-shadow:0 8px 40px rgba(0,0,0,.3);}
-.upload-card-header{display:flex;align-items:center;gap:14px;margin-bottom:1.5rem;}
-.upload-icon-wrap{width:48px;height:48px;border-radius:14px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;color:var(--primary);flex-shrink:0;}
-.upload-icon-wrap i{width:22px;height:22px;}
-.upload-card-title{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;letter-spacing:-.02em;}
-.upload-card-sub{font-size:.8rem;color:var(--txt-muted);margin-top:3px;}
+.field{width:100%;min-height:46px;padding:.65rem .95rem;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.35);color:var(--txt);font:16px var(--sans);outline:none;resize:vertical;}
+.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--acc),.1);}
+.field::placeholder{color:var(--dim);}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;}
+.chips button{min-height:38px;padding:0 .85rem;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mu);cursor:pointer;font-size:.82rem;font-weight:600;display:inline-flex;gap:.35rem;align-items:center;}
+.chips button svg{width:14px;height:14px;}
+.chips button:hover{color:var(--txt);border-color:var(--line2);}
+.chips button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-hi);background:rgba(var(--acc),.12);}
+.chips button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.subs{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.5rem;}
+.subs button{font-size:.74rem;padding:.25rem .6rem;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mu);cursor:pointer;}
+.subs button:hover{color:var(--gold-hi);border-color:var(--line2);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
 
-/* Storage badge */
-.storage-badge{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:.7rem;font-weight:600;padding:3px 9px;border-radius:20px;margin-bottom:1.2rem;
-}
-.storage-badge.cloudinary{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);color:var(--green);}
-.storage-badge.firebase{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);color:var(--amber);}
-.storage-badge i{width:12px;height:12px;}
+.prog{display:none;gap:.45rem;}
+.prog.on{display:grid;}
+.prog .top{display:flex;justify-content:space-between;font-size:.82rem;color:#d9cdb1;}
+.prog .top b{color:var(--gold-hi);font-variant-numeric:tabular-nums;}
+.bar{height:6px;border-radius:6px;background:rgba(var(--acc),.1);overflow:hidden;}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));transition:width .2s;}
+.submit{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:52px;border:0;border-radius:14px;cursor:pointer;font-weight:700;font-size:.95rem;color:#120e06;
+  background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 14px 34px rgba(var(--acc),.2);}
+.submit:disabled{opacity:.45;cursor:default;box-shadow:none;}
+.submit svg{width:18px;height:18px;}
+.submit:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;}
+.fine{font-size:.76rem;color:var(--dim);text-align:center;}
 
-/* Drop Zone */
-.drop-zone{border:2px dashed rgba(212,175,55,.25);border-radius:16px;padding:2.2rem 1.5rem;text-align:center;cursor:pointer;transition:all .2s;background:rgba(212,175,55,.03);position:relative;margin-bottom:1.2rem;}
-.drop-zone:hover,.drop-zone.dragover{border-color:var(--primary);background:rgba(212,175,55,.08);}
-.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
-.dz-icon{width:40px;height:40px;color:var(--primary);opacity:.7;margin:0 auto .7rem;}
-.dz-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.35rem;}
-.dz-sub{font-size:.76rem;color:var(--txt-muted);}
-.dz-sub span{color:var(--primary);font-weight:600;}
-.dz-types{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;margin-top:.8rem;}
-.dz-type-chip{font-size:.65rem;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.05);color:var(--txt-muted);border:1px solid var(--border);}
+/* success */
+.done{display:none;padding:2.6rem 1.4rem;text-align:center;justify-items:center;gap:.6rem;}
+.done.on{display:grid;}
+.done .ok{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 0 0 10px rgba(var(--acc),.08),0 18px 40px rgba(var(--acc),.25);margin-bottom:.4rem;}
+.done .ok svg{width:30px;height:30px;}
+.done h2{font:600 2rem/1.1 var(--serif);}
+.done p{color:var(--mu);font-size:.9rem;max-width:40ch;}
+.xp{font-size:.8rem;font-weight:700;color:var(--gold-hi);border:1px solid var(--line2);border-radius:99px;padding:.25rem .7rem;}
+.acts{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.6rem;}
+.btn{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 1.1rem;border-radius:12px;border:1px solid var(--line2);background:none;color:var(--txt);cursor:pointer;font-size:.88rem;font-weight:600;text-decoration:none;}
+.btn:hover{border-color:var(--gold);color:var(--gold-hi);}
+.btn.gold{border:0;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));}
+.btn svg{width:16px;height:16px;}
 
-/* File chip */
-.file-chip{display:none;align-items:center;gap:10px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.2);border-radius:12px;padding:.65rem 1rem;margin-bottom:1.2rem;}
-.file-chip.show{display:flex;}
-.file-chip-icon{color:var(--primary);}
-.file-chip-icon i{width:18px;height:18px;}
-.file-chip-info{flex:1;overflow:hidden;}
-.file-chip-name{font-size:.85rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.file-chip-meta{font-size:.7rem;color:var(--txt-muted);margin-top:2px;}
-.file-chip-remove{background:none;border:none;color:var(--txt-muted);cursor:pointer;padding:2px;display:flex;transition:color .15s;flex-shrink:0;}
-.file-chip-remove:hover{color:var(--red);}
-.file-chip-remove i{width:15px;height:15px;}
+/* side */
+.mine{padding:1.2rem 1.3rem;}
+.mine .hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.8rem;}
+.mine h2{font:600 1.3rem var(--serif);}
+.mine .hd a{font-size:.78rem;color:var(--gold-hi);text-decoration:none;font-weight:600;}
+.big{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.9rem;}
+.big b{font:600 2.4rem/1 var(--serif);color:var(--gold-hi);font-variant-numeric:lining-nums tabular-nums;}
+.big span{font-size:.82rem;color:var(--mu);}
+.recent{list-style:none;display:grid;gap:.15rem;}
+.recent li a{display:flex;align-items:center;gap:.7rem;padding:.5rem .4rem;border-radius:10px;text-decoration:none;color:var(--txt);}
+.recent li a:hover{background:rgba(var(--acc),.06);}
+.recent .fi{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;color:var(--gold-hi);background:rgba(var(--acc),.08);}
+.recent .fi svg{width:16px;height:16px;}
+.recent b{display:block;font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.recent small{font-size:.74rem;color:var(--mu);}
+.recent .t{min-width:0;}
+.empty{font-size:.84rem;color:var(--mu);padding:.3rem 0;}
+.know{padding:1.2rem 1.3rem;display:grid;gap:.7rem;font-size:.82rem;color:var(--mu);}
+.know h3{font:600 1.15rem var(--serif);color:var(--txt);}
+.know div{display:flex;gap:.6rem;}
+.know svg{width:16px;height:16px;flex:none;color:var(--gold);margin-top:2px;}
+.know b{color:var(--txt);font-weight:600;}
 
-/* Form */
-.form-group{margin-bottom:1.1rem;}
-.form-label{display:block;font-size:.76rem;font-weight:600;color:var(--txt-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.45rem;}
-.form-input,.form-select,.form-textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--card-border);border-radius:12px;padding:.72rem 1rem;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:.88rem;transition:border-color .16s,box-shadow .16s;outline:none;}
-.form-input::placeholder,.form-textarea::placeholder{color:var(--txt-dim);}
-.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:rgba(212,175,55,.5);box-shadow:0 0 0 3px rgba(212,175,55,.1);}
-.form-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6480' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;}
-.form-select option{background:#110e09;color:var(--txt);}
-.form-textarea{resize:vertical;min-height:80px;}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
-.req{color:var(--red);}
-.opt{color:var(--txt-dim);}
-
-/* Progress */
-.progress-wrap{display:none;margin-bottom:1.1rem;}
-.progress-wrap.show{display:block;}
-.progress-top{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--txt-muted);margin-bottom:.4rem;}
-.progress-bar-bg{height:6px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden;}
-.progress-bar-fill{height:100%;width:0%;border-radius:6px;transition:width .25s;background:linear-gradient(90deg,var(--primary-deep),var(--primary));}
-.progress-bar-fill.green{background:linear-gradient(90deg,#059669,var(--green));}
-
-/* Upload button */
-.btn-upload{width:100%;padding:.95rem;border:none;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,var(--primary-deep),#8a6416);color:#fff;font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.02em;transition:all .2s;box-shadow:0 4px 20px rgba(184,134,11,.35);display:flex;align-items:center;justify-content:center;gap:8px;}
-.btn-upload:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(184,134,11,.5);}
-.btn-upload:disabled{opacity:.5;cursor:not-allowed;transform:none;}
-.btn-upload i{width:18px;height:18px;}
-
-/* Success */
-.success-state{display:none;flex-direction:column;align-items:center;text-align:center;padding:1.5rem 1rem;gap:.9rem;}
-.success-state.show{display:flex;}
-.success-circle{width:72px;height:72px;border-radius:50%;background:rgba(52,211,153,.12);border:2px solid rgba(52,211,153,.3);display:flex;align-items:center;justify-content:center;color:var(--green);animation:popIn .4s cubic-bezier(.4,0,.2,1);}
-.success-circle i{width:32px;height:32px;}
-@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
-.success-title{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;}
-.success-sub{font-size:.83rem;color:var(--txt-muted);max-width:400px;}
-.redirect-note{font-size:.72rem;color:var(--txt-dim);}
-.success-btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.4rem;}
-.btn-outline{padding:.62rem 1.3rem;border-radius:12px;border:1px solid var(--card-border);background:var(--card);color:var(--txt-muted);font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all .16s;display:flex;align-items:center;gap:6px;}
-.btn-outline:hover{border-color:rgba(212,175,55,.3);color:var(--primary);}
-.btn-primary-sm{padding:.62rem 1.3rem;border-radius:12px;border:none;background:linear-gradient(135deg,var(--primary-deep),#8a6416);color:#fff;font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all .16s;display:flex;align-items:center;gap:6px;box-shadow:0 3px 14px rgba(184,134,11,.4);}
-.btn-primary-sm:hover{transform:translateY(-1px);}
-
-/* Toast */
-.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;padding:.8rem 1.2rem;border-radius:14px;font-size:.85rem;font-weight:500;display:flex;align-items:center;gap:.6rem;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.4);}
-.toast.show{transform:translateY(0);opacity:1;}
-.toast.success{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.3);color:var(--green);}
-.toast.error{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);color:var(--red);}
-.toast i{width:16px;height:16px;flex-shrink:0;}
-
-/* Mobile */
-.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:200;width:40px;height:40px;border-radius:10px;background:rgba(17,14,9,.92);backdrop-filter:blur(12px);border:1px solid var(--border);color:var(--txt);align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4);}
-.hamburger i{width:18px;height:18px;}
-.nav-overlay{display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);}
-.nav-overlay.open{display:block;}
-@media(max-width:768px){
-  .hamburger{display:flex;}
-  nav{position:fixed;top:0;left:0;height:100vh;z-index:100;transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:4px 0 40px rgba(0,0,0,.6);}
-  nav.open{transform:translateX(0);}
-  main{width:100%;}
-  .topbar{padding:1rem 1rem 1rem 62px;}
-  .content{padding:1rem;}
-  .form-row{grid-template-columns:1fr;}
-  .upload-card{padding:1.4rem;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:500;padding:.65rem 1rem;border-radius:12px;background:#15110b;border:1px solid var(--line2);font-size:.85rem;transition:all .3s;pointer-events:none;}
+.toast.on{opacity:1;transform:translateX(-50%);}
+.tabbar{display:none;}
+@media (max-width:1080px){ .layout{grid-template-columns:1fr;} .side-col{position:static;grid-template-columns:1fr 1fr;} }
+@media (max-width:860px){
+  .side-col{grid-template-columns:1fr;}
+  .form-card{padding:1.1rem;}
+  .two{grid-template-columns:1fr;}
+  .drop{padding:1.8rem 1rem;}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:150;padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom));background:rgba(10,8,6,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line);}
+  .tabbar a{display:grid;justify-items:center;gap:3px;padding:.35rem 0;text-decoration:none;color:var(--mu);font-size:.66rem;font-weight:600;}
+  .tabbar a svg{width:21px;height:21px;}
+  main{padding-bottom:84px;}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom));}
 }
 </style>
-<link rel="stylesheet" href="theme-gold.css">
 </head>
 <body>
 
-<button class="hamburger" id="hamburger" aria-label="Open menu"><i data-lucide="menu"></i></button>
-<div class="nav-overlay" id="navOverlay"></div>
+<button class="ham" id="ham" aria-label="Open menu" aria-controls="side" aria-expanded="false"><i data-lucide="menu"></i></button>
+<div class="scrim" id="scrim"></div>
 
-<!-- SIDEBAR -->
-<nav id="sidebar">
-  <a href="index.html" class="logo">
-    <i data-lucide="zap"></i><span class="logo-text">StudyFlow</span>
+<aside class="side" id="side">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#120e06" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+    <span class="brand-name">Study<span>Flow</span></span>
   </a>
-  <div class="nav-scroll">
-    <div class="nav-label">Menu</div>
-    <a href="index.html"     class="nav-item"><i data-lucide="layout-dashboard"></i>Dashboard</a>
-    <a href="resources.html" class="nav-item"><i data-lucide="file-up"></i>Resources</a>
-    <a href="upload.html"    class="nav-item active"><i data-lucide="plus-circle"></i>Upload Material</a>
-    <a href="community.html" class="nav-item"><i data-lucide="users"></i>Community</a>
-    <div class="nav-label">Support</div>
-    <a href="faq.html"       class="nav-item"><i data-lucide="help-circle"></i>FAQ</a>
-    <a href="terms.html"     class="nav-item"><i data-lucide="file-text"></i>Terms</a>
-    <a href="chat.html"      class="nav-item"><i data-lucide="message-circle"></i>Group Chat</a>
-    <div class="nav-label">Account</div>
-    <a href="profile.html"   class="nav-item"><i data-lucide="user"></i>My Profile</a>
-    <a href="assistant.html" class="nav-item"><i data-lucide="bot"></i>AI Assistant</a>
-    <a href="premium.html"   class="nav-item"><i data-lucide="crown"></i>Go Premium<span class="chip">NEW</span></a>
-    <a href="settings.html"  class="nav-item"><i data-lucide="settings"></i>Settings</a>
+  <nav class="side-scroll" aria-label="Main">
+    <div class="grp">Study</div>
+    <a href="index.html" class="nav"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="resources.html" class="nav"><i data-lucide="library"></i>Resources</a>
+    <a href="upload.html" class="nav on" aria-current="page"><i data-lucide="upload"></i>Upload</a>
+    <a href="assistant.html" class="nav"><i data-lucide="sparkles"></i>AI Assistant</a>
+    <a href="games.html" class="nav"><i data-lucide="gamepad-2"></i>Study Break</a>
+    <div class="grp">People</div>
+    <a href="community.html" class="nav"><i data-lucide="users"></i>Community</a>
+    <a href="chat.html" class="nav"><i data-lucide="messages-square"></i>Group Chat</a>
+    <a href="dm.html" class="nav"><i data-lucide="mail"></i>Messages<span class="badge" id="navUnread" hidden>0</span></a>
+    <div class="grp">Account</div>
+    <a href="profile.html" class="nav"><i data-lucide="user-round"></i>Profile</a>
+    <a href="premium.html" class="nav"><i data-lucide="crown"></i>Premium</a>
+    <a href="settings.html" class="nav"><i data-lucide="settings-2"></i>Settings</a>
+    <a href="faq.html" class="nav"><i data-lucide="circle-help"></i>Help &amp; FAQ</a>
+  </nav>
+  <div class="side-foot">
+    <a href="profile.html" class="me">
+      <span class="av" id="sideAv" data-my-avatar></span>
+      <span style="min-width:0"><span class="me-name" id="sideName" style="display:block">&nbsp;</span><span class="me-mail" id="sideMail" style="display:block">&nbsp;</span></span>
+    </a>
+    <button type="button" class="me-cam" id="meCam" aria-label="Change profile photo" title="Change profile photo"><i data-lucide="camera"></i></button>
   </div>
-</nav>
+</aside>
 
-<!-- MAIN -->
 <main>
-  <div class="topbar">
-    <div class="topbar-left">
-      <div class="topbar-greet">Share your knowledge</div>
-      <div class="topbar-title">Upload Material</div>
+<div class="page">
+  <header class="head">
+    <div>
+      <div class="date">Upload</div>
+      <h1>Share with <em>the class.</em></h1>
+      <p class="lede">Notes, past papers, slides. Whatever helped you will help someone else.</p>
     </div>
-    <div class="topbar-right">
-      <a href="resources.html" class="icon-btn" title="View Resources"><i data-lucide="library"></i></a>
-      <a href="settings.html"  class="icon-btn" title="Settings"><i data-lucide="settings"></i></a>
-    </div>
-  </div>
+    <div class="head-actions"><a href="resources.html" class="icon-btn" aria-label="Open the library"><i data-lucide="library"></i></a></div>
+  </header>
 
-  <div class="content">
-    <div class="upload-card">
-
-      <div class="upload-card-header">
-        <div class="upload-icon-wrap"><i data-lucide="upload-cloud"></i></div>
+  <div class="layout">
+    <section class="card form-card">
+      <form class="steps" id="form" novalidate>
         <div>
-          <div class="upload-card-title">Upload Study Material</div>
-          <div class="upload-card-sub">Share notes, PDFs, slides or any resource with the community</div>
+          <label class="drop" id="drop">
+            <input type="file" id="fileIn" aria-label="Choose a file to upload">
+            <span class="ic"><i data-lucide="upload"></i></span>
+            <b>Drop a file here</b>
+            <p>or <u>browse your device</u></p>
+            <span class="types"><span>PDF</span><span>DOC</span><span>PPT</span><span>XLS</span><span>TXT</span><span>IMAGES</span><span>VIDEO</span><span>AUDIO</span><span>ZIP</span></span>
+          </label>
+          <div class="file" id="file">
+            <span class="thumb" id="thumb"></span>
+            <span class="meta"><b id="fName"></b><span id="fMeta"></span></span>
+            <button type="button" class="x" id="fClear" aria-label="Remove this file"><i data-lucide="x"></i></button>
+          </div>
+          <div class="err" id="fErr" role="alert"></div>
         </div>
+
+        <div>
+          <label class="lbl" for="title">Title <span class="cnt" id="tCnt">0/120</span></label>
+          <input class="field" id="title" maxlength="120" placeholder="e.g. Chapter 5 · Integration notes" required>
+        </div>
+
+        <div class="two">
+          <div>
+            <label class="lbl" for="subject">Subject <em>optional</em></label>
+            <input class="field" id="subject" maxlength="40" placeholder="e.g. Mathematics" list="subjList">
+            <datalist id="subjList"></datalist>
+            <div class="subs" id="subs"></div>
+          </div>
+          <div>
+            <span class="lbl" id="catLbl">Type <em>optional</em></span>
+            <div class="chips" id="cats" role="group" aria-labelledby="catLbl"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="lbl" for="desc">Description <em>optional</em><span class="cnt" id="dCnt">0/400</span></label>
+          <textarea class="field" id="desc" rows="3" maxlength="400" placeholder="What does it cover? Which class or exam is it for?"></textarea>
+        </div>
+
+        <div class="prog" id="prog" aria-live="polite"><div class="top"><span id="pLbl">Uploading…</span><b id="pPct">0%</b></div><div class="bar"><i id="pBar"></i></div></div>
+        <button class="submit" id="go" disabled><i data-lucide="upload"></i><span id="goT">Choose a file first</span></button>
+        <p class="fine">Everyone signed in to StudyFlow can see and download what you share.</p>
+      </form>
+
+      <div class="done" id="done" role="status">
+        <span class="ok"><i data-lucide="check"></i></span>
+        <h2>Shared. Thank you.</h2>
+        <p id="doneP"></p>
+        <span class="xp">+20 XP</span>
+        <div class="acts"><a class="btn gold" href="resources.html?mine=1"><i data-lucide="library"></i>See it in the library</a><button class="btn" id="again"><i data-lucide="plus"></i>Upload another</button></div>
       </div>
+    </section>
 
-      <!-- Dynamic storage badge — updates when file is selected -->
-      <div class="storage-badge cloudinary" id="storageBadge">
-        <i data-lucide="cloud"></i>
-        <span id="storageBadgeText">Images &amp; videos → Cloudinary · Docs &amp; PDFs → Firebase</span>
-      </div>
-
-      <div id="uploadForm">
-
-        <!-- Drop zone -->
-        <div class="drop-zone" id="dropZone">
-          <input type="file" id="fileInput"
-            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,
-                    .png,.jpg,.jpeg,.gif,.webp,.svg,
-                    .mp4,.mov,.avi,.webm,
-                    .mp3,.wav,
-                    .zip,.rar"/>
-          <i data-lucide="upload-cloud" class="dz-icon"></i>
-          <div class="dz-title">Drop your file here</div>
-          <div class="dz-sub">or <span>click to browse</span></div>
-          <div class="dz-types">
-            <span class="dz-type-chip">PDF</span>
-            <span class="dz-type-chip">DOC</span>
-            <span class="dz-type-chip">PPT</span>
-            <span class="dz-type-chip">XLS</span>
-            <span class="dz-type-chip">Images</span>
-            <span class="dz-type-chip">Video</span>
-            <span class="dz-type-chip">Audio</span>
-            <span class="dz-type-chip">ZIP</span>
-          </div>
-        </div>
-
-        <!-- File chip -->
-        <div class="file-chip" id="fileChip">
-          <span class="file-chip-icon"><i data-lucide="file" id="chipIcon"></i></span>
-          <div class="file-chip-info">
-            <div class="file-chip-name" id="chipName">—</div>
-            <div class="file-chip-meta" id="chipMeta">—</div>
-          </div>
-          <button class="file-chip-remove" id="removeFile" title="Remove"><i data-lucide="x"></i></button>
-        </div>
-
-        <!-- Title -->
-        <div class="form-group">
-          <label class="form-label" for="titleInput">Title <span class="req">*</span></label>
-          <input class="form-input" id="titleInput" type="text"
-            placeholder="e.g. Chapter 5 — Calculus Notes" maxlength="120"/>
-        </div>
-
-        <!-- Subject + Category -->
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="subjectInput">Subject <span class="opt">(optional)</span></label>
-            <input class="form-input" id="subjectInput" type="text" placeholder="e.g. Mathematics"/>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="categorySelect">Category <span class="opt">(optional)</span></label>
-            <select class="form-select" id="categorySelect">
-              <option value="">Select category</option>
-              <option value="Notes">Notes</option>
-              <option value="Past Paper">Past Paper</option>
-              <option value="Slides">Slides</option>
-              <option value="Assignment">Assignment</option>
-              <option value="Textbook">Textbook</option>
-              <option value="Tutorial">Tutorial</option>
-              <option value="Video">Video</option>
-              <option value="Audio">Audio</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Description -->
-        <div class="form-group">
-          <label class="form-label" for="descInput">Description <span class="opt">(optional)</span></label>
-          <textarea class="form-textarea" id="descInput"
-            placeholder="Briefly describe what this material covers…"></textarea>
-        </div>
-
-        <!-- Progress bar -->
-        <div class="progress-wrap" id="progressWrap">
-          <div class="progress-top">
-            <span id="progressLabel">Uploading…</span>
-            <span id="progressPct">0%</span>
-          </div>
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" id="progressFill"></div>
-          </div>
-        </div>
-
-        <!-- Upload button -->
-        <button class="btn-upload" id="uploadBtn" disabled>
-          <i data-lucide="upload-cloud"></i>
-          <span id="uploadBtnText">Select a file to upload</span>
-        </button>
-
-      </div><!-- /uploadForm -->
-
-      <!-- Success state -->
-      <div class="success-state" id="successState">
-        <div class="success-circle"><i data-lucide="check"></i></div>
-        <div class="success-title">Upload Complete! 🎉</div>
-        <div class="success-sub" id="successSub">Your file has been shared with the community.</div>
-        <div class="redirect-note">Redirecting to Resources in 3 seconds…</div>
-        <div class="success-btns">
-          <button class="btn-outline" id="uploadAnotherBtn">
-            <i data-lucide="plus"></i>Upload Another
-          </button>
-          <a href="resources.html" class="btn-primary-sm">
-            <i data-lucide="library"></i>View Resources Now
-          </a>
-        </div>
-      </div>
-
-    </div><!-- /upload-card -->
-  </div><!-- /content -->
+    <aside class="side-col">
+      <section class="card mine">
+        <div class="hd"><h2>Your uploads</h2><a href="resources.html?mine=1">View all</a></div>
+        <div class="big"><b id="myCount">–</b><span id="myXp"></span></div>
+        <ul class="recent" id="recent"><li class="empty">Loading…</li></ul>
+      </section>
+      <section class="card know">
+        <h3>Good to know</h3>
+        <div><i data-lucide="hard-drive"></i><span><b>Size limits.</b> Up to 50 MB for documents and 100 MB for images, video and audio.</span></div>
+        <div><i data-lucide="sparkles"></i><span><b>20 XP per upload</b>, counted on your dashboard and the leaderboard.</span></div>
+        <div><i data-lucide="shield-check"></i><span><b>Share what's yours to share.</b> Your own notes and work, or material your class is allowed to pass around.</span></div>
+      </section>
+    </aside>
+  </div>
+</div>
 </main>
 
-<!-- Toast -->
-<div class="toast" id="toast">
-  <i data-lucide="info"></i>
-  <span id="toastMsg">—</span>
-</div>
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="index.html"><i data-lucide="house"></i>Home</a>
+  <a href="resources.html"><i data-lucide="library"></i>Library</a>
+  <a href="community.html"><i data-lucide="users"></i>Community</a>
+  <a href="assistant.html"><i data-lucide="sparkles"></i>AI</a>
+  <a href="dm.html"><i data-lucide="mail"></i>DMs</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { initializeApp }        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, serverTimestamp }
-  from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import { getStorage, ref, uploadBytesResumable, getDownloadURL }
-  from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+import { openAvatarEditor, paintAvatar } from "./avatar.js";
 
-/* ── CONFIG ── */
-const FB_CONFIG = {
-  apiKey:"AIzaSyA-4YyVROZz-OIAGTWhpMMpuJe2Xag9Fig",
-  authDomain:"vibe-jolt.firebaseapp.com",
-  projectId:"vibe-jolt",
-  storageBucket:"vibe-jolt.appspot.com",
-  messagingSenderId:"386156754842",
-  appId:"1:386156754842:web:8b5e45a3c7f20ac9616c23"
-};
+const app = initializeApp({ apiKey:"AIzaSyA-4YyVROZz-OIAGTWhpMMpuJe2Xag9Fig", authDomain:"vibe-jolt.firebaseapp.com", projectId:"vibe-jolt",
+  storageBucket:"vibe-jolt.appspot.com", messagingSenderId:"386156754842", appId:"1:386156754842:web:8b5e45a3c7f20ac9616c23" });
+const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
+const CLD_CLOUD = "dllaxu3id", CLD_PRESET = "vibe_jolt_preset";
 
-// Cloudinary config
-const CLD_CLOUD   = "dllaxu3id";
-const CLD_PRESET  = "vibe_jolt_preset";
-const CLD_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/auto/upload`;
+const $ = id => document.getElementById(id);
+const icons = () => window.lucide && lucide.createIcons();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const toDate = t => t?.toDate ? t.toDate() : (t?.seconds ? new Date(t.seconds * 1000) : null);
+const size = b => b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(0)} KB` : `${(b / 1048576).toFixed(1)} MB`;
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2800); }
 
-/* ── INIT ── */
-const app     = initializeApp(FB_CONFIG);
-const auth    = getAuth(app);
-const db      = getFirestore(app);
-const storage = getStorage(app);
-
-let currentUser  = null;
-let selectedFile = null;
-
-/* ── AUTH GUARD ── */
-onAuthStateChanged(auth, user => {
-  if(!user){ window.location.href = 'auth.html'; return; }
-  currentUser = user;
-});
-
-/* ── HELPERS ── */
-const G = id => document.getElementById(id);
-
-// Which files go to Cloudinary vs Firebase Storage
-// Cloudinary: images, videos, audio (they optimise & stream these perfectly)
-// Firebase:   documents, PDFs, ZIPs, spreadsheets, presentations
-const CLD_TYPES = [
-  'image/','video/','audio/'
-];
-function usesCloudinary(file){
-  return CLD_TYPES.some(t => file.type.startsWith(t));
+const DOCS = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "csv", "zip", "rar"];
+const MEDIA = ["png", "jpg", "jpeg", "gif", "webp", "svg", "mp4", "mov", "avi", "webm", "mp3", "wav", "m4a"];
+$("fileIn").accept = [...DOCS, ...MEDIA].map(e => "." + e).join(",");
+const ext = f => (f.name.split(".").pop() || "").toLowerCase();
+const isMedia = f => /^(image|video|audio)\//.test(f.type) || MEDIA.includes(ext(f));
+function iconFor(type, name = "") {
+  const e = (name.split(".").pop() || "").toLowerCase();
+  if (/^image\//.test(type) || ["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(e)) return "image";
+  if (/^video\//.test(type) || ["mp4", "mov", "avi", "webm"].includes(e)) return "film";
+  if (/^audio\//.test(type) || ["mp3", "wav", "m4a"].includes(e)) return "music";
+  if (["xls", "xlsx", "csv"].includes(e)) return "sheet";
+  if (["ppt", "pptx"].includes(e)) return "presentation";
+  if (["zip", "rar"].includes(e)) return "archive";
+  return "file-text";
 }
 
-function getFileIcon(file){
-  if(file.type.startsWith('image/'))  return 'image';
-  if(file.type.startsWith('video/'))  return 'video';
-  if(file.type.startsWith('audio/'))  return 'music';
-  if(file.type === 'application/pdf') return 'file-text';
-  if(file.type.includes('word'))      return 'file-text';
-  if(file.type.includes('sheet') || file.type.includes('excel')) return 'table';
-  if(file.type.includes('presentation') || file.type.includes('powerpoint')) return 'presentation';
-  if(file.type.includes('zip') || file.type.includes('rar')) return 'archive';
-  return 'file';
+const CATS = [["Notes", "notebook-pen"], ["Past Paper", "file-check"], ["Slides", "presentation"], ["Assignment", "clipboard-list"], ["Textbook", "book-open"], ["Tutorial", "graduation-cap"], ["Video", "film"], ["Audio", "music"], ["Other", "shapes"]];
+let cat = "", catPicked = false, file = null, autoTitle = "", me = null, busy = false, myUploads = [];
+function renderCats() { $("cats").innerHTML = CATS.map(([c, i]) => `<button type="button" data-c="${c}" aria-pressed="${c === cat}"><i data-lucide="${i}"></i>${c}</button>`).join(""); icons(); }
+$("cats").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; cat = cat === b.dataset.c ? "" : b.dataset.c; catPicked = true; renderCats(); });
+renderCats();
+
+// ── choosing a file ──
+function setErr(m) { $("fErr").textContent = m || ""; $("fErr").classList.toggle("on", !!m); }
+function pick(f) {
+  setErr("");
+  if (!f) return;
+  const e = ext(f);
+  if (![...DOCS, ...MEDIA].includes(e)) return setErr(`.${e || "?"} files can't be uploaded. Try a PDF, Office document, image, video, audio or ZIP file.`);
+  const max = isMedia(f) ? 100 : 50;
+  if (f.size > max * 1048576) return setErr(`That file is ${size(f.size)}. The limit for this type is ${max} MB.`);
+  if (!f.size) return setErr("That file is empty.");
+  file = f;
+  $("drop").hidden = true; $("file").classList.add("on");
+  $("fName").textContent = f.name; $("fMeta").textContent = `${size(f.size)} · ${e.toUpperCase()}`;
+  const th = $("thumb"); th.innerHTML = "";
+  if (/^image\//.test(f.type)) { const im = new Image(); im.alt = ""; im.src = URL.createObjectURL(f); th.appendChild(im); }
+  else th.innerHTML = `<i data-lucide="${iconFor(f.type, f.name)}"></i>`;
+  const t = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  if (!$("title").value.trim() || $("title").value === autoTitle) { $("title").value = autoTitle = t; counts(); }
+  if (!catPicked) { cat = /^video\//.test(f.type) ? "Video" : /^audio\//.test(f.type) ? "Audio" : ["ppt", "pptx"].includes(e) ? "Slides" : ""; renderCats(); }
+  ready(); icons();
 }
-
-function formatSize(b){
-  if(b < 1024)        return b + ' B';
-  if(b < 1048576)     return (b/1024).toFixed(1) + ' KB';
-  return (b/1048576).toFixed(1) + ' MB';
+function clearFile() {
+  file = null; $("fileIn").value = ""; $("file").classList.remove("on"); $("drop").hidden = false;
+  if ($("title").value === autoTitle) { $("title").value = ""; autoTitle = ""; counts(); }
+  ready();
 }
+$("fileIn").addEventListener("change", e => pick(e.target.files[0]));
+$("fClear").addEventListener("click", clearFile);
+const drop = $("drop");
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => pick(e.dataTransfer.files[0]));
+addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => e.preventDefault());
 
-function showToast(msg, type='success'){
-  const t = G('toast');
-  t.className = 'toast ' + type;
-  G('toastMsg').textContent = msg;
-  t.querySelector('i').setAttribute('data-lucide', type === 'success' ? 'check-circle' : 'alert-circle');
-  lucide.createIcons();
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3500);
+function counts() { $("tCnt").textContent = `${$("title").value.length}/120`; $("dCnt").textContent = `${$("desc").value.length}/400`; }
+function ready() {
+  const ok = !!file && $("title").value.trim().length >= 3 && !busy;
+  $("go").disabled = !ok;
+  $("goT").textContent = busy ? "Uploading…" : !file ? "Choose a file first" : $("title").value.trim().length < 3 ? "Add a title" : "Share with the class";
 }
+$("title").addEventListener("input", () => { counts(); ready(); });
+$("desc").addEventListener("input", counts);
 
-function updateStorageBadge(file){
-  const badge = G('storageBadge');
-  const text  = G('storageBadgeText');
-  if(!file){
-    badge.className = 'storage-badge cloudinary';
-    text.textContent = 'Images & videos → Cloudinary · Docs & PDFs → Firebase';
-    return;
-  }
-  if(usesCloudinary(file)){
-    badge.className = 'storage-badge cloudinary';
-    text.textContent = '✦ This file will be stored on Cloudinary';
-  } else {
-    badge.className = 'storage-badge firebase';
-    text.textContent = '✦ This file will be stored on Firebase Storage';
-  }
-  lucide.createIcons();
-}
-
-/* ── FILE SELECTION ── */
-function setFile(file){
-  selectedFile = file;
-  G('chipIcon').setAttribute('data-lucide', getFileIcon(file));
-  G('chipName').textContent = file.name;
-  G('chipMeta').textContent = formatSize(file.size) + ' · ' + (file.type || 'unknown type');
-  G('fileChip').classList.add('show');
-  G('uploadBtn').disabled = false;
-  G('uploadBtnText').textContent = 'Upload "' + file.name.slice(0,38) + (file.name.length>38?'…':'"');
-  updateStorageBadge(file);
-  lucide.createIcons();
-}
-
-function clearFile(){
-  selectedFile = null;
-  G('fileInput').value    = '';
-  G('fileChip').classList.remove('show');
-  G('uploadBtn').disabled = true;
-  G('uploadBtnText').textContent = 'Select a file to upload';
-  updateStorageBadge(null);
-}
-
-G('fileInput').addEventListener('change', e => {
-  if(e.target.files[0]) setFile(e.target.files[0]);
-});
-
-/* ── DRAG & DROP ── */
-const dz = G('dropZone');
-['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => {
-  e.preventDefault(); dz.classList.add('dragover');
-}));
-['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => {
-  e.preventDefault(); dz.classList.remove('dragover');
-}));
-dz.addEventListener('drop', e => {
-  const f = e.dataTransfer.files[0];
-  if(f) setFile(f);
-});
-
-G('removeFile').addEventListener('click', clearFile);
-
-/* ── CLOUDINARY UPLOAD ── */
-async function uploadToCloudinary(file, onProgress){
-  return new Promise((resolve, reject) => {
-    const fd = new FormData();
-    fd.append('file',            file);
-    fd.append('upload_preset',   CLD_PRESET);
-    fd.append('cloud_name',      CLD_CLOUD);
-    fd.append('folder',          'studyflow');
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', CLD_UPLOAD_URL);
-
-    xhr.upload.onprogress = e => {
-      if(e.lengthComputable) onProgress(Math.round(e.loaded/e.total*100));
-    };
-    xhr.onload = () => {
-      if(xhr.status === 200){
-        const res = JSON.parse(xhr.responseText);
-        resolve(res.secure_url);
-      } else {
-        reject(new Error('Cloudinary upload failed: ' + xhr.statusText));
-      }
-    };
-    xhr.onerror = () => reject(new Error('Network error during Cloudinary upload'));
-    xhr.send(fd);
+// ── uploading ──
+function toCloudinary(f, onP) {
+  return new Promise((res, rej) => {
+    const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", CLD_PRESET); fd.append("folder", "studyflow");
+    const x = new XMLHttpRequest(); x.open("POST", `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/auto/upload`);
+    x.upload.onprogress = e => e.lengthComputable && onP(e.loaded / e.total);
+    x.onload = () => { try { const r = JSON.parse(x.responseText); x.status === 200 && r.secure_url ? res(r.secure_url) : rej(new Error(r.error?.message || `Upload failed (${x.status})`)); } catch { rej(new Error(`Upload failed (${x.status})`)); } };
+    x.onerror = () => rej(new Error("Network error. Check your connection."));
+    x.send(fd);
   });
 }
-
-/* ── FIREBASE STORAGE UPLOAD ── */
-async function uploadToFirebase(file, uid, onProgress){
-  return new Promise((resolve, reject) => {
-    const safeName    = file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-    const storagePath = `materials/${uid}/${Date.now()}_${safeName}`;
-    const sRef        = ref(storage, storagePath);
-    const task        = uploadBytesResumable(sRef, file);
-
-    task.on('state_changed',
-      snap => onProgress(Math.round(snap.bytesTransferred/snap.totalBytes*100)),
-      err  => reject(err),
-      async () => resolve(await getDownloadURL(task.snapshot.ref))
-    );
+function toFirebase(f, uid, onP) {
+  return new Promise((res, rej) => {
+    const task = uploadBytesResumable(ref(storage, `materials/${uid}/${Date.now()}_${f.name.replace(/[^\w.-]/g, "_")}`), f, { contentType: f.type || undefined });
+    task.on("state_changed", s => onP(s.bytesTransferred / s.totalBytes), rej, async () => res(await getDownloadURL(task.snapshot.ref)));
   });
 }
-
-/* ── MAIN UPLOAD HANDLER ── */
-G('uploadBtn').addEventListener('click', async () => {
-  if(!selectedFile){ showToast('Please select a file first.', 'error'); return; }
-  if(!currentUser){  showToast('You must be logged in.',       'error'); return; }
-
-  const title = G('titleInput').value.trim();
-  if(!title){ showToast('Please add a title.', 'error'); G('titleInput').focus(); return; }
-
-  // 100MB max for Cloudinary (images/video), 50MB for Firebase docs
-  const maxSize = usesCloudinary(selectedFile) ? 100*1024*1024 : 50*1024*1024;
-  if(selectedFile.size > maxSize){
-    showToast(`File too large. Max ${usesCloudinary(selectedFile)?'100MB':'50MB'}.`, 'error');
-    return;
-  }
-
-  // Disable button + show progress
-  const btn = G('uploadBtn');
-  btn.disabled = true;
-  btn.innerHTML = '<i data-lucide="loader"></i><span>Uploading…</span>';
-  lucide.createIcons();
-  G('progressWrap').classList.add('show');
-
-  const fill  = G('progressFill');
-  const label = G('progressLabel');
-  const pct   = G('progressPct');
-
-  function onProgress(p){
-    fill.style.width  = p + '%';
-    pct.textContent   = p + '%';
-    label.textContent = p < 100 ? 'Uploading…' : 'Saving to database…';
-    if(p === 100) fill.classList.add('green');
-  }
-
+const guard = e => { e.preventDefault(); e.returnValue = ""; };
+$("form").addEventListener("submit", async e => {
+  e.preventDefault(); if (!file || busy || !me) return;
+  const title = $("title").value.trim().replace(/\s+/g, " ");
+  if (title.length < 3) return $("title").focus();
+  busy = true; ready(); addEventListener("beforeunload", guard);
+  ["fileIn", "title", "subject", "desc", "fClear"].forEach(id => $(id).disabled = true);
+  $("prog").classList.add("on");
+  const onP = p => { const n = Math.round(p * 100); $("pBar").style.width = n + "%"; $("pPct").textContent = n + "%"; $("pLbl").textContent = n < 100 ? `Uploading ${file.name}` : "Finishing up…"; };
   try {
-    let fileUrl;
-    let storageProvider;
-
-    if(usesCloudinary(selectedFile)){
-      // ── Upload to Cloudinary ──
-      storageProvider = 'cloudinary';
-      label.textContent = 'Uploading to Cloudinary…';
-      fileUrl = await uploadToCloudinary(selectedFile, onProgress);
-    } else {
-      // ── Upload to Firebase Storage ──
-      storageProvider = 'firebase';
-      label.textContent = 'Uploading to Firebase Storage…';
-      fileUrl = await uploadToFirebase(selectedFile, currentUser.uid, onProgress);
-    }
-
-    // ── Save metadata to Firestore ──
-    label.textContent = 'Saving…';
-    await addDoc(collection(db, 'materials'), {
-      fileName:        selectedFile.name,
-      fileUrl:         fileUrl,
-      title:           title,
-      subject:         G('subjectInput').value.trim()   || '',
-      category:        G('categorySelect').value         || '',
-      description:     G('descInput').value.trim()       || '',
-      uploadedBy:      currentUser.email || currentUser.displayName || 'Anonymous',
-      uid:             currentUser.uid,
-      userId:          currentUser.uid,
-      uploaderEmail:   currentUser.email || '',
-      fileSize:        selectedFile.size,
-      fileType:        selectedFile.type,
-      storageProvider: storageProvider,   // 'cloudinary' or 'firebase'
-      timestamp:       serverTimestamp(),
-      createdAt:       serverTimestamp(),
-    });
-
-    // ── Show success ──
-    G('uploadForm').style.display = 'none';
-    G('successState').classList.add('show');
-    G('successSub').textContent =
-      '"' + title + '" has been shared with the community! ' +
-      '(Stored on ' + (storageProvider === 'cloudinary' ? 'Cloudinary' : 'Firebase') + ')';
-    lucide.createIcons();
-
-    // Auto-redirect to resources.html after 3 seconds
-    setTimeout(() => { window.location.href = 'resources.html'; }, 3000);
-
-  } catch(err){
-    console.error('Upload error:', err);
-    showToast('Upload failed: ' + err.message, 'error');
-    btn.disabled = false;
-    btn.innerHTML = '<i data-lucide="upload-cloud"></i><span>Try Again</span>';
-    G('progressWrap').classList.remove('show');
-    fill.style.width = '0%';
-    fill.classList.remove('green');
-    lucide.createIcons();
+    const media = isMedia(file), provider = media ? "cloudinary" : "firebase";
+    const url = media ? await toCloudinary(file, onP) : await toFirebase(file, me.uid, onP);
+    $("pLbl").textContent = "Adding it to the library…";
+    const name = me.displayName || (me.email || "").split("@")[0] || "Student";
+    const data = {
+      title, fileName: file.name, fileUrl: url, fileSize: file.size, fileType: file.type || "",
+      subject: $("subject").value.trim().replace(/\s+/g, " "), category: cat, description: $("desc").value.trim(),
+      uid: me.uid, userId: me.uid, uploadedBy: me.email || name, uploaderEmail: me.email || "", uploaderName: name,
+      storageProvider: provider, downloads: 0, timestamp: serverTimestamp(), createdAt: serverTimestamp()
+    };
+    const d = await addDoc(collection(db, "materials"), data);
+    myUploads.unshift({ id: d.id, ...data, createdAt: new Date() }); renderMine();
+    $("form").hidden = true; $("done").classList.add("on"); $("done").scrollIntoView({ block: "center", behavior: "smooth" });
+    $("doneP").textContent = `"${title}" is now in the library${data.subject ? ` under ${data.subject}` : ""}.`;
+  } catch (err) {
+    console.error("upload:", err);
+    toast(err.code === "storage/unauthorized" || err.code === "permission-denied" ? "You don't have permission to upload this. Try signing out and back in." : (err.message || "Upload failed. Please try again."));
+  } finally {
+    busy = false; removeEventListener("beforeunload", guard);
+    ["fileIn", "title", "subject", "desc", "fClear"].forEach(id => $(id).disabled = false);
+    $("prog").classList.remove("on"); $("pBar").style.width = "0"; ready();
   }
 });
-
-/* ── UPLOAD ANOTHER ── */
-G('uploadAnotherBtn').addEventListener('click', () => {
-  G('successState').classList.remove('show');
-  G('uploadForm').style.display = '';
-  G('progressWrap').classList.remove('show');
-  G('progressFill').style.width = '0%';
-  G('progressFill').classList.remove('green');
-  clearFile();
-  ['titleInput','subjectInput','descInput'].forEach(id => G(id).value = '');
-  G('categorySelect').value = '';
-  lucide.createIcons();
+$("again").addEventListener("click", () => {
+  $("done").classList.remove("on"); $("form").hidden = false;
+  clearFile(); $("title").value = ""; $("desc").value = ""; autoTitle = ""; cat = ""; catPicked = false; renderCats(); counts(); ready();
+  $("fileIn").focus();
 });
 
-/* ── MOBILE SIDEBAR ── */
-(function(){
-  const ham     = G('hamburger');
-  const sidebar = G('sidebar');
-  const overlay = G('navOverlay');
-  function openNav(){
-    sidebar.classList.add('open');
-    overlay.classList.add('open');
-    ham.innerHTML = '<i data-lucide="x"></i>';
-    lucide.createIcons();
-  }
-  function closeNav(){
-    sidebar.classList.remove('open');
-    overlay.classList.remove('open');
-    ham.innerHTML = '<i data-lucide="menu"></i>';
-    lucide.createIcons();
-  }
-  ham.addEventListener('click', () => sidebar.classList.contains('open') ? closeNav() : openNav());
-  overlay.addEventListener('click', closeNav);
-  document.querySelectorAll('.nav-item').forEach(a =>
-    a.addEventListener('click', () => { if(window.innerWidth <= 768) closeNav(); })
-  );
-})();
-
-lucide.createIcons();
+// ── your uploads + subjects already in the library ──
+function renderMine() {
+  $("myCount").textContent = myUploads.length;
+  $("myXp").textContent = myUploads.length ? `${myUploads.length === 1 ? "file" : "files"} shared · ${myUploads.length * 20} XP` : "nothing shared yet";
+  const list = myUploads.slice().sort((a, b) => (toDate(b.createdAt) || b.createdAt || 0) - (toDate(a.createdAt) || a.createdAt || 0)).slice(0, 4);
+  $("recent").innerHTML = list.length ? list.map(m => {
+    const d = toDate(m.createdAt) || (m.createdAt instanceof Date ? m.createdAt : null);
+    return `<li><a href="${esc(/^https:\/\//.test(m.fileUrl) ? m.fileUrl : "resources.html")}" target="_blank" rel="noopener"><span class="fi"><i data-lucide="${iconFor(m.fileType, m.fileName)}"></i></span>
+      <span class="t"><b>${esc(m.title || m.fileName || "Untitled")}</b><small>${esc([m.subject, d && d.toLocaleDateString([], { month: "short", day: "numeric" })].filter(Boolean).join(" · "))}</small></span></a></li>`;
+  }).join("") : `<li class="empty">Your first upload will show up here.</li>`;
+  icons();
+}
+onAuthStateChanged(auth, async user => {
+  if (!user) { location.href = "auth.html"; return; }
+  me = user;
+  const name = user.displayName || (user.email || "").split("@")[0] || "Student";
+  $("sideName").textContent = name; $("sideMail").textContent = user.email || ""; paintAvatar($("sideAv"), name, user.photoURL);
+  try {
+    const all = (await getDocs(collection(db, "materials"))).docs.map(d => ({ id: d.id, ...d.data() }));
+    myUploads = all.filter(m => m.uid === user.uid || m.userId === user.uid);
+    const freq = {}; all.forEach(m => { const s = (m.subject || "").trim(); if (s) freq[s] = (freq[s] || 0) + 1; });
+    const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).map(([s]) => s);
+    $("subjList").innerHTML = top.map(s => `<option value="${esc(s)}">`).join("");
+    $("subs").innerHTML = top.slice(0, 5).map(s => `<button type="button">${esc(s)}</button>`).join("");
+  } catch (e) { console.error("materials:", e); }
+  renderMine();
+});
+$("subs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) $("subject").value = b.textContent; });
+$("meCam")?.addEventListener("click", openAvatarEditor);
+addEventListener("sf:avatar", e => paintAvatar($("sideAv"), $("sideName").textContent, e.detail.url));
+counts(); ready();
+</script>
+<script>
+{
+  const side = document.getElementById("side"), scrim = document.getElementById("scrim"), ham = document.getElementById("ham");
+  const set = open => { side.classList.toggle("open", open); scrim.classList.toggle("on", open); ham.setAttribute("aria-expanded", String(open)); };
+  ham.addEventListener("click", () => set(!side.classList.contains("open")));
+  scrim.addEventListener("click", () => set(false));
+  addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  window.lucide && lucide.createIcons();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
