@@ -182,3 +182,18 @@ main{margin-left:252px;flex:1;height:100vh;overflow-y:auto;position:relative;z-i
 .sfp-link{border:0;background:none;color:var(--gold);font-size:.82rem;cursor:pointer;padding:.3rem 0;}
 .sfp-link:hover{color:var(--gold-hi);text-decoration:underline;}
 .sfp-sync{font-size:.72rem;color:var(--dim);}
+
+
+/* ── page-to-page transitions (Chrome, Edge, Safari 18.2+; other browsers just change page) ── */
+@view-transition { navigation: auto; }
+.side { view-transition-name: sf-side; }
+@media (max-width: 860px) { .tabbar { view-transition-name: sf-tabbar; } }
+::view-transition-old(root) { animation: sf-page-out .2s ease both; }
+::view-transition-new(root) { animation: sf-page-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+::view-transition-old(sf-side), ::view-transition-old(sf-tabbar) { display: none; }
+::view-transition-new(sf-side), ::view-transition-new(sf-tabbar) { animation: none; }
+@keyframes sf-page-out { to { opacity: 0; transform: scale(.985); } }
+@keyframes sf-page-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

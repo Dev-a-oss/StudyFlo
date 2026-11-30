@@ -5,6 +5,7 @@
 (() => {
   if (window.SFGlass) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const crossPage = "CSSViewTransitionRule" in window;   // browser animates between pages itself
   const canHover = matchMedia("(hover: hover)").matches;
 
   // SVG filter that bends the backdrop of the tab bar (used by Chromium; ignored elsewhere)
@@ -103,7 +104,7 @@
     const go = i => {
       const a = tabs[i]; if (!a) return;
       if (i === active) { lens.to(a); return; }
-      try { sessionStorage.setItem("sf-tab-from", String(active >= 0 ? active : i)); } catch {}
+      if (!crossPage) try { sessionStorage.setItem("sf-tab-from", String(active >= 0 ? active : i)); } catch {}
       tabs.forEach((t, j) => t.classList.toggle("on", j === i));
       if (active < 0) lens.pop(a); else lens.to(a);
       active = i;
@@ -203,8 +204,26 @@
     GROUPS.forEach(sel => root.querySelectorAll(sel).forEach(group));
   }
 
+  /* ── cards rise in as the page opens, and as you scroll to them ── */
+  function entrance() {
+    if (reduced || !Element.prototype.animate) return;
+    const SEL = "main .card, main .pick, main .plan, main .topic";
+    const els = [...document.querySelectorAll(SEL)].filter(e => !e.parentElement.closest(".card, .pick, .plan, .topic"));  // outermost only
+    const vh = innerHeight; let n = 0;
+    const play = (el, delay) => el.animate([{ opacity: 0, transform: "translateY(16px) scale(.99)" }, { opacity: 1, transform: "none" }],
+      { duration: 620, delay, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    const later = [];
+    els.forEach(el => { const r = el.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) play(el, 60 + Math.min(n++, 10) * 55); else if (r.top >= vh) later.push(el); });
+    if (!later.length) return;
+    later.forEach(el => el.style.opacity = "0");
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; io.unobserve(e.target); e.target.style.opacity = ""; play(e.target, 0);
+    }), { rootMargin: "0px 0px -6% 0px" });
+    later.forEach(el => io.observe(el));
+  }
+
   function init() {
-    addRefraction(); tabbar(); sidebar(); groups();
+    addRefraction(); tabbar(); sidebar(); groups(); entrance();
     // groups that appear later (rendered by page scripts)
     let t = 0; new MutationObserver(() => { cancelAnimationFrame(t); t = requestAnimationFrame(() => groups()); }).observe(document.body, { childList: true, subtree: true });
   }
