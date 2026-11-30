@@ -511,9 +511,9 @@ function listenUsers() {
       const t = toDate(u.lastActive)?.getTime() || 0;
       const c = counts(u, uploadsBy[d.id] || 0), xp = xpOf(c);
       const row = { uid: d.id, name: name || email.split("@")[0] || "Member", photo: u.photoURL || "", email,
-        online: u.isOnline !== false && t > 0 && now - t < ONLINE_MS,
+        online: u.isOnline !== false && !u.hideOnline && t > 0 && now - t < ONLINE_MS,
         premium: u.isPremium === true && (u.subscriptionEnd?.toMillis?.() ?? 0) > now,
-        c, xp, level: levelOf(xp), streak: +u.streak || 0, bio: (u.bio || "").slice(0, 160), _t: t };
+        c, xp, level: levelOf(xp), streak: +u.streak || 0, bio: (u.bio || "").slice(0, 160), hidden: u.hideFromDirectory === true, me: d.id === me?.uid, _t: t };
       // one card per person: duplicate accounts with the same email collapse to the most recent
       const key = email || d.id, prev = best[key];
       if (!prev || (row.online && !prev.online) || (row.online === prev.online && row._t > prev._t)) best[key] = row;
@@ -530,7 +530,7 @@ function listenUsers() {
 
 // ── Members ──
 function renderMembers() {
-  let list = users.slice().sort((a, b) => (b.online - a.online) || (b.xp - a.xp));
+  let list = users.filter(u => !u.hidden || u.me).sort((a, b) => (b.online - a.online) || (b.xp - a.xp));
   if (filter === "online") list = list.filter(u => u.online);
   if (filter === "vip") list = list.filter(u => u.premium);
   if (q) list = list.filter(u => u.name.toLowerCase().includes(q));

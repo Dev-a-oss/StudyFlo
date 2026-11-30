@@ -491,7 +491,7 @@ async function loadUsers(){
       const name=(u.displayName||u.name||"").trim();
       if(!email&&!name)return; // skip empty ghost docs
       const ms=u.lastActive?.toDate?u.lastActive.toDate().getTime():(u.lastActive?.seconds?u.lastActive.seconds*1000:0);
-      const isOnline=u.isOnline===true&&ms>0&&(now-ms)<2.5*60*1000;
+      const isOnline=u.isOnline===true&&!u.hideOnline&&ms>0&&(now-ms)<2.5*60*1000;
       const score=(u.messagesSent||0)*2+(isOnline?10:0);
       rawByUid[d.id]={uid:d.id,name:name||(email.split("@")[0])||"Member",photo:u.photoURL||"",isOnline,email,score,_ms:ms};
     });
@@ -575,7 +575,7 @@ async function openRoom(roomId,otherUid,otherName){
   unsubOther=onSnapshot(doc(db,"users",otherUid),d=>{
     if(!d.exists())return;const u=d.data();
     const ms=u.lastActive?.toDate?u.lastActive.toDate().getTime():(u.lastActive?.seconds?u.lastActive.seconds*1000:0);
-    const on=u.isOnline===true&&ms>0&&(Date.now()-ms)<2.5*60*1000;
+    const on=u.isOnline===true&&!u.hideOnline&&ms>0&&(Date.now()-ms)<2.5*60*1000;
     const ph=u.photoURL||"";const nm=u.displayName||u.name||otherName;
     const av=G("chAv");av.childNodes[0].nodeValue=ph?"":(nm[0]||"?").toUpperCase();
     if(ph){const img=av.querySelector("img")||document.createElement("img");img.src=ph;img.alt="";img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";if(!av.querySelector("img"))av.insertBefore(img,av.lastChild);}

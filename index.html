@@ -979,9 +979,10 @@ function renderLevel() {
   $("xpRows").innerHTML = XP_RULES.map(r => `<li><span>${r.label}</span><span class="xp-n">${(c[r.key] || 0).toLocaleString()} × ${r.per}</span><b>${((c[r.key] || 0) * r.per).toLocaleString()}</b></li>`).join("");
 }
 
+const goalMin = () => +(P.focusGoal || localStorage.getItem("sf-focus-goal")) || 25;
 // Daily goals — each one is detected from real activity, never ticked by hand
 const GOALS = [
-  { id: "focus",  t: "Focus for 25 minutes",       done: () => (+focusLog[dayKey(new Date())] || 0) >= 25, go: () => window.SFTimer?.preset(25) },
+  { id: "focus",  get t() { return `Focus for ${goalMin()} minutes`; }, done: () => (+focusLog[dayKey(new Date())] || 0) >= goalMin(), go: () => window.SFTimer?.preset(Math.min(goalMin(), 50)) },
   { id: "tasks",  t: "Complete 3 tasks",           done: () => tasks.filter(x => x.done && x.doneAt && dayKey(new Date(x.doneAt)) === dayKey(new Date())).length >= 3, go: () => window.SFPlanner.focusTaskInput() },
   { id: "mood",   t: "Check in with your mood",    done: () => !!P.moodLog[dayKey(new Date())], go: () => $("moodRow").querySelector("button")?.focus() },
   { id: "chat",   t: "Say something in group chat", done: () => P.chatted, href: "chat.html" },
@@ -1117,6 +1118,7 @@ function initProgress(uid, ud) {
   if (!Array.isArray(P.me.loginDates)) P.me.loginDates = [];
   if (!P.me.loginDates.includes(dayKey(new Date()))) P.me.loginDates.push(dayKey(new Date()));
   P.moodLog = { ...LS.get("sf-mood", {}), ...(ud.moodLog || {}) };
+  if (+ud.focusGoal) { P.focusGoal = +ud.focusGoal; try { localStorage.setItem("sf-focus-goal", ud.focusGoal); } catch {} }
   P.goalLog = { ...(ud.goalLog || {}) };
   LS.set("sf-mood", P.moodLog);
   renderMood(); renderLog(); rerenderProgress();
@@ -1186,6 +1188,7 @@ function watchChat(myUid) {
     sub.textContent = on ? mode : (left < total ? "Paused" : "Ready");
   }
   function chime() {
+    if (localStorage.getItem("sf-chime") === "off") return;
     try {
       const a = new (window.AudioContext || window.webkitAudioContext)();
       [660, 880, 990].forEach((f, i) => {

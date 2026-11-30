@@ -492,7 +492,7 @@ let roomDesc="",roomStats="",roomMsgCount=0;
 function renderRoomSub(){G("roomSub").textContent=[roomDesc,roomStats].filter(Boolean).join(" · ");}
 const QUICK=["👍","❤️","😂","🔥","😮","👏","🤔","💯"];
 
-let me=null,myDoc={},currentRoom="general",replyTo=null,soundOn=true,lastDay="",typingTimer=null;
+let me=null,myDoc={},currentRoom="general",replyTo=null,soundOn=localStorage.getItem("sf-chat-sound")!=="off",lastDay="",typingTimer=null;
 let unsubMsgs=null,unsubTyping=null,unsubCallBanner=null;
 let bannerDismissed={};// track dismissed banners per room
 
@@ -725,7 +725,8 @@ function renderGifs(list){
 }
 
 // ── SOUND ──
-G("soundToggle").onclick=()=>{soundOn=!soundOn;G("soundToggle").innerHTML=soundOn?'<i data-lucide="volume-2"></i>Sounds on':'<i data-lucide="volume-x"></i>Sounds off';lucide.createIcons();toast(soundOn?"Sounds on":"Sounds off");};
+const paintSound=()=>{G("soundToggle").innerHTML=soundOn?'<i data-lucide="volume-2"></i>Sounds on':'<i data-lucide="volume-x"></i>Sounds off';lucide.createIcons();};paintSound();
+G("soundToggle").onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("sf-chat-sound",soundOn?"on":"off");}catch(e){}G("soundToggle").innerHTML=soundOn?'<i data-lucide="volume-2"></i>Sounds on':'<i data-lucide="volume-x"></i>Sounds off';lucide.createIcons();toast(soundOn?"Sounds on":"Sounds off");};
 
 // ── TYPING INDICATOR ──
 function listenTyping(room){
@@ -758,7 +759,7 @@ function listenMembers(){
       if(!email&&!name)return; // skip empty ghost docs
       const ms=u.lastActive?.toDate?u.lastActive.toDate().getTime():(u.lastActive?.seconds?u.lastActive.seconds*1000:0);
       // Must have BOTH isOnline flag AND recent lastActive — not either/or
-      const isOnline=u.isOnline===true&&ms>0&&(now-ms)<2.5*60*1000;
+      const isOnline=u.isOnline===true&&!u.hideOnline&&ms>0&&(now-ms)<2.5*60*1000;
       rawByUid[d.id]={uid:d.id,photoURL:u.photoURL||"",name:name||(email.split("@")[0])||"Member",
         email,isOnline,isPremium:u.isPremium===true,_ms:ms};
     });
