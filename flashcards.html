@@ -341,7 +341,7 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, collection, getDocs, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, collection, getDocs, setDoc, deleteDoc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { openAvatarEditor, paintAvatar } from "./avatar.js";
 
 const app = initializeApp({ apiKey:"AIzaSyA-4YyVROZz-OIAGTWhpMMpuJe2Xag9Fig", authDomain:"vibe-jolt.firebaseapp.com", projectId:"vibe-jolt",
@@ -582,8 +582,21 @@ function flip() {
   $("showBtn").hidden = true; $("rate").hidden = false; $("rate").querySelector('[data-r="3"]').focus({ preventScroll: true });
 }
 $("flip").onclick = flip; $("showBtn").onclick = flip;
+// reviews per day (users/{uid}.cardLog) so Your Week can count them
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+let pendingReviews = 0, logTimer;
+function logReview() {
+  pendingReviews++; clearTimeout(logTimer);
+  logTimer = setTimeout(flushReviews, 4000);
+}
+function flushReviews() {
+  if (!pendingReviews || !me) return; const n = pendingReviews; pendingReviews = 0;
+  updateDoc(doc(db, "users", me.uid), { [`cardLog.${dayKey(new Date())}`]: increment(n) }).catch(e => { console.warn("cardLog:", e); });
+}
+addEventListener("pagehide", flushReviews);
 function rate(r) {
   if (!flipped || !card) return;
+  logReview();
   const q = queue.shift(), d = decks[q.deck], i = d.cards.findIndex(c => c.id === card.id);
   const n = schedule(card, r); d.cards[i] = n; persist(q.deck); counts[r]++;
   if (n.due - Date.now() < 20 * MIN) queue.splice(Math.min(queue.length, r === 1 ? 3 : 6), 0, q);   // see it again later this session
@@ -594,7 +607,7 @@ function rate(r) {
 }
 $("rate").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) rate(+b.dataset.r); });
 function finish() {
-  card = null; $("flip").parentElement.hidden = true; $("rate").hidden = true; $("showBtn").hidden = true; $("sDone").hidden = false;
+  flushReviews(); card = null; $("flip").parentElement.hidden = true; $("rate").hidden = true; $("showBtn").hidden = true; $("sDone").hidden = false;
   $("sBar").style.width = "100%"; $("sLeft").textContent = "Done";
   const reviewed = counts[1] + counts[2] + counts[3] + counts[4];
   $("sSum").textContent = `${done} ${done === 1 ? "card" : "cards"} done in ${reviewed} ${reviewed === 1 ? "answer" : "answers"}. Each one comes back when it's due.`;
@@ -616,8 +629,9 @@ onAuthStateChanged(auth, async user => {
   const name = user.displayName || (user.email || "").split("@")[0] || "Student";
   $("sideName").textContent = name; $("sideMail").textContent = user.email || ""; paintAvatar($("sideAv"), name, user.photoURL);
   await load();
-  const m = location.hash.match(/^#deck=(\w+)/);
-  if (m && decks[m[1]]) go("vDeck", m[1]); else go("vDecks");
+  const h = location.hash, m = h.match(/^#deck=(\w+)/);
+  if (m && decks[m[1]]) go("vDeck", m[1]);
+  else { go("vDecks"); if (h === "#study" && Object.keys(decks).length) startStudy(Object.keys(decks)); }
 });
 $("meCam")?.addEventListener("click", openAvatarEditor);
 addEventListener("sf:avatar", e => paintAvatar($("sideAv"), $("sideName").textContent, e.detail.url));

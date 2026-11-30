@@ -19,7 +19,7 @@
 .board > *{grid-column:span 12;}
 .w-focus{grid-column:span 7!important;} .w-streak{grid-column:span 5!important;}
 .w-tasks,.w-week,.w-exams{grid-column:span 4!important;}
-.w-library,.w-chat,.w-level,.w-goals,.w-mood,.w-log{grid-column:span 4!important;}
+.w-library,.w-chat,.w-cards,.w-level,.w-goals,.w-mood,.w-log{grid-column:span 4!important;}
 .w-plan,.w-leaders{grid-column:span 6!important;}
 .board > [hidden]{display:none!important;}
 
@@ -88,6 +88,23 @@
 @keyframes pulse{70%{box-shadow:0 0 0 6px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
 
 /* ── Lists ── */
+.fc{padding:0 1.35rem 1.1rem;display:grid;gap:.8rem;}
+.fc-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.fc-n{font:600 3rem/1 var(--serif);color:var(--gold-hi);font-variant-numeric:lining-nums tabular-nums;margin-right:.45rem;}
+.fc-l{color:#d9cdb1;font-size:.9rem;}
+.fc-go{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 1rem;border-radius:11px;text-decoration:none;font-weight:700;font-size:.85rem;color:#120e06;
+  background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 8px 22px rgba(var(--acc),.2);}
+.fc-go svg{width:15px;height:15px;}
+.fc-go.off{background:none;border:1px solid var(--line2);color:var(--txt);box-shadow:none;}
+.fc-decks{list-style:none;display:grid;gap:.15rem;}
+.fc-decks a{display:flex;align-items:center;gap:.7rem;padding:.5rem .45rem;border-radius:10px;text-decoration:none;color:var(--txt);font-size:.88rem;}
+.fc-decks a:hover{background:rgba(var(--acc),.06);}
+.fc-decks .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fc-decks .mb{width:60px;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;flex:none;}
+.fc-decks .mb i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));}
+.fc-decks .dn{font-size:.72rem;font-weight:700;min-width:44px;text-align:right;color:var(--gold-hi);}
+.fc-decks .dn.z{color:var(--dim);font-weight:500;}
+.fc-empty{font-size:.86rem;color:var(--mu);}
 .list{list-style:none;padding:0 .6rem .7rem;}
 .item{display:flex;align-items:center;gap:.85rem;padding:.7rem .75rem;border-radius:12px;transition:background .15s;}
 .item:hover{background:rgba(var(--acc),.045);}
@@ -332,7 +349,7 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
 
 @media (max-width:1100px){
   .w-focus,.w-streak{grid-column:span 12!important;}
-  .w-tasks,.w-week,.w-level,.w-goals,.w-library,.w-chat{grid-column:span 6!important;}
+  .w-tasks,.w-week,.w-level,.w-goals,.w-library,.w-chat{grid-column:span 6!important;} .w-cards{grid-column:span 12!important;}
   .w-exams,.w-mood,.w-log{grid-column:span 6!important;} .w-plan,.w-leaders{grid-column:span 12!important;}
   .shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
@@ -547,6 +564,12 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
       <div class="log-foot"><span id="logSum"></span><span class="legend">Less <i></i><i></i><i></i><i></i> More</span></div>
     </section>
 
+    <section class="card w-cards" data-widget="cards" data-name="Flashcards" aria-labelledby="cardsTitle">
+      <div class="card-hd"><h2 id="cardsTitle">Flashcards</h2><a href="flashcards.html" class="more">All decks <i data-lucide="arrow-right"></i></a></div>
+      <div class="fc" id="fcBox"><div class="fc-top"><div><b class="fc-n" id="fcDue">–</b><span class="fc-l" id="fcLbl">cards due</span></div>
+        <a class="fc-go" id="fcGo" href="flashcards.html#study"><i data-lucide="play"></i>Review</a></div>
+        <ul class="fc-decks" id="fcDecks"></ul></div>
+    </section>
     <section class="card w-library" data-widget="library" data-name="New in the library">
       <div class="card-hd"><h2>New in the library</h2><a href="resources.html" class="more">All resources <i data-lucide="arrow-right"></i></a></div>
       <ul class="list" id="matList"><li class="skel"></li><li class="skel"></li><li class="skel"></li></ul>
@@ -688,9 +711,37 @@ function renderStreak(days) {
   return n;
 }
 
+// Flashcards: same due rule as flashcards.html (reviews due + up to 20 new cards)
+function renderCards(decks) {
+  const now = Date.now(), list = Object.entries(decks).map(([id, d]) => {
+    const c = d.cards || [], newN = c.filter(x => !x.reps).length;
+    const due = c.filter(x => x.reps && (!x.due || x.due <= now)).length + Math.min(newN, 20);
+    return { id, name: d.name || "Deck", due, total: c.length, known: c.filter(x => (x.ivl || 0) >= 21).length, updated: d.updated || 0 };
+  }).sort((a, b) => b.due - a.due || b.updated - a.updated);
+  const all = list.reduce((a, d) => a + d.due, 0);
+  $("fcDue").textContent = all; $("fcLbl").textContent = !list.length ? "no decks yet" : all === 1 ? "card due" : "cards due";
+  $("fcGo").classList.toggle("off", !all);
+  $("fcGo").href = all ? "flashcards.html#study" : "flashcards.html";
+  $("fcGo").innerHTML = all ? '<i data-lucide="play"></i>Review' : list.length ? '<i data-lucide="check"></i>All caught up' : '<i data-lucide="plus"></i>Make a deck';
+  $("fcDecks").innerHTML = list.length ? list.slice(0, 3).map(d => `<li><a href="flashcards.html#deck=${encodeURIComponent(d.id)}"><span class="nm">${esc(d.name)}</span>
+      <span class="mb" title="${d.known} of ${d.total} known"><i style="width:${d.total ? d.known / d.total * 100 : 0}%"></i></span><span class="dn ${d.due ? "" : "z"}">${d.due ? d.due + " due" : "done"}</span></a></li>`).join("")
+    : `<li class="fc-empty">Turn what you're learning into cards and review them for a few minutes a day.</li>`;
+  window.lucide && lucide.createIcons();
+}
+async function loadCards(uid) {
+  let decks = {}; try { decks = JSON.parse(localStorage.getItem(`sf-decks-${uid}`)) || {}; } catch {}
+  renderCards(decks);
+  try {
+    const snap = await getDocs(collection(db, "users", uid, "decks"));
+    snap.forEach(d => { const r = d.data(); if (!decks[d.id] || (r.updated || 0) > (decks[d.id].updated || 0)) decks[d.id] = r; });
+    renderCards(decks);
+  } catch {}
+}
+
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "auth.html"; return; }
   const ref = doc(db, "users", user.uid);
+  loadCards(user.uid);
   const name = user.displayName || (user.email || "").split("@")[0] || "Student";
   const first = name.split(" ")[0];
 
@@ -1334,6 +1385,9 @@ function watchChat(myUid) {
     { g: "Go to", t: "Group chat", run: go("chat.html") },
     { g: "Go to", t: "Messages", run: go("dm.html") },
     { g: "Go to", t: "Community", run: go("community.html") },
+    { g: "Go to", t: "Flashcards", run: go("flashcards.html") },
+    { g: "Go to", t: "Review due flashcards", run: go("flashcards.html#study") },
+    { g: "Go to", t: "Your week recap", run: go("recap.html") },
     { g: "Go to", t: "Study break games", run: go("games.html") },
     { g: "Go to", t: "Profile", run: go("profile.html") },
     { g: "Go to", t: "Settings", run: go("settings.html") },

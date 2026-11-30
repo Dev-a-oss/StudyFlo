@@ -161,13 +161,14 @@ function weekData(u, uploads) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const days = [...Array(7)].map((_, i) => { const d = new Date(today); d.setDate(d.getDate() - 6 + i); return d; });
   const prev = [...Array(7)].map((_, i) => { const d = new Date(today); d.setDate(d.getDate() - 13 + i); return d; });
-  const fl = u.focusLog || {}, logins = new Set(u.loginDates || []), goals = u.goalLog || {}, moods = u.moodLog || {}, tl = u.taskLog || {};
+  const fl = u.focusLog || {}, logins = new Set(u.loginDates || []), goals = u.goalLog || {}, moods = u.moodLog || {}, tl = u.taskLog || {}, cl = u.cardLog || {};
   const focus = days.map(d => Math.max(0, Math.round(+fl[dayKey(d)] || 0)));
   const focusPrev = prev.reduce((a, d) => a + Math.max(0, +fl[dayKey(d)] || 0), 0);
   const studied = days.map(d => logins.has(dayKey(d)) || (+fl[dayKey(d)] || 0) > 0);
   const goalsHit = days.reduce((a, d) => a + (Array.isArray(goals[dayKey(d)]) ? goals[dayKey(d)].length : 0), 0);
   const tasks = days.reduce((a, d) => a + Math.max(0, +tl[dayKey(d)] || 0), 0);
   const hasTaskLog = Object.keys(tl).length > 0;
+  const cards = days.reduce((a, d) => a + Math.max(0, +cl[dayKey(d)] || 0), 0);
   const moodCount = {}; days.forEach(d => { const m = moods[dayKey(d)]; if (m) moodCount[m] = (moodCount[m] || 0) + 1; });
   const [topMood, topN] = Object.entries(moodCount).sort((a, b) => b[1] - a[1])[0] || [];
   const from = days[0].getTime();
@@ -182,7 +183,7 @@ function weekData(u, uploads) {
   const allFocus = +u.focusTotal || Object.values(fl).reduce((a, v) => a + (+v || 0), 0);
   const xp = allFocus + (+u.tasksDone || 0) * 10 + uploads.length * 20 + (+u.messagesSent || 0) * 2 + logins.size * 5 + allGoals * 15;
   const best = focus.indexOf(Math.max(...focus));
-  return { days, focus, focusPrev, studied, goalsHit, tasks, hasTaskLog, topMood: topN >= 2 ? topMood : null, files, streak: s, totalFocus, nStudied, weekXp, xp, best };
+  return { days, focus, focusPrev, studied, goalsHit, tasks, hasTaskLog, cards, topMood: topN >= 2 ? topMood : null, files, streak: s, totalFocus, nStudied, weekXp, xp, best };
 }
 
 function countUp(el, to, fmt = n => n.toLocaleString(), ms = 1400) {
@@ -196,7 +197,7 @@ function build(w, name) {
   const wd = d => d.toLocaleDateString([], { weekday: "narrow" });
   const fmt = d => d.toLocaleDateString([], { month: "short", day: "numeric" });
   $("range").textContent = `${fmt(w.days[0])} – ${fmt(w.days[6])}`;
-  const quiet = !w.totalFocus && !w.nStudied && !w.goalsHit && !w.files;
+  const quiet = !w.totalFocus && !w.nStudied && !w.goalsHit && !w.files && !w.cards;
   const delta = w.focusPrev ? Math.round((w.totalFocus - w.focusPrev) / w.focusPrev * 100) : null;
   const max = Math.max(...w.focus, 1), lv = levelOf(w.xp), into = w.xp - levelStart(lv), need = levelStart(lv + 1) - levelStart(lv);
   const slides = [];
@@ -220,7 +221,8 @@ function build(w, name) {
       { i: "target", n: w.goalsHit, l: plural(w.goalsHit, "daily goal").replace(/^\d+ /, "") + " reached" },
       w.hasTaskLog ? { i: "check-check", n: w.tasks, l: plural(w.tasks, "task").replace(/^\d+ /, "") + " done" } : { i: "flame", n: w.streak, l: "day streak" },
       { i: "upload", n: w.files, l: plural(w.files, "file").replace(/^\d+ /, "") + " shared" },
-      { i: "calendar-check", n: w.nStudied, l: plural(w.nStudied, "day").replace(/^\d+ /, "") + " studied" }
+      w.cards ? { i: "gallery-vertical-end", n: w.cards, l: plural(w.cards, "flashcard").replace(/^\d+ /, "") + " reviewed" }
+        : { i: "calendar-check", n: w.nStudied, l: plural(w.nStudied, "day").replace(/^\d+ /, "") + " studied" }
     ];
     slides.push({ hue: [30, 30], html: `<div class="k">The rest of it</div><h2>Small things <em>add up.</em></h2>
       <div class="tiles">${tiles.map((t, i) => `<div class="tile" style="--i:${i}"><i data-lucide="${t.i}"></i><b data-count="${t.n}">0</b><span>${t.l}</span></div>`).join("")}

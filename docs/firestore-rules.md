@@ -30,4 +30,4 @@ Without rule 2, flashcards still work, but only on the device where they were ma
 The Flashcards page says so when it can't sync.
 
 Also allow these fields on a user's own document if your rules list fields:
-`focusGoal`, `hideOnline`, `hideFromDirectory`, `taskLog`, `bio`, `photoURL`, `prefs`.
+`focusGoal`, `hideOnline`, `hideFromDirectory`, `taskLog`, `cardLog`, `bio`, `photoURL`, `prefs`.
