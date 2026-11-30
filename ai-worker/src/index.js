@@ -7,9 +7,11 @@
 // POST /chat   { mode, messages: [{ role: "user"|"assistant", content }] }
 //              -> text/event-stream of  data: {"t":"…"}  …  data: {"done":true,"remaining":n}
 // GET  /usage  -> { used, limit, remaining, premium, provider }
+// POST /stripe/webhook  (called by Stripe, not the browser) -> switches Premium on; see stripe.js
 
 import Anthropic from "@anthropic-ai/sdk";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { handleStripe } from "./stripe.js";
 
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 
@@ -147,6 +149,7 @@ export default {
   async fetch(req, env, ctx) {
     const h = cors(req, env), url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+    if (url.pathname === "/stripe/webhook" && req.method === "POST") return handleStripe(req, env);
 
     const user = await verifyUser(req, env);
     if (!user) return json({ error: "Please sign in to use StudyFlow AI." }, 401, h);
