@@ -4,7 +4,7 @@
 // Version: bump this string to force cache refresh on redeploy
 // ============================================================
 
-const CACHE_NAME    = 'studyflow-v12-gold';
+const CACHE_NAME    = 'studyflow-v13-gold';
 const OFFLINE_PAGE  = '/index.html';
 
 // Files to pre-cache on install (app shell)
@@ -25,6 +25,8 @@ const PRECACHE_URLS = [
   '/theme-gold.css',
   '/app-shell.css',
   '/customize.js',
+  '/glass.css',
+  '/glass.js',
   '/avatar.js',
   '/games.html',
   '/manifest.json',

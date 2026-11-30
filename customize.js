@@ -279,3 +279,12 @@
   const boot = () => { renderBg(); applyWidgets(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+
+/* Liquid glass layer: glass.css styles it, glass.js moves it. Loaded here so every app page gets it. */
+(() => {
+  const d = document, root = d.documentElement;
+  if (root.classList.contains("sfg")) return;
+  root.classList.add("sfg");
+  const l = d.createElement("link"); l.rel = "stylesheet"; l.href = "glass.css"; d.head.appendChild(l);
+  const s = d.createElement("script"); s.src = "glass.js"; s.defer = true; d.head.appendChild(s);
+})();
