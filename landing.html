@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#050403"/>
+<title>StudyFlow — Study in the flow</title>
+<meta name="description" content="StudyFlow brings your notes, focus timer, AI study partner and classmates into one calm, gold-and-black study space.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+/*
+  VOICE   calm, premium, a little cinematic — a study space, not a casino
+  IDEA    a single continuous scroll story: chaos → focus → momentum → help → people → yours
+  PICTURE a 3D gold bolt that assembles from dust, then each chapter is a working piece of the app
+  COLOUR  near-black ground, gold as the only accent (rose/emerald/etc only in the "make it yours" chapter)
+  TYPE    Cormorant Garamond display (huge, split words) + DM Sans for reading at 17–19px
+*/
+:root{
+  --acc:212,175,55; --hi:245,220,138; --lo:138,100,22;
+  --ink:#050403; --panel:#100d09; --txt:#f4ecdb; --mu:#a89b7e; --dim:#5c5240; --line:rgba(var(--acc),.16);
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'DM Sans',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--txt);font:18px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;}
+::selection{background:rgba(var(--acc),.35);color:#fff;}
+a{color:inherit;}
+.gold{color:rgb(var(--hi));}
+em{font-style:italic;}
+
+/* ── Chrome ── */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,3rem);
+  background:linear-gradient(rgba(5,4,3,.85),rgba(5,4,3,0));}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font:700 1.45rem/1 var(--serif);}
+.brand i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,rgb(var(--hi)),rgb(var(--acc)) 50%,rgb(var(--lo)));}
+.brand span{color:rgb(var(--acc));}
+.top nav{margin-left:auto;display:flex;gap:.5rem;align-items:center;}
+.top nav a.sign{padding:.55rem .9rem;text-decoration:none;font-size:.9rem;color:var(--mu);border-radius:10px;}
+.top nav a.sign:hover{color:var(--txt);}
+.cta{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.3rem;border-radius:12px;text-decoration:none;font-weight:700;font-size:.95rem;color:#120e06;
+  background:linear-gradient(145deg,rgb(var(--hi)),rgb(var(--acc)) 55%,rgb(var(--lo)));box-shadow:0 10px 30px rgba(var(--acc),.25);transition:transform .2s,box-shadow .2s;}
+.cta:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(var(--acc),.38);}
+.cta:focus-visible,.top a:focus-visible{outline:2px solid rgb(var(--hi));outline-offset:3px;}
+.cta.ghost{background:none;color:var(--txt);border:1px solid var(--line);box-shadow:none;}
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,rgb(var(--lo)),rgb(var(--hi)));}
+.chapter-tag{position:fixed;left:clamp(1rem,4vw,3rem);bottom:1.2rem;z-index:40;font-size:.78rem;color:var(--mu);display:flex;gap:.6rem;align-items:center;font-variant-numeric:tabular-nums;}
+.chapter-tag b{font:600 1.3rem var(--serif);color:rgb(var(--hi));}
+.at-end .skip,.at-end .chapter-tag{opacity:0;pointer-events:none;}
+.skip,.chapter-tag{transition:opacity .3s;}
+.skip{position:fixed;right:clamp(1rem,4vw,3rem);bottom:1rem;z-index:40;}
+
+/* ── Sections ── */
+section{position:relative;}
+.pin{height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;}
+.wrap{width:min(1180px,100%);margin:0 auto;padding:0 clamp(1.2rem,4vw,3rem);}
+.kicker{font-size:.85rem;font-weight:600;color:rgb(var(--acc));margin-bottom:.8rem;display:flex;gap:.6rem;align-items:center;}
+.kicker::before{content:attr(data-n);font:600 1.05rem var(--serif);color:rgb(var(--hi));}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:.98;letter-spacing:-.01em;text-wrap:balance;}
+h2{font-size:clamp(2.4rem,6vw,4.6rem);}
+h2 em{color:rgb(var(--hi));font-weight:500;}
+.lede{color:var(--mu);font-size:clamp(1.02rem,1.4vw,1.15rem);max-width:36ch;margin-top:1rem;}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(2rem,5vw,5rem);align-items:center;width:100%;}
+
+/* Hero */
+#hero{height:100vh;height:100svh;}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.hero-copy{position:absolute;left:0;right:0;bottom:clamp(4rem,12vh,8rem);text-align:center;padding:0 1.2rem;pointer-events:none;}
+.hero-copy h1{font-size:clamp(3.2rem,11vw,9rem);}
+.hero-copy h1 em{background:linear-gradient(100deg,rgb(var(--hi)),rgb(var(--acc)) 45%,rgb(var(--lo)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.08em;}
+.hero-copy p{color:var(--mu);margin:1rem auto 1.6rem;max-width:34ch;font-size:clamp(1.02rem,1.6vw,1.2rem);}
+.hero-copy .cta{pointer-events:auto;}
+.scroll-hint{position:absolute;left:50%;bottom:1.4rem;transform:translateX(-50%);font-size:.75rem;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:.4rem;}
+.scroll-hint i{width:1px;height:34px;background:linear-gradient(rgb(var(--acc)),transparent);animation:drip 1.8s infinite;}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* 01 chaos → order */
+.board{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;width:100%;}
+.note{border-radius:16px;padding:1rem 1.1rem;background:linear-gradient(180deg,#17120b,#100d09);border:1px solid var(--line);min-height:112px;box-shadow:0 20px 50px rgba(0,0,0,.45);will-change:transform;}
+.note small{display:block;font-size:.75rem;color:var(--mu);margin-bottom:.3rem;}
+.note b{font:600 1.3rem/1.15 var(--serif);display:block;}
+.note .meter{height:4px;border-radius:4px;background:rgba(var(--acc),.12);margin-top:.8rem;overflow:hidden;}
+.note .meter i{display:block;height:100%;width:62%;background:linear-gradient(90deg,rgb(var(--lo)),rgb(var(--hi)));}
+.note.red b{color:#fca5a5;}
+.note.wide{grid-column:span 2;}
+.chips-row{display:flex;gap:.35rem;margin-top:.6rem;flex-wrap:wrap;}
+.chips-row span{font-size:.7rem;padding:.2rem .55rem;border-radius:99px;border:1px solid var(--line);color:var(--mu);}
+
+/* 02 focus */
+#focus .wrap{display:grid;place-items:center;text-align:center;}
+.bigword{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2vw;pointer-events:none;
+  font:600 clamp(6rem,24vw,22rem)/.8 var(--serif);color:rgba(var(--acc),.08);letter-spacing:-.03em;}
+.dial{position:relative;width:min(340px,70vw);aspect-ratio:1;}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg);}
+.dial .track{stroke:rgba(var(--acc),.1);}
+.dial .ticks{stroke:rgba(var(--acc),.3);}
+.dial .prog{stroke:url(#gg);stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(var(--acc),.5));}
+.dial-in{position:absolute;inset:0;display:grid;place-content:center;}
+.clock{font:600 clamp(3.4rem,9vw,5rem)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;}
+.clock-sub{font-size:.85rem;color:var(--mu);margin-top:.4rem;}
+.focus-copy{margin-top:2rem;}
+.focus-copy p{color:var(--mu);max-width:44ch;margin:.8rem auto 0;}
+.pills{display:flex;gap:.4rem;justify-content:center;margin-top:1.2rem;flex-wrap:wrap;}
+.pills span{font-size:.8rem;padding:.35rem .8rem;border-radius:99px;border:1px solid var(--line);color:var(--mu);}
+
+/* 03 streak */
+.streak-card{border-radius:24px;padding:clamp(1.3rem,3vw,2rem);background:linear-gradient(180deg,#17120b,#0e0b07);border:1px solid var(--line);}
+.streak-top{display:flex;align-items:baseline;gap:.8rem;}
+.streak-n{font:600 clamp(4.5rem,10vw,7rem)/.85 var(--serif);color:rgb(var(--hi));font-variant-numeric:lining-nums tabular-nums;}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:1.4rem 0;}
+.cal span{aspect-ratio:1.2;border-radius:9px;background:rgba(var(--acc),.06);border:1px solid rgba(var(--acc),.1);}
+.cal span.lit{background:linear-gradient(145deg,rgb(var(--hi)),rgb(var(--lo)));border-color:transparent;box-shadow:0 0 18px rgba(var(--acc),.35);}
+.xp{display:flex;align-items:center;gap:1rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+.hex{width:62px;height:62px;flex:none;position:relative;display:grid;place-items:center;}
+.hex svg{position:absolute;inset:0;}
+.hex b{position:relative;font:600 1.6rem var(--serif);color:#120e06;font-variant-numeric:lining-nums;}
+.xp-bar{flex:1;}
+.xp-bar div{height:8px;border-radius:8px;background:rgba(var(--acc),.1);overflow:hidden;margin-top:.4rem;}
+.xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgb(var(--lo)),rgb(var(--hi)));box-shadow:0 0 12px rgba(var(--acc),.5);}
+.xp-bar span{font-size:.85rem;color:var(--mu);font-variant-numeric:tabular-nums;}
+
+/* 04 AI */
+.chat{border-radius:24px;padding:clamp(1.2rem,3vw,1.8rem);background:linear-gradient(180deg,#17120b,#0e0b07);border:1px solid var(--line);display:grid;gap:1rem;}
+.q{justify-self:end;max-width:85%;padding:.75rem 1rem;border-radius:18px 18px 4px 18px;background:rgba(var(--acc),.16);border:1px solid rgba(var(--acc),.3);}
+.a{display:flex;gap:.8rem;}
+.a .mark{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,rgb(var(--hi)),rgb(var(--lo)));}
+.a p{font-size:1.02rem;line-height:1.7;color:#efe6d2;}
+.a p .w{opacity:.12;transition:opacity .2s;}
+.a p .w.on{opacity:1;}
+.a p strong{color:rgb(var(--hi));font-weight:600;}
+.modes{display:flex;gap:.35rem;flex-wrap:wrap;}
+.modes span{font-size:.78rem;padding:.3rem .75rem;border-radius:99px;border:1px solid var(--line);color:var(--mu);}
+.modes span.on{border-color:rgb(var(--acc));color:rgb(var(--hi));background:rgba(var(--acc),.1);}
+
+/* 05 together */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;align-items:end;height:min(360px,48vh);}
+.pod{display:flex;flex-direction:column;align-items:center;gap:.5rem;height:100%;justify-content:flex-end;}
+.pod .face{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:600 1.5rem var(--serif);color:rgb(var(--hi));background:linear-gradient(145deg,#3a2d14,#1d160b);border:1px solid rgba(var(--acc),.35);}
+.pod.p1 .face{width:82px;height:82px;border:2px solid rgb(var(--acc));box-shadow:0 0 30px rgba(var(--acc),.35);}
+.pod .xpn{font:600 1.1rem var(--serif);color:rgb(var(--hi));}
+.plinth{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font:600 2.6rem var(--serif);transform-origin:bottom;}
+.p1 .plinth{height:62%;color:#120e06;background:linear-gradient(180deg,rgb(var(--hi)),rgb(var(--lo)));}
+.p2 .plinth{height:44%;color:#1a1a1a;background:linear-gradient(180deg,#e8e8ea,#9a9ca3);}
+.p3 .plinth{height:32%;color:#1d120a;background:linear-gradient(180deg,#e0a877,#8c5a33);}
+.shouts{display:grid;gap:.7rem;margin-top:1.4rem;}
+.shout{padding:.9rem 1.1rem;border-radius:16px;border:1px solid var(--line);background:#100d09;font:500 1.15rem/1.4 var(--serif);}
+.shout small{display:block;font:500 .78rem var(--sans);color:var(--mu);margin-bottom:.2rem;}
+
+/* 06 yours */
+#yours .pin{transition:background .2s;}
+.swatches{display:flex;gap:.8rem;margin-top:1.6rem;flex-wrap:wrap;}
+.swatches span{display:flex;flex-direction:column;align-items:center;gap:.4rem;font-size:.78rem;color:var(--mu);}
+.swatches i{width:46px;height:46px;border-radius:50%;}
+.swatches span.on{color:var(--txt);}
+.swatches span.on i{outline:2px solid currentColor;outline-offset:4px;}
+.mini-dash{border-radius:24px;padding:1.2rem;border:1px solid var(--line);background:linear-gradient(180deg,#17120b,#0e0b07);display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+.mini-dash div{border-radius:14px;border:1px solid var(--line);padding:1rem;min-height:96px;}
+.mini-dash .big{grid-column:span 2;display:flex;align-items:center;gap:1rem;}
+.mini-dash .ring{width:74px;height:74px;border-radius:50%;flex:none;background:conic-gradient(rgb(var(--acc)) 0 68%,rgba(var(--acc),.12) 0);-webkit-mask:radial-gradient(circle,transparent 29px,#000 30px);mask:radial-gradient(circle,transparent 29px,#000 30px);}
+.mini-dash b{font:600 1.5rem var(--serif);color:rgb(var(--hi));display:block;}
+.mini-dash small{font-size:.78rem;color:var(--mu);}
+.mini-dash .bars{display:flex;align-items:end;gap:5px;height:56px;}
+.mini-dash .bars i{flex:1;border-radius:4px;background:linear-gradient(rgb(var(--hi)),rgb(var(--lo)));}
+
+/* 07 CTA */
+#join{padding:clamp(6rem,16vh,10rem) 0;text-align:center;
+  background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(var(--acc),.14),transparent 70%);}
+#join h2{font-size:clamp(3rem,9vw,7rem);}
+#join p{color:var(--mu);max-width:42ch;margin:1.2rem auto 2rem;}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;}
+.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-top:4rem;text-align:left;}
+.features div{padding:1.1rem;border-radius:16px;border:1px solid var(--line);background:#0c0a07;}
+.features b{font:600 1.2rem var(--serif);display:block;margin-bottom:.2rem;}
+.features span{font-size:.86rem;color:var(--mu);}
+footer{border-top:1px solid var(--line);padding:2rem clamp(1.2rem,4vw,3rem);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.85rem;color:var(--dim);}
+footer a{color:var(--mu);text-decoration:none;margin-left:1rem;}
+footer a:hover{color:rgb(var(--hi));}
+
+/* ── Phones ── */
+@media (max-width:860px){
+  .split{grid-template-columns:1fr;gap:1.6rem;}
+  .pin{align-content:center;padding-top:64px;}
+  h2{font-size:clamp(2.2rem,10vw,3.2rem);}
+  .lede{margin-top:.6rem;}
+  .board{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;}
+  .note{min-height:88px;padding:.8rem .9rem;}
+  .note b{font-size:1.1rem;}
+  .note:nth-child(n+6){display:none;}
+  .podium{height:220px;}
+  .pod .face{width:48px;height:48px;font-size:1.1rem;}
+  .pod.p1 .face{width:60px;height:60px;}
+  .shout:nth-child(n+2){display:none;}
+  .features{grid-template-columns:1fr 1fr;}
+  .top nav a.sign{display:none;}
+  .chapter-tag{display:none;}
+  .chat .a p{font-size:.98rem;}
+}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} .scroll-hint i{animation:none;} }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="top">
+  <a class="brand" href="#hero" aria-label="StudyFlow home"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#120e06" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></i>Study<span>Flow</span></a>
+  <nav><a class="sign" href="auth.html">Sign in</a><a class="cta" href="auth.html">Start free</a></nav>
+</header>
+<div class="chapter-tag" aria-hidden="true"><b id="chN">00</b><span id="chT">StudyFlow</span></div>
+<a class="cta ghost skip" href="#join">Skip to sign up</a>
+
+<main>
+  <!-- 00 Hero -->
+  <section id="hero" data-ch="00" data-title="StudyFlow">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <h1>Study in the <em>flow.</em></h1>
+      <p>Notes, focus, an AI study partner and your classmates, all in one calm place.</p>
+      <a class="cta" href="auth.html">Create your account</a>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><i></i>Scroll</div>
+  </section>
+
+  <!-- 01 Chaos → order -->
+  <section id="chaos" data-ch="01" data-title="Clarity">
+    <div class="pin"><div class="wrap split">
+      <div>
+        <div class="kicker" data-n="01">Clarity</div>
+        <h2>From scattered tabs to <em>one place.</em></h2>
+        <p class="lede">Deadlines, notes, chats and files stop competing for your attention. Everything you need for today lands on one dashboard.</p>
+      </div>
+      <div class="board" id="board">
+        <div class="note red"><small>Due Friday</small><b>Calculus II midterm</b></div>
+        <div class="note"><small>Today's tasks</small><b>2 of 3 done</b><div class="meter"><i></i></div></div>
+        <div class="note"><small>Group chat</small><b>Who has the lab notes?</b></div>
+        <div class="note wide"><small>New in the library</small><b>Organic Chemistry: Reaction Mechanisms</b><div class="chips-row"><span>PDF</span><span>Chemistry</span><span>2.3 MB</span></div></div>
+        <div class="note"><small>Focus this week</small><b>4h 50m</b></div>
+        <div class="note"><small>Messages</small><b>2 unread</b></div>
+        <div class="note"><small>Streak</small><b>4 days</b></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 02 Focus -->
+  <section id="focus" data-ch="02" data-title="Focus">
+    <div class="pin">
+      <div class="bigword" aria-hidden="true"><span id="fo">FO</span><span id="cus">CUS</span></div>
+      <div class="wrap">
+        <div class="dial">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5dc8a"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6416"/></linearGradient></defs>
+            <circle class="ticks" cx="60" cy="60" r="56" fill="none" stroke-width="2.5" stroke-dasharray="0.6 5.26"/>
+            <circle class="track" cx="60" cy="60" r="48" fill="none" stroke-width="5"/>
+            <circle class="prog" id="prog" cx="60" cy="60" r="48" fill="none" stroke-width="5"/>
+          </svg>
+          <div class="dial-in"><div class="clock" id="clock">25:00</div><div class="clock-sub">Focus session</div></div>
+        </div>
+        <div class="focus-copy">
+          <div class="kicker" data-n="02" style="justify-content:center">Focus</div>
+          <h2>Twenty-five minutes. <em>Nothing else.</em></h2>
+          <p>A focus timer that keeps running when you switch tabs, with rain, brown noise or waves to drown out the room. Every minute is logged to your week.</p>
+          <div class="pills"><span>25 min focus</span><span>50 min deep work</span><span>Rain</span><span>Brown noise</span><span>Waves</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Streak -->
+  <section id="streak" data-ch="03" data-title="Momentum">
+    <div class="pin"><div class="wrap split">
+      <div>
+        <div class="kicker" data-n="03">Momentum</div>
+        <h2>Show up. <em>Watch it add up.</em></h2>
+        <p class="lede">Every day you study lights up. Focus minutes, finished tasks and shared notes earn XP, and the rules are the same for everyone.</p>
+      </div>
+      <div class="streak-card">
+        <div class="streak-top"><span class="streak-n" id="streakN">0</span><span style="color:var(--mu)">day streak</span></div>
+        <div class="cal" id="cal" aria-hidden="true"></div>
+        <div class="xp">
+          <span class="hex"><svg viewBox="0 0 64 64"><defs><linearGradient id="hx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5dc8a"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><path d="M32 2 58 17v30L32 62 6 47V17z" fill="url(#hx)"/></svg><b id="lvl">1</b></span>
+          <div class="xp-bar"><span><b id="xpN" style="color:var(--txt)">0</b> XP · <span id="lvlT">Newcomer</span></span><div><i id="xpBar"></i></div></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 04 AI -->
+  <section id="ai" data-ch="04" data-title="Help">
+    <div class="pin"><div class="wrap split">
+      <div>
+        <div class="kicker" data-n="04">Help</div>
+        <h2>An AI tutor that <em>explains the thinking.</em></h2>
+        <p class="lede">Eight subject modes, from math to essay help. It walks you through the steps so you actually learn it, and quizzes you when you're ready.</p>
+      </div>
+      <div class="chat" aria-label="Example conversation with the AI tutor">
+        <div class="modes"><span>General</span><span class="on">Math</span><span>Science</span><span>Essay help</span><span>Quiz me</span></div>
+        <div class="q">How do I solve 3x − 7 = 14?</div>
+        <div class="a"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#120e06" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>
+          <p id="answer">Let's get x on its own. First, **add 7 to both sides** so the −7 cancels: 3x = 21. Then **divide both sides by 3**: x = 7. Quick check: 3 × 7 − 7 = 14. It works. Want to try one yourself?</p></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 05 Together -->
+  <section id="together" data-ch="05" data-title="Together">
+    <div class="pin"><div class="wrap split">
+      <div>
+        <div class="kicker" data-n="05">Together</div>
+        <h2>Studying is better <em>with your people.</em></h2>
+        <p class="lede">Study rooms, group calls, a class feed, private messages and shout-outs when someone helps you out, plus a leaderboard to keep things friendly.</p>
+      </div>
+      <div>
+        <div class="podium" aria-hidden="true">
+          <div class="pod p2"><span class="face">M</span><span class="xpn">1,230 XP</span><div class="plinth">2</div></div>
+          <div class="pod p1"><span class="face">A</span><span class="xpn">1,580 XP</span><div class="plinth">1</div></div>
+          <div class="pod p3"><span class="face">P</span><span class="xpn">729 XP</span><div class="plinth">3</div></div>
+        </div>
+        <div class="shouts">
+          <div class="shout"><small>Marcus → you</small>“Your practice exam saved my weekend.”</div>
+          <div class="shout"><small>Tom → Priya</small>“Thanks for explaining the Krebs cycle so clearly.”</div>
+        </div>
+        <p style="font-size:.78rem;color:var(--dim);margin-top:.6rem">Example names and numbers.</p>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 06 Yours -->
+  <section id="yours" data-ch="06" data-title="Yours">
+    <div class="pin"><div class="wrap split">
+      <div>
+        <div class="kicker" data-n="06">Yours</div>
+        <h2>Make the space <em>feel like yours.</em></h2>
+        <p class="lede">Five accent colours, animated backgrounds or your own photo, and widgets you can hide or reorder. It follows you to every device you sign in on.</p>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="mini-dash" aria-hidden="true">
+        <div class="big"><span class="ring"></span><span><b>17:42</b><small>Focus session</small></span></div>
+        <div><b>4</b><small>day streak</small></div>
+        <div><div class="bars"><i style="height:40%"></i><i style="height:80%"></i><i style="height:20%"></i><i style="height:65%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:70%"></i></div><small>Focus this week</small></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 07 Join -->
+  <section id="join" data-ch="07" data-title="Start">
+    <div class="wrap">
+      <div class="kicker" data-n="07" style="justify-content:center">Start</div>
+      <h2>Your study space <em>is ready.</em></h2>
+      <p>Sign up with Google or email. It's free to start, and Premium adds unlimited AI and uploads when you need them.</p>
+      <div class="row"><a class="cta" href="auth.html">Create your account</a><a class="cta ghost" href="auth.html">I already have one</a></div>
+      <div class="features">
+        <div><b>Focus timer</b><span>Sessions, breaks and ambient sound</span></div>
+        <div><b>AI tutor</b><span>Eight subjects, step-by-step help</span></div>
+        <div><b>Library</b><span>Share and find class notes</span></div>
+        <div><b>Community</b><span>Rooms, calls, feed and messages</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><span>© <span id="yr"></span> StudyFlow</span><span><a href="terms.html">Terms</a><a href="faq.html">Help &amp; FAQ</a><a href="auth.html">Sign in</a></span></footer>
+
+<!-- ═════════ Hero: gold dust assembles into the StudyFlow bolt ═════════ -->
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canvas = document.getElementById("gl");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { canvas.remove(); }
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .1, 100);
+  cam.position.set(0, .4, 12);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
+
+  // bolt outline (same path as the logo), centred
+  const P = [[13,2],[4,14],[11,14],[10,22],[19,10],[12,10],[13,2]].map(([x, y]) => new THREE.Vector2((x - 11.5) * .32, (12 - y) * .32));
+  const shape = new THREE.Shape(P);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: .7, bevelEnabled: true, bevelThickness: .12, bevelSize: .1, bevelSegments: 4 });
+  geo.center();
+  const gold = new THREE.MeshPhysicalMaterial({ color: 0xd4af37, metalness: 1, roughness: .2, clearcoat: .6, transparent: true, opacity: 0 });
+  const bolt = new THREE.Mesh(geo, gold); scene.add(bolt);
+  scene.add(new THREE.DirectionalLight(0xfff1cc, 2.4).translateX(4).translateY(5).translateZ(6));
+  scene.add(new THREE.AmbientLight(0x3a2a10, .8));
+  const rim = new THREE.PointLight(0xffd27a, 40, 20); rim.position.set(-3, 2, 4); scene.add(rim);
+
+  // particles: random cloud → points inside the bolt
+  const N = innerWidth < 700 ? 1400 : 2600, start = new Float32Array(N * 3), end = new Float32Array(N * 3), seed = new Float32Array(N);
+  const inside = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (((a.y > y) !== (b.y > y)) && (x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x)) c = !c; } return c; };
+  for (let i = 0; i < N; i++) {
+    const r = 4 + Math.random() * 9, t = Math.random() * 6.283, u = Math.acos(2 * Math.random() - 1);
+    start.set([r * Math.sin(u) * Math.cos(t), r * Math.cos(u) * .7, r * Math.sin(u) * Math.sin(t) - 2], i * 3);
+    let x, y; do { x = (Math.random() - .5) * 3.2; y = (Math.random() - .5) * 6.6; } while (!inside(x, y));
+    end.set([x, y, (Math.random() - .5) * .8], i * 3); seed[i] = Math.random();
+  }
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute("position", new THREE.BufferAttribute(start.slice(), 3));
+  pg.setAttribute("aEnd", new THREE.BufferAttribute(end, 3));
+  pg.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  const pm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uP: { value: 0 }, uT: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute vec3 aEnd; attribute float aSeed; uniform float uP, uT, uPR; varying float vA;
+      void main(){ float p = smoothstep(0., 1., clamp(uP * 1.4 - aSeed * .4, 0., 1.));
+        vec3 q = mix(position, aEnd, p); q += vec3(sin(uT*.6+aSeed*40.), cos(uT*.5+aSeed*20.), 0.) * .25 * (1. - p);
+        vec4 mv = modelViewMatrix * vec4(q, 1.); gl_PointSize = (1.4 + aSeed * 2.4) * uPR * (12. / -mv.z);
+        vA = (.35 + .65 * abs(sin(uT + aSeed * 60.))) * (1. - smoothstep(.85, 1., uP)); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d);
+      gl_FragColor = vec4(mix(vec3(.83,.62,.18), vec3(1.,.92,.65), a), a * vA); }` });
+  const pts = new THREE.Points(pg, pm); scene.add(pts);
+
+  let prog = reduced ? 1 : .15, mx = 0, my = 0;
+  window.__heroProgress = v => { prog = v; };
+  addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+  const size = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    const s = w < 700 ? .5 : .62; bolt.scale.setScalar(s); pts.scale.setScalar(s); bolt.position.y = pts.position.y = w < 700 ? 1.9 : 1.75; };
+  addEventListener("resize", size); size();
+  const clock = new THREE.Clock(); let visible = true;
+  new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
+  (function loop() {
+    requestAnimationFrame(loop); if (!visible) return;
+    const t = clock.getElapsedTime();
+    pm.uniforms.uP.value = prog; pm.uniforms.uT.value = reduced ? 0 : t;
+    gold.opacity = THREE.MathUtils.smoothstep(prog, .7, 1);
+    bolt.rotation.y = (reduced ? 0 : Math.sin(t * .5) * .35) + mx * .5 + (1 - prog) * 1.2;
+    bolt.rotation.x = my * .25; pts.rotation.y = mx * .3 + (1 - prog) * .6;
+    renderer.render(scene, cam);
+  })();
+}
+</script>
+
+<!-- ═════════ Scroll story ═════════ -->
+<script>
+{
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("yr").textContent = new Date().getFullYear();
+  const $ = s => document.querySelector(s);
+
+  // build calendar (14 days) and AI answer words
+  const cal = $("#cal"); for (let i = 0; i < 14; i++) cal.appendChild(document.createElement("span"));
+  const ans = $("#answer");
+  ans.innerHTML = ans.textContent.split(/(\*\*[^*]+\*\*|\s+)/).filter(Boolean).map(t =>
+    /^\s+$/.test(t) ? t : t.startsWith("**") ? `<strong class="w">${t.slice(2, -2)}</strong>` : `<span class="w">${t}</span>`).join("");
+  const words = [...ans.querySelectorAll(".w")];
+  const ACC = [["Gold", "212,175,55", "245,220,138", "138,100,22"], ["Rose gold", "214,150,132", "245,206,193", "128,74,62"],
+    ["Champagne", "222,198,150", "248,234,204", "140,118,80"], ["Platinum", "196,201,209", "238,240,244", "104,110,122"], ["Emerald", "72,196,146", "170,238,204", "26,104,74"]];
+  $("#swatches").innerHTML = ACC.map(([n, a, h, l]) => `<span><i style="background:linear-gradient(145deg,rgb(${h}),rgb(${a}) 55%,rgb(${l}))"></i>${n}</span>`).join("");
+  const C = 2 * Math.PI * 48, prog = $("#prog"); prog.style.strokeDasharray = C;
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const TITLES = ["Newcomer", "Apprentice", "Learner", "Scholar", "Adept"], lvlAt = [0, 100, 300, 600, 1000, 1500];
+  const setFocus = p => { prog.style.strokeDashoffset = C * (1 - p); $("#clock").textContent = fmt(25 * 60 * (1 - p)); };
+  const setStreak = p => {
+    const lit = Math.round(p * 14); [...cal.children].forEach((d, i) => d.classList.toggle("lit", i < lit));
+    $("#streakN").textContent = lit;
+    const xp = Math.round(p * 860); let lv = 1; while (xp >= lvlAt[lv]) lv++;
+    $("#xpN").textContent = xp.toLocaleString(); $("#lvl").textContent = lv; $("#lvlT").textContent = TITLES[lv - 1];
+    $("#xpBar").style.width = ((xp - lvlAt[lv - 1]) / (lvlAt[lv] - lvlAt[lv - 1]) * 100) + "%";
+  };
+  const setWords = p => { const n = Math.round(p * words.length); words.forEach((w, i) => w.classList.toggle("on", i < n)); };
+  const mix = (a, b, t) => a.split(",").map((v, i) => Math.round(+v + (+b.split(",")[i] - v) * t)).join(",");
+  const setAccent = p => {
+    const f = p * (ACC.length - 1), i = Math.min(ACC.length - 2, Math.floor(f)), t = f - i, r = document.documentElement.style;
+    r.setProperty("--acc", mix(ACC[i][1], ACC[i + 1][1], t)); r.setProperty("--hi", mix(ACC[i][2], ACC[i + 1][2], t)); r.setProperty("--lo", mix(ACC[i][3], ACC[i + 1][3], t));
+    const on = Math.round(f); [...$("#swatches").children].forEach((s, k) => s.classList.toggle("on", k === on));
+  };
+  const resetAccent = () => { const r = document.documentElement.style; ["--acc", "--hi", "--lo"].forEach(v => r.removeProperty(v)); };
+
+  // chapter label + progress bar
+  const sections = [...document.querySelectorAll("main > section")];
+  const tag = (s) => { $("#chN").textContent = s.dataset.ch; $("#chT").textContent = s.dataset.title; };
+
+  if (reduced || !window.gsap) {
+    // calm version: everything in its finished state, no pinning
+    window.__heroProgress?.(1); setFocus(.3); setStreak(1); setWords(1); setAccent(0);
+    document.querySelectorAll(".pin").forEach(p => { p.style.height = "auto"; p.style.padding = "6rem 0"; });
+    addEventListener("scroll", () => { $("#progress").style.transform = `scaleX(${scrollY / (document.body.scrollHeight - innerHeight)})`;
+      const cur = sections.filter(s => s.getBoundingClientRect().top < innerHeight / 2).pop(); if (cur) tag(cur); }, { passive: true });
+  } else {
+    gsap.registerPlugin(ScrollTrigger);
+    const phone = innerWidth < 860, len = phone ? "+=110%" : "+=160%";
+    ScrollTrigger.create({ start: 0, end: "max", onUpdate: s => $("#progress").style.transform = `scaleX(${s.progress})` });
+
+    // 00 hero: dust → bolt
+    gsap.timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: phone ? "+=90%" : "+=140%", pin: true, scrub: .6,
+      onUpdate: s => window.__heroProgress?.(.15 + s.progress * .85) } })
+      .to(".scroll-hint", { opacity: 0, duration: .1 }, 0)
+      .to(".hero-copy", { y: -20, duration: 1, ease: "none" }, 0);
+    window.__heroProgress?.(.15);
+
+    // 01 chaos → order
+    const notes = gsap.utils.toArray("#board .note");
+    gsap.timeline({ scrollTrigger: { trigger: "#chaos", start: "top top", end: len, pin: true, scrub: .7 } })
+      .from(notes, { x: () => gsap.utils.random(-320, 320), y: () => gsap.utils.random(-260, 260), rotation: () => gsap.utils.random(-28, 28),
+        scale: () => gsap.utils.random(.8, 1.15), opacity: .35, stagger: .04, ease: "power3.out" })
+      .from("#chaos h2, #chaos .lede", { opacity: 0, y: 30, stagger: .1 }, 0);
+
+    // 02 focus
+    const fp = { p: 0 };
+    gsap.timeline({ scrollTrigger: { trigger: "#focus", start: "top top", end: len, pin: true, scrub: .5 } })
+      .to(fp, { p: 1, ease: "none", onUpdate: () => setFocus(fp.p) }, 0)
+      .fromTo("#fo", { xPercent: 0 }, { xPercent: -40, ease: "none" }, 0)
+      .fromTo("#cus", { xPercent: 0 }, { xPercent: 40, ease: "none" }, 0)
+      .from(".focus-copy", { opacity: 0, y: 30, duration: .25 }, 0);
+    setFocus(0);
+
+    // 03 streak
+    const sp = { p: 0 };
+    gsap.timeline({ scrollTrigger: { trigger: "#streak", start: "top top", end: len, pin: true, scrub: .5 } })
+      .to(sp, { p: 1, ease: "none", onUpdate: () => setStreak(sp.p) })
+      .from(".hex", { scale: 0, rotation: -120, duration: .3, ease: "back.out(2)" }, .1);
+    setStreak(0);
+
+    // 04 AI: answer writes itself
+    const wp = { p: 0 };
+    gsap.timeline({ scrollTrigger: { trigger: "#ai", start: "top top", end: len, pin: true, scrub: .4 } })
+      .from(".q", { opacity: 0, y: 20, duration: .15 })
+      .to(wp, { p: 1, ease: "none", duration: 1, onUpdate: () => setWords(wp.p) });
+
+    // 05 together
+    gsap.timeline({ scrollTrigger: { trigger: "#together", start: "top top", end: len, pin: true, scrub: .6 } })
+      .from(".plinth", { scaleY: 0, stagger: .12, ease: "power2.out" })
+      .from(".pod .face, .pod .xpn", { opacity: 0, y: 30, stagger: .06 }, .2)
+      .from(".shout", { opacity: 0, x: 60, stagger: .15 }, .5);
+
+    // 06 yours: accent sweeps through the real themes, then back to gold
+    gsap.timeline({ scrollTrigger: { trigger: "#yours", start: "top top", end: len, pin: true, scrub: .3,
+      onUpdate: s => setAccent(s.progress), onLeave: resetAccent, onLeaveBack: resetAccent } });
+
+    // chapter labels (created after the pinned sections so positions include pin spacing)
+    sections.forEach(s => ScrollTrigger.create({ trigger: s, start: "top center", end: "bottom center", onToggle: e => e.isActive && tag(s) }));
+    ScrollTrigger.create({ trigger: "#join", start: "top 60%", onToggle: e => document.body.classList.toggle("at-end", e.isActive) });
+
+    // 07 join
+    gsap.from("#join .wrap > *", { opacity: 0, y: 40, stagger: .08, scrollTrigger: { trigger: "#join", start: "top 75%" } });
+    addEventListener("load", () => ScrollTrigger.refresh());
+  }
+}
+</script>
+</body>
+</html>
