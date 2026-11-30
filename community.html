@@ -408,6 +408,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <div class="m-body">
       <h3 id="pName"></h3>
       <div class="m-sub" id="pSub"></div>
+      <p id="pBio" hidden style="margin:.6rem auto 0;max-width:36ch;font:500 1.05rem/1.45 var(--serif);color:#efe4cc"></p>
       <div class="badges" id="pBadges"></div>
       <div class="m-stats" id="pStats"></div>
       <div class="m-btns2" id="pBtns"></div>
@@ -512,7 +513,7 @@ function listenUsers() {
       const row = { uid: d.id, name: name || email.split("@")[0] || "Member", photo: u.photoURL || "", email,
         online: u.isOnline !== false && t > 0 && now - t < ONLINE_MS,
         premium: u.isPremium === true && (u.subscriptionEnd?.toMillis?.() ?? 0) > now,
-        c, xp, level: levelOf(xp), streak: +u.streak || 0, _t: t };
+        c, xp, level: levelOf(xp), streak: +u.streak || 0, bio: (u.bio || "").slice(0, 160), _t: t };
       // one card per person: duplicate accounts with the same email collapse to the most recent
       const key = email || d.id, prev = best[key];
       if (!prev || (row.online && !prev.online) || (row.online === prev.online && row._t > prev._t)) best[key] = row;
@@ -939,6 +940,7 @@ function openProfile(u) {
   $("pAv").innerHTML = avHTML(u.name, u.photo) + (u.online ? '<i class="on"></i>' : "") + `<span class="lvl">${u.level}</span>`;
   $("pName").textContent = mine ? `${u.name} (you)` : u.name;
   $("pSub").textContent = `${titleOf(u.level)} · rank #${u.rank} · ${u.online ? "online now" : "offline"}`;
+  $("pBio").textContent = u.bio || ""; $("pBio").hidden = !u.bio;
   $("pBadges").innerHTML = (u.premium ? '<span class="badge-s">Premium</span>' : "") + (u.streak >= 3 ? `<span class="badge-s">${u.streak}-day streak</span>` : "");
   $("pStats").innerHTML = `<div><b>${u.xp.toLocaleString()}</b><span>XP</span></div><div><b>${u.c.uploads}</b><span>Files shared</span></div><div><b>${Math.round(u.c.focus / 60)}h</b><span>Focused</span></div>`;
   $("pBtns").innerHTML = mine ? `<button class="btn btn-gold" id="pPhoto"><i data-lucide="camera"></i>Change photo</button><a class="btn" href="profile.html">Your profile</a>` :
