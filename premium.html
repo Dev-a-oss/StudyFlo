@@ -2,548 +2,294 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>StudyFlow • Go Premium</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#070605"/>
+<title>StudyFlow • Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app-shell.css">
+<link rel="stylesheet" href="theme-gold.css">
+<script src="customize.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
-:root{
-  --primary:#d4af37;--primary-deep:#b8860b;--primary-glow:rgba(212,175,55,.22);
-  --bg:#080705;--sidebar:#0e0c08;--surface:#110e09;
-  --card:rgba(255,255,255,.04);--card-border:rgba(255,255,255,.08);--border:rgba(255,255,255,.07);
-  --txt:#f7f1e3;--txt-muted:#8a7f68;--txt-dim:#3d3320;
-  --green:#34d399;--amber:#fbbf24;--red:#f87171;
-  --fs-xs:clamp(.58rem,1.1vw,.68rem);
-  --fs-sm:clamp(.75rem,1.4vw,.875rem);
-  --fs-base:clamp(.875rem,1.8vw,1rem);
-  --fs-lg:clamp(1rem,2.2vw,1.25rem);
-}
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-html{font-size:16px;-webkit-text-size-adjust:100%;}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh;overflow-x:hidden;}
-
-/* Ambient */
-body::before{
-  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:
-    radial-gradient(ellipse 70% 55% at 50% -10%,rgba(184,134,11,.18) 0%,transparent 60%),
-    radial-gradient(ellipse 40% 30% at 10% 60%, rgba(138,100,22,.1) 0%,transparent 60%),
-    radial-gradient(ellipse 35% 30% at 90% 80%, rgba(251,191,36,.06) 0%,transparent 60%);
-}
-
-/* ── SIDEBAR ── */
-nav{
-  width:250px;min-width:250px;background:var(--sidebar);
-  border-right:1px solid var(--border);
-  display:flex;flex-direction:column;
-  height:100vh;position:fixed;top:0;left:0;
-  overflow-y:auto;z-index:100;
-}
-nav::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,var(--primary-glow) 40%,var(--primary-glow) 60%,transparent);pointer-events:none;}
-.logo{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:9px;padding:1.75rem 1.4rem;text-decoration:none;border-bottom:1px solid var(--border);flex-shrink:0;}
-.logo i{width:20px;height:20px;color:var(--primary);filter:drop-shadow(0 0 6px var(--primary));}
-.logo-text{background:linear-gradient(110deg,#fff 20%,var(--primary) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.nav-scroll{flex:1;padding:.8rem .7rem 1rem;}
-.nav-label{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:var(--txt-dim);padding:.9rem 12px .35rem;user-select:none;}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;text-decoration:none;color:var(--txt-muted);font-size:.855rem;font-weight:500;border-radius:10px;margin-bottom:2px;transition:background .16s,color .16s;position:relative;}
-.nav-item i{width:15px;height:15px;flex-shrink:0;}
-.nav-item:hover{background:rgba(212,175,55,.08);color:var(--txt);}
-.nav-item.active{background:rgba(212,175,55,.13);color:var(--primary);}
-.nav-item.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--primary);border-radius:0 3px 3px 0;box-shadow:0 0 8px var(--primary);}
-.chip{margin-left:auto;background:rgba(212,175,55,.15);color:var(--primary);font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:20px;}
-
-/* ── MAIN ── */
-main{margin-left:250px;flex:1;padding:3rem 2.5rem 5rem;position:relative;z-index:1;}
-
-/* ── HERO ── */
-.hero{text-align:center;margin-bottom:3.5rem;animation:fadeUp .5s ease both;}
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-
-/* Animated crown badge */
-.crown-badge{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:64px;height:64px;border-radius:50%;
-  background:linear-gradient(135deg,rgba(251,191,36,.2),rgba(251,191,36,.06));
-  border:1px solid rgba(251,191,36,.3);
-  margin:0 auto 1.2rem;
-  animation:crownFloat 3s ease-in-out infinite;
-  position:relative;
-}
-.crown-badge::after{
-  content:'';position:absolute;inset:-6px;border-radius:50%;
-  border:1px solid rgba(251,191,36,.15);
-  animation:crownRing 2.5s ease-in-out infinite;
-}
-@keyframes crownFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes crownRing{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.12);opacity:1}}
-.crown-badge i{width:28px;height:28px;color:var(--amber);filter:drop-shadow(0 0 8px rgba(251,191,36,.6));}
-
-.eyebrow{
-  display:inline-flex;align-items:center;gap:6px;
-  font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--amber);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.18);
-  padding:4px 13px;border-radius:20px;margin-bottom:.9rem;
-}
-.eyebrow i{width:12px;height:12px;}
-
-.hero-title{
-  font-family:'Syne',sans-serif;font-size:2.9rem;font-weight:800;
-  letter-spacing:-.04em;line-height:1.1;margin-bottom:.75rem;
-}
-.hero-title .grad{
-  background:linear-gradient(110deg,var(--primary) 0%,#f5dc8a 50%,var(--amber) 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.hero-sub{color:var(--txt-muted);font-size:.95rem;max-width:440px;margin:0 auto 1.5rem;line-height:1.7;}
-
-/* Billing toggle */
-.toggle-wrap{
-  display:inline-flex;align-items:center;gap:10px;
-  background:rgba(255,255,255,.04);border:1px solid var(--card-border);
-  border-radius:30px;padding:5px 5px 5px 14px;margin-bottom:0;
-  font-size:.82rem;font-weight:600;color:var(--txt-muted);
-}
-.toggle-wrap .save-chip{
-  background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.2);
-  font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:12px;
-}
-.toggle-btn{
-  position:relative;width:44px;height:24px;
-  background:rgba(255,255,255,.08);border:1px solid var(--card-border);
-  border-radius:30px;cursor:pointer;transition:background .2s;
-  flex-shrink:0;
-}
-.toggle-btn.on{background:linear-gradient(135deg,#b8860b,#8a6416);border-color:transparent;}
-.toggle-knob{
-  position:absolute;top:2px;left:2px;
-  width:18px;height:18px;border-radius:50%;
-  background:white;transition:transform .22s cubic-bezier(.34,1.56,.64,1);
-  box-shadow:0 1px 4px rgba(0,0,0,.3);
-}
-.toggle-btn.on .toggle-knob{transform:translateX(20px);}
-
-/* ── PLANS ── */
-.plans{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-  gap:1.5rem;max-width:740px;margin:2.5rem auto 0;
-}
-
-.plan{
-  background:var(--card);border:1px solid var(--card-border);
-  border-radius:24px;padding:2rem 1.8rem;
-  position:relative;overflow:hidden;
-  transition:transform .22s,border-color .22s,box-shadow .22s;
-  animation:fadeUp .5s ease both;
-}
-.plan:nth-child(1){animation-delay:.08s;}
-.plan:nth-child(2){animation-delay:.16s;}
-
-/* subtle top shimmer */
-.plan::before{
-  content:'';position:absolute;top:0;left:10%;right:10%;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);
-}
-
-.plan:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,0,0,.35);}
-
-.plan.popular{
-  border-color:rgba(212,175,55,.35);
-  background:rgba(184,134,11,.07);
-  box-shadow:0 0 50px rgba(184,134,11,.14);
-}
-.plan.popular::before{
-  background:linear-gradient(90deg,transparent,rgba(212,175,55,.35),transparent);
-}
-.plan.popular:hover{box-shadow:0 20px 50px rgba(184,134,11,.3);}
-
-/* Popular badge */
-.pop-badge{
-  position:absolute;top:-1px;left:50%;transform:translateX(-50%);
-  background:linear-gradient(135deg,#b8860b,#8a6416);
-  color:white;padding:5px 18px;border-radius:0 0 14px 14px;
-  font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;
-  letter-spacing:.06em;white-space:nowrap;
-  box-shadow:0 4px 18px rgba(184,134,11,.4);
-}
-
-/* Plan header */
-.plan-icon{
-  width:40px;height:40px;border-radius:12px;
-  display:flex;align-items:center;justify-content:center;
-  margin-bottom:1rem;
-}
-.plan-icon i{width:18px;height:18px;}
-.icon-monthly{background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.2);}
-.icon-monthly i{color:var(--primary);}
-.icon-yearly{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.2);}
-.icon-yearly i{color:var(--amber);}
-
-.plan-name{font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--txt-muted);margin-bottom:.4rem;}
-
-.price-row{display:flex;align-items:baseline;gap:4px;margin-bottom:.25rem;}
-.price{font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;letter-spacing:-.04em;line-height:1;}
-.price-per{font-size:.85rem;color:var(--txt-muted);}
-.monthly-equiv{font-size:.75rem;color:var(--txt-muted);margin-bottom:.8rem;min-height:18px;}
-
-.savings-pill{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:.75rem;font-weight:700;
-  color:var(--green);background:rgba(52,211,153,.1);
-  border:1px solid rgba(52,211,153,.2);
-  padding:3px 10px;border-radius:20px;
-  margin-bottom:1.2rem;
-}
-.savings-pill i{width:11px;height:11px;}
-
-.divider{height:1px;background:var(--border);margin:1.2rem 0;}
-
-/* Features */
-.features{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:1.6rem;}
-.features li{display:flex;align-items:center;gap:10px;font-size:.855rem;color:var(--txt);}
-.feat-check{
-  width:20px;height:20px;border-radius:50%;flex-shrink:0;
-  background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);
-  display:flex;align-items:center;justify-content:center;
-}
-.feat-check i{width:11px;height:11px;color:var(--green);}
-
-/* CTA button */
-.btn-cta{
-  width:100%;padding:.9rem 1.5rem;border:none;border-radius:13px;
-  font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;
-  cursor:pointer;transition:transform .18s,box-shadow .18s;
-  letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:7px;
-}
-.btn-cta i{width:15px;height:15px;}
-.plan:not(.popular) .btn-cta{
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);color:var(--txt);
-}
-.plan:not(.popular) .btn-cta:hover{background:rgba(255,255,255,.1);transform:translateY(-1px);}
-.plan.popular .btn-cta{
-  background:linear-gradient(135deg,#b8860b,#8a6416);color:white;
-  box-shadow:0 4px 22px rgba(184,134,11,.4);
-}
-.plan.popular .btn-cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(184,134,11,.55);}
-
-/* ── SOCIAL PROOF ── */
-.social-section{max-width:740px;margin:3rem auto 0;text-align:center;animation:fadeUp .5s ease .25s both;}
-.social-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--txt-dim);margin-bottom:1rem;}
-.testimonials{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:2rem;}
-.tcard{
-  background:var(--card);border:1px solid var(--card-border);
-  border-radius:16px;padding:1rem 1.1rem;text-align:left;
-}
-.tcard-stars{color:var(--amber);font-size:.85rem;margin-bottom:.5rem;letter-spacing:1px;}
-.tcard-text{font-size:.8rem;color:var(--txt-muted);line-height:1.55;margin-bottom:.6rem;}
-.tcard-user{font-size:.72rem;font-weight:600;color:var(--txt);}
-
-/* Trust badges */
-.trust{display:flex;align-items:center;justify-content:center;gap:1.6rem;flex-wrap:wrap;}
-.trust-item{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--txt-muted);}
-.trust-item i{width:14px;height:14px;color:var(--green);}
-
-/* FAQ accordion */
-.faq-section{max-width:580px;margin:3rem auto 0;animation:fadeUp .5s ease .3s both;}
-.faq-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;text-align:center;margin-bottom:1.2rem;}
-.faq-item{border-bottom:1px solid var(--border);}
-.faq-q{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:.9rem 0;cursor:pointer;font-size:.875rem;font-weight:600;
-  color:var(--txt);transition:color .18s;user-select:none;
-}
-.faq-q:hover{color:var(--primary);}
-.faq-q i{width:15px;height:15px;flex-shrink:0;transition:transform .22s;color:var(--txt-muted);}
-.faq-item.open .faq-q i{transform:rotate(45deg);}
-.faq-a{
-  font-size:.82rem;color:var(--txt-muted);line-height:1.7;
-  max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease;
-}
-.faq-item.open .faq-a{max-height:200px;padding-bottom:.9rem;}
-
-/* ── HAMBURGER ── */
-.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:200;width:40px;height:40px;border-radius:10px;background:rgba(17,14,9,.92);backdrop-filter:blur(12px);border:1px solid var(--border);color:var(--txt);align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4);}
-.hamburger i{width:18px;height:18px;}
-.nav-overlay{display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);}
-.nav-overlay.open{display:block;}
-
-/* ── RESPONSIVE ── */
-@media(max-width:1024px){
-  nav{width:220px;}
-  main{margin-left:220px;padding:2.5rem 2rem 4rem;}
-  .hero-title{font-size:2.4rem;}
-}
-
-@media(max-width:768px){
-  .hamburger{display:flex;}
-  nav{transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:4px 0 40px rgba(0,0,0,.6);width:260px;}
-  nav.open{transform:translateX(0);}
-  main{margin-left:0;width:100%;padding:2rem 1.25rem 4rem;}
-
-  .hero{margin-bottom:2.5rem;}
-  .hero-title{font-size:2rem;}
-  .hero-sub{font-size:.88rem;}
-  .plans{gap:1rem;margin-top:2rem;}
-  .plan{padding:1.75rem 1.4rem;}
-  .price{font-size:2.3rem;}
-  .social-section{margin-top:2rem;}
-  .testimonials{gap:.65rem;}
-  .faq-section{margin-top:2rem;}
-}
-
-@media(max-width:480px){
-  main{padding:1.5rem .85rem 3.5rem;padding-top:4rem;}
-  .hero-title{font-size:1.65rem;letter-spacing:-.03em;}
-  .hero-sub{font-size:.83rem;}
-  .crown-badge{width:52px;height:52px;}
-  .crown-badge i{width:22px;height:22px;}
-  .toggle-wrap{font-size:.76rem;padding:4px 4px 4px 11px;}
+.hero{text-align:center;display:grid;justify-items:center;gap:.3rem;padding:1rem 0 2rem;}
+.crown{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:#120e06;margin-bottom:.8rem;
+  background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 0 0 10px rgba(var(--acc),.07),0 0 0 22px rgba(var(--acc),.03),0 20px 50px rgba(var(--acc),.3);}
+.crown svg{width:28px;height:28px;}
+.hero h1{font:600 clamp(2.4rem,5vw,3.6rem)/1.05 var(--serif);}
+.hero h1 em{font-style:italic;color:var(--gold-hi);}
+.hero .lede{max-width:52ch;}
+.status{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.3rem;margin:0 auto var(--gap);max-width:820px;border-color:var(--gold)!important;
+  background:linear-gradient(100deg,rgba(var(--acc),.14),rgba(var(--acc),.03))!important;}
+.status[hidden]{display:none;}
+.status.ended{border-color:var(--line2)!important;background:linear-gradient(180deg,var(--panel2),var(--panel))!important;}
+.status .ok{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold-deep));}
+.status.ended .ok{background:rgba(var(--acc),.12);color:var(--gold-hi);}
+.status .ok svg{width:20px;height:20px;}
+.status .txt{flex:1;min-width:0;}
+.status b{display:block;font:600 1.3rem var(--serif);}
+.status span{font-size:.85rem;color:#d9cdb1;}
+.bill{display:flex;width:max-content;margin:0 auto 1.4rem;padding:4px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line);}
+.bill button{min-height:40px;padding:0 1.1rem;border:0;border-radius:10px;background:none;color:var(--mu);font-weight:600;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;}
+.bill button[aria-pressed="true"]{background:rgba(var(--acc),.16);color:var(--gold-hi);}
+.bill button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.save{font-size:.68rem;font-weight:700;color:#120e06;background:var(--gold-hi);padding:.12rem .45rem;border-radius:99px;}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);max-width:820px;margin:0 auto var(--gap);}
+.plan{padding:1.6rem 1.5rem;display:flex;flex-direction:column;gap:.5rem;}
+.plan.gold{border-color:rgba(var(--acc),.55)!important;background:radial-gradient(120% 70% at 50% 0%,rgba(var(--acc),.13),transparent 60%),linear-gradient(180deg,var(--panel2),var(--panel))!important;
+  box-shadow:0 30px 80px rgba(0,0,0,.4),0 0 0 1px rgba(var(--acc),.08) inset;}
+.tag{position:absolute;top:1.2rem;right:1.2rem;font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold));padding:.25rem .6rem;border-radius:99px;}
+.pname{font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
+.price{display:flex;align-items:baseline;gap:.4rem;margin-top:.3rem;}
+.price b{font:600 3.2rem/1 var(--serif);font-variant-numeric:lining-nums;}
+.plan.gold .price b{color:var(--gold-hi);}
+.price span{color:var(--mu);font-size:.9rem;}
+.pdesc{font-size:.85rem;color:var(--mu);min-height:1.3em;}
+.feat{list-style:none;display:grid;gap:.7rem;margin:1rem 0 1.4rem;padding-top:1.1rem;border-top:1px solid var(--line);font-size:.9rem;}
+.feat li{display:flex;gap:.65rem;align-items:flex-start;color:#e3d7bc;}
+.feat svg{width:17px;height:17px;flex:none;color:var(--gold);margin-top:2px;}
+.feat b{color:var(--txt);font-weight:600;}
+.cta{margin-top:auto;display:grid;gap:.5rem;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:48px;padding:0 1.2rem;border-radius:13px;border:1px solid var(--line2);background:none;color:var(--txt);font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;}
+.btn svg{width:16px;height:16px;}
+.btn.ghost{cursor:default;color:var(--mu);border-style:dashed;}
+.gold-btn{width:100%;border:0;color:#120e06;font-weight:700;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 14px 34px rgba(var(--acc),.24);}
+.gold-btn:hover{filter:brightness(1.05);}
+.btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;}
+.status .btn{min-height:42px;}
+.status .btn:hover{border-color:var(--gold);color:var(--gold-hi);}
+.mode,.have{font-size:.75rem;color:var(--mu);text-align:center;}
+.have{font-size:.88rem;color:var(--gold-hi);padding:.8rem;border:1px solid var(--line2);border-radius:12px;}
+.mode[hidden],.have[hidden],.btn[hidden]{display:none;}
+.compare{max-width:820px;margin:0 auto var(--gap);}
+.tbl{padding:0 1.35rem 1.1rem;}
+.tr{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:.5rem;padding:.8rem 0;border-top:1px solid var(--line);font-size:.88rem;align-items:center;}
+.tr span:not(:first-child){text-align:center;color:#d9cdb1;}
+.tr.th{border-top:0;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;}
+.tr.th span{color:var(--dim)!important;}
+.tr.th span:last-child{color:var(--gold)!important;}
+.tr .hi{color:var(--gold-hi)!important;font-weight:700;}
+.tr .no{color:var(--dim)!important;}
+.tr svg{width:16px;height:16px;vertical-align:middle;color:var(--gold);}
+.faq{max-width:820px;margin:2.4rem auto 0;}
+.faq h2{font:600 1.8rem var(--serif);margin-bottom:.8rem;}
+.faq details{border-top:1px solid var(--line);}
+.faq details:last-child{border-bottom:1px solid var(--line);}
+.faq summary{list-style:none;cursor:pointer;padding:1.05rem 2rem 1.05rem 0;font-weight:600;position:relative;}
+.faq summary::-webkit-details-marker{display:none;}
+.faq summary::after{content:'+';position:absolute;right:.2rem;top:50%;transform:translateY(-50%);font:400 1.5rem var(--serif);color:var(--gold);transition:transform .2s;}
+.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg);}
+.faq summary:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;border-radius:6px;}
+.faq p{padding:0 0 1.1rem;color:var(--mu);font-size:.9rem;max-width:64ch;}
+.tabbar{display:none;}
+@media (max-width:860px){
   .plans{grid-template-columns:1fr;}
-  .plan{padding:1.5rem 1.25rem;}
-  .price{font-size:2rem;}
-  .price-per{font-size:.78rem;}
-  .features li{font-size:.8rem;}
-  .btn-cta{padding:.8rem 1.2rem;font-size:.82rem;}
-  .testimonials{grid-template-columns:1fr;}
-  .trust{gap:1rem;}
-  .trust-item{font-size:.72rem;}
-  .faq-q{font-size:.82rem;}
-  .faq-a{font-size:.78rem;}
-}
-
-@media(max-width:360px){
-  main{padding:1.25rem .7rem 3rem;padding-top:3.8rem;}
-  .hero-title{font-size:1.4rem;}
-  .plan{padding:1.25rem 1rem;}
-  .pop-badge{font-size:.65rem;padding:4px 13px;}
-}
-
-@media(prefers-reduced-motion:reduce){
-  *{transition:none !important;animation:none !important;}
+  .plan.gold{order:-1;}
+  .status{flex-wrap:wrap;}
+  .status .btn{width:100%;}
+  .tbl{padding-inline:1rem;}
+  .tr{font-size:.82rem;}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:150;padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom));background:rgba(10,8,6,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line);}
+  .tabbar a{display:grid;justify-items:center;gap:3px;padding:.35rem 0;text-decoration:none;color:var(--mu);font-size:.66rem;font-weight:600;}
+  .tabbar a svg{width:21px;height:21px;}
+  main{padding-bottom:84px;}
 }
 </style>
-<link rel="stylesheet" href="theme-gold.css">
 </head>
 <body>
 
-<!-- SIDEBAR -->
-<button class="hamburger" id="hamburger" aria-label="Open menu"><i data-lucide="menu"></i></button>
-<div class="nav-overlay" id="navOverlay"></div>
-<nav id="sidebar">
-  <a href="index.html" class="logo">
-    <i data-lucide="zap"></i><span class="logo-text">StudyFlow</span>
+<button class="ham" id="ham" aria-label="Open menu" aria-controls="side" aria-expanded="false"><i data-lucide="menu"></i></button>
+<div class="scrim" id="scrim"></div>
+
+<aside class="side" id="side">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#120e06" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+    <span class="brand-name">Study<span>Flow</span></span>
   </a>
-  <div class="nav-scroll">
-    <div class="nav-label">Menu</div>
-    <a href="index.html"     class="nav-item"><i data-lucide="layout-dashboard"></i>Dashboard</a>
-    <a href="resources.html" class="nav-item"><i data-lucide="file-up"></i>Resources</a>
-    <a href="upload.html"    class="nav-item"><i data-lucide="plus-circle"></i>Upload Material</a>
-    <a href="community.html" class="nav-item"><i data-lucide="users"></i>Community</a>
-    <div class="nav-label">Support</div>
-    <a href="faq.html"       class="nav-item"><i data-lucide="help-circle"></i>FAQ</a>
-    <a href="terms.html"     class="nav-item"><i data-lucide="file-text"></i>Terms</a>
-    <a href="chat.html"      class="nav-item"><i data-lucide="message-circle"></i>Group Chat</a>
-    <div class="nav-label">Account</div>
-    <a href="profile.html"   class="nav-item"><i data-lucide="user"></i>My Profile</a>
-    <a href="assistant.html" class="nav-item"><i data-lucide="bot"></i>AI Assistant</a>
-    <a href="premium.html"   class="nav-item active"><i data-lucide="crown"></i>Go Premium<span class="chip">NEW</span></a>
-    <a href="settings.html"  class="nav-item"><i data-lucide="settings"></i>Settings</a>
+  <nav class="side-scroll" aria-label="Main">
+    <div class="grp">Study</div>
+    <a href="index.html" class="nav"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="resources.html" class="nav"><i data-lucide="library"></i>Resources</a>
+    <a href="upload.html" class="nav"><i data-lucide="upload"></i>Upload</a>
+    <a href="assistant.html" class="nav"><i data-lucide="sparkles"></i>AI Assistant</a>
+    <a href="games.html" class="nav"><i data-lucide="gamepad-2"></i>Study Break</a>
+    <div class="grp">People</div>
+    <a href="community.html" class="nav"><i data-lucide="users"></i>Community</a>
+    <a href="chat.html" class="nav"><i data-lucide="messages-square"></i>Group Chat</a>
+    <a href="dm.html" class="nav"><i data-lucide="mail"></i>Messages<span class="badge" id="navUnread" hidden>0</span></a>
+    <div class="grp">Account</div>
+    <a href="profile.html" class="nav"><i data-lucide="user-round"></i>Profile</a>
+    <a href="premium.html" class="nav on" aria-current="page"><i data-lucide="crown"></i>Premium</a>
+    <a href="settings.html" class="nav"><i data-lucide="settings-2"></i>Settings</a>
+    <a href="faq.html" class="nav"><i data-lucide="circle-help"></i>Help &amp; FAQ</a>
+  </nav>
+  <div class="side-foot">
+    <a href="profile.html" class="me">
+      <span class="av" id="sideAv" data-my-avatar></span>
+      <span style="min-width:0"><span class="me-name" id="sideName" style="display:block">&nbsp;</span><span class="me-mail" id="sideMail" style="display:block">&nbsp;</span></span>
+    </a>
+    <button type="button" class="me-cam" id="meCam" aria-label="Change profile photo" title="Change profile photo"><i data-lucide="camera"></i></button>
   </div>
-</nav>
+</aside>
 
-<!-- MAIN -->
+
 <main>
+<div class="page">
+  <section class="hero">
+    <span class="crown"><i data-lucide="crown"></i></span>
+    <div class="date">StudyFlow Premium</div>
+    <h1>More help, <em>when it counts.</em></h1>
+    <p class="lede">Fifteen times the AI Assistant every day, and a gold crown next to your name. Everything else in StudyFlow stays free for everyone.</p>
+  </section>
 
-  <!-- Hero -->
-  <div class="hero">
-    <div class="crown-badge"><i data-lucide="crown"></i></div>
-    <div class="eyebrow"><i data-lucide="sparkles"></i>Premium Plans</div>
-    <div class="hero-title">Unlock <span class="grad">Everything</span></div>
-    <p class="hero-sub">Supercharge your studying with unlimited AI, uploads, and ad-free access. Cancel anytime.</p>
+  <section class="card status" id="status" hidden>
+    <span class="ok"><i data-lucide="crown"></i></span>
+    <div class="txt"><b id="stT">You're Premium</b><span id="stP"></span></div>
+    <a class="btn" href="assistant.html"><i data-lucide="sparkles"></i>Open the AI Assistant</a>
+  </section>
 
-    <!-- Billing toggle -->
-    <div class="toggle-wrap">
-      Monthly
-      <div class="toggle-btn" id="billingToggle">
-        <div class="toggle-knob"></div>
-      </div>
-      Yearly <span class="save-chip">Save 33%</span>
-    </div>
+  <div class="bill" role="group" aria-label="Billing period">
+    <button data-b="monthly" aria-pressed="false">Monthly</button>
+    <button data-b="yearly" aria-pressed="true">Yearly <span class="save">Save 33%</span></button>
   </div>
 
-  <!-- Plans -->
   <div class="plans">
-
-    <!-- Monthly -->
-    <div class="plan" id="planMonthly">
-      <div class="plan-icon icon-monthly"><i data-lucide="calendar"></i></div>
-      <div class="plan-name">Monthly</div>
-      <div class="price-row">
-        <div class="price" id="priceMonthly">$4.99</div>
-        <div class="price-per">/ mo</div>
-      </div>
-      <div class="monthly-equiv" id="equivMonthly"></div>
-
-      <div class="divider"></div>
-
-      <ul class="features">
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Unlimited AI messages</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Unlimited uploads &amp; downloads</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Ad-free experience</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Priority in group chat</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>VIP member badge</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Exclusive resources</li>
+    <article class="card plan">
+      <div class="pname">Free</div>
+      <div class="price"><b>$0</b><span>forever</span></div>
+      <p class="pdesc">The whole study toolkit.</p>
+      <ul class="feat">
+        <li><i data-lucide="check"></i><span><b>20 AI messages</b> a day</span></li>
+        <li><i data-lucide="check"></i>Library, uploads and downloads</li>
+        <li><i data-lucide="check"></i>Focus timer, goals, tasks and exams</li>
+        <li><i data-lucide="check"></i>Community, Group Chat and Messages</li>
+        <li><i data-lucide="check"></i>Streaks, XP and the leaderboard</li>
       </ul>
+      <div class="cta"><span class="btn ghost" id="freeCta">Included with your account</span></div>
+    </article>
 
-      <button class="btn-cta" id="btnMonthly">
-        <i data-lucide="zap"></i>Get Monthly
-      </button>
-    </div>
-
-    <!-- Yearly -->
-    <div class="plan popular" id="planYearly">
-      <div class="pop-badge">⭐ Best Value</div>
-      <div class="plan-icon icon-yearly"><i data-lucide="crown"></i></div>
-      <div class="plan-name">Yearly</div>
-      <div class="price-row">
-        <div class="price" id="priceYearly">$39.99</div>
-        <div class="price-per" id="pricePerYearly">/ yr</div>
-      </div>
-      <div class="savings-pill" id="savingsPill"><i data-lucide="trending-down"></i>Save 33% · Only $3.33/mo</div>
-
-      <div class="divider"></div>
-
-      <ul class="features">
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Unlimited AI messages</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Unlimited uploads &amp; downloads</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Ad-free experience</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Priority in group chat</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>VIP member badge</li>
-        <li><span class="feat-check"><i data-lucide="check"></i></span>Exclusive resources</li>
+    <article class="card plan gold">
+      <span class="tag">15× the AI</span>
+      <div class="pname">Premium</div>
+      <div class="price"><b id="pAmt">$3.33</b><span id="pPer">/ month</span></div>
+      <p class="pdesc" id="pNote">Billed $39.99 once a year</p>
+      <ul class="feat">
+        <li><i data-lucide="sparkles"></i><span><b>300 AI messages</b> a day, 15× the free limit</span></li>
+        <li><i data-lucide="crown"></i><span><b>Gold crown</b> next to your name in Group Chat and Community</span></li>
+        <li><i data-lucide="check"></i>Everything in Free</li>
       </ul>
-
-      <button class="btn-cta" id="btnYearly">
-        <i data-lucide="crown"></i>Get Yearly — Best Value
-      </button>
-    </div>
-
+      <div class="cta">
+        <button class="btn gold-btn" id="buy"><i data-lucide="lock"></i><span id="buyT">Get Premium yearly</span></button>
+        <small class="have" id="have" hidden></small>
+        <small class="mode" id="mode" hidden>Payments are in Stripe test mode. No real card will be charged.</small>
+      </div>
+    </article>
   </div>
 
-  <!-- Social proof -->
-  <div class="social-section">
-    <div class="social-label">Loved by students</div>
-    <div class="testimonials">
-      <div class="tcard">
-        <div class="tcard-stars">★★★★★</div>
-        <div class="tcard-text">"The AI assistant alone is worth it. Explained calculus better than my professor."</div>
-        <div class="tcard-user">— Marcus T., Engineering</div>
-      </div>
-      <div class="tcard">
-        <div class="tcard-stars">★★★★★</div>
-        <div class="tcard-text">"Yearly plan was a no-brainer. I use it every single day for study notes."</div>
-        <div class="tcard-user">— Priya S., Pre-med</div>
-      </div>
-      <div class="tcard">
-        <div class="tcard-stars">★★★★★</div>
-        <div class="tcard-text">"The VIP badge and unlimited uploads make collaboration so much easier."</div>
-        <div class="tcard-user">— Jordan K., Business</div>
-      </div>
+  <section class="card compare" aria-labelledby="cmpT">
+    <div class="card-hd"><h2 id="cmpT">Side by side</h2></div>
+    <div class="tbl" role="table">
+      <div class="tr th" role="row"><span role="columnheader"></span><span role="columnheader">Free</span><span role="columnheader">Premium</span></div>
+      <div class="tr" role="row"><span role="cell">AI Assistant</span><span role="cell">20 a day</span><span role="cell" class="hi">300 a day</span></div>
+      <div class="tr" role="row"><span role="cell">Crown badge</span><span role="cell" class="no">—</span><span role="cell" class="hi"><i data-lucide="check"></i></span></div>
+      <div class="tr" role="row"><span role="cell">Library, uploads, downloads</span><span role="cell"><i data-lucide="check"></i></span><span role="cell"><i data-lucide="check"></i></span></div>
+      <div class="tr" role="row"><span role="cell">Focus timer, goals, planner</span><span role="cell"><i data-lucide="check"></i></span><span role="cell"><i data-lucide="check"></i></span></div>
+      <div class="tr" role="row"><span role="cell">Community, chat, messages</span><span role="cell"><i data-lucide="check"></i></span><span role="cell"><i data-lucide="check"></i></span></div>
+      <div class="tr" role="row"><span role="cell">XP, streaks, leaderboard</span><span role="cell"><i data-lucide="check"></i></span><span role="cell"><i data-lucide="check"></i></span></div>
     </div>
+  </section>
 
-    <!-- Trust badges -->
-    <div class="trust">
-      <div class="trust-item"><i data-lucide="shield-check"></i>Secure checkout via Stripe</div>
-      <div class="trust-item"><i data-lucide="refresh-cw"></i>Cancel anytime</div>
-      <div class="trust-item"><i data-lucide="lock"></i>No hidden fees</div>
-      <div class="trust-item"><i data-lucide="clock"></i>Instant activation</div>
-    </div>
-  </div>
-
-  <!-- FAQ -->
-  <div class="faq-section">
-    <div class="faq-title">Frequently Asked Questions</div>
-
-    <div class="faq-item">
-      <div class="faq-q">Can I cancel anytime?<i data-lucide="plus"></i></div>
-      <div class="faq-a">Yes — cancel from your settings any time. You keep access until the end of your billing period. No questions asked.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">What happens when I upgrade?<i data-lucide="plus"></i></div>
-      <div class="faq-a">Premium activates instantly the moment payment goes through. Your VIP badge, unlimited AI, and all perks are live immediately.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">Is the yearly plan cheaper?<i data-lucide="plus"></i></div>
-      <div class="faq-a">Absolutely — the yearly plan works out to $3.33/month vs $4.99/month, saving you 33% over paying monthly.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">Is my payment info secure?<i data-lucide="plus"></i></div>
-      <div class="faq-a">All payments are processed by Stripe, one of the world's most trusted payment platforms. StudyFlow never sees your card details.</div>
-    </div>
-  </div>
-
+  <section class="faq" aria-labelledby="faqT">
+    <h2 id="faqT">Questions</h2>
+    <details><summary>How long does Premium last?</summary><p>A month or a year from the day you pay, depending on the plan. Once you have Premium, the date it runs until is shown at the top of this page.</p></details>
+    <details><summary>What happens when it ends?</summary><p>You go back to the free plan. Nothing is deleted: your files, XP, streak, chats and settings all stay exactly as they are.</p></details>
+    <details><summary>Is the yearly plan cheaper?</summary><p>Yes. $39.99 a year works out to $3.33 a month, against $4.99 a month on the monthly plan. That's about 33% less.</p></details>
+    <details><summary>Who handles the payment?</summary><p>Stripe. You pay on Stripe's own checkout page, and StudyFlow never sees or stores your card details.</p></details>
+    <details><summary>Why is so much free?</summary><p>Because studying shouldn't be paywalled. Premium pays for the extra AI use, which is what actually costs money to run.</p></details>
+  </section>
+</div>
 </main>
 
-<script>
-const MONTHLY_URL = "https://buy.stripe.com/test_8x24gzc1E6sv65A4EXdwc02";
-const YEARLY_URL  = "https://buy.stripe.com/test_9B614n5DgaILalQdbtdwc03";
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="index.html"><i data-lucide="house"></i>Home</a>
+  <a href="resources.html"><i data-lucide="library"></i>Library</a>
+  <a href="community.html"><i data-lucide="users"></i>Community</a>
+  <a href="assistant.html"><i data-lucide="sparkles"></i>AI</a>
+  <a href="dm.html"><i data-lucide="mail"></i>DMs</a>
+</nav>
 
-// ── BILLING TOGGLE ──
-let isYearly = false;
-const toggle = document.getElementById("billingToggle");
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { openAvatarEditor, paintAvatar } from "./avatar.js";
 
-toggle.addEventListener("click", () => {
-  isYearly = !isYearly;
-  toggle.classList.toggle("on", isYearly);
-  syncPricing();
-});
+// Stripe Payment Links. Swap these for your live links when you're ready to take real payments.
+const LINKS = {
+  monthly: "https://buy.stripe.com/test_8x24gzc1E6sv65A4EXdwc02",
+  yearly:  "https://buy.stripe.com/test_9B614n5DgaILalQdbtdwc03"
+};
+const PRICES = { monthly: { amt: "$4.99", per: "/ month", note: "Billed monthly" }, yearly: { amt: "$3.33", per: "/ month", note: "Billed $39.99 once a year" } };
 
-function syncPricing(){
-  const monthly = document.getElementById("priceMonthly");
-  const equiv   = document.getElementById("equivMonthly");
+const app = initializeApp({ apiKey:"AIzaSyA-4YyVROZz-OIAGTWhpMMpuJe2Xag9Fig", authDomain:"vibe-jolt.firebaseapp.com", projectId:"vibe-jolt",
+  storageBucket:"vibe-jolt.appspot.com", messagingSenderId:"386156754842", appId:"1:386156754842:web:8b5e45a3c7f20ac9616c23" });
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const toDate = t => t?.toDate ? t.toDate() : t?.toMillis ? new Date(t.toMillis()) : (t?.seconds ? new Date(t.seconds * 1000) : (t instanceof Date ? t : null));
 
-  if(isYearly){
-    monthly.textContent = "$3.33";
-    equiv.textContent   = "Billed $39.99 annually";
-  } else {
-    monthly.textContent = "$4.99";
-    equiv.textContent   = "";
-  }
+let bill = "yearly", me = null, isPrem = false;
+function renderBill() {
+  document.querySelectorAll(".bill button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.b === bill)));
+  const p = PRICES[bill]; $("pAmt").textContent = p.amt; $("pPer").textContent = p.per; $("pNote").textContent = p.note;
+  $("buyT").textContent = `Get Premium ${bill}`;
+  $("mode").hidden = isPrem || !LINKS[bill].includes("/test_");
 }
-
-// ── CTA BUTTONS ──
-document.getElementById("btnMonthly").addEventListener("click", () => {
-  window.location.href = MONTHLY_URL;
+document.querySelector(".bill").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (b) { bill = b.dataset.b; renderBill(); } });
+$("buy").addEventListener("click", () => {
+  if (!me) return;
+  const u = new URL(LINKS[bill]);
+  u.searchParams.set("client_reference_id", me.uid);           // lets the payment be matched to this account
+  if (me.email) u.searchParams.set("prefilled_email", me.email);
+  location.href = u.toString();
 });
+renderBill();
 
-document.getElementById("btnYearly").addEventListener("click", () => {
-  window.location.href = YEARLY_URL;
+onAuthStateChanged(auth, async user => {
+  if (!user) { location.href = "auth.html"; return; }
+  me = user;
+  const name = user.displayName || (user.email || "").split("@")[0] || "Student";
+  $("sideName").textContent = name; $("sideMail").textContent = user.email || ""; paintAvatar($("sideAv"), name, user.photoURL);
+  let ud = {}; try { ud = (await getDoc(doc(db, "users", user.uid))).data() || {}; } catch {}
+  const end = toDate(ud.subscriptionEnd);
+  isPrem = ud.isPremium === true && end && end > new Date();
+  if (isPrem) {
+    $("status").hidden = false;
+    $("stP").textContent = `${ud.subscriptionTier === "yearly" ? "Yearly" : ud.subscriptionTier === "monthly" ? "Monthly" : "Your"} plan, active until ${end.toLocaleDateString([], { dateStyle: "long" })}.`;
+    $("freeCta").textContent = "Your plan after Premium ends";
+    $("buy").hidden = true; $("have").hidden = false; $("have").textContent = `You're on Premium until ${end.toLocaleDateString([], { dateStyle: "medium" })}.`;
+  } else if (end && ud.isPremium === true) {
+    $("status").hidden = false; $("status").classList.add("ended");
+    $("stT").textContent = "Your Premium has ended";
+    $("stP").textContent = `It ran until ${end.toLocaleDateString([], { dateStyle: "long" })}. Pick a plan below to get it back.`;
+    $("status").querySelector("a").hidden = true;
+  } else $("freeCta").textContent = "Your current plan";
+  renderBill();
 });
-
-// ── FAQ ACCORDION ──
-document.querySelectorAll(".faq-q").forEach(q => {
-  q.addEventListener("click", () => {
-    const item = q.parentElement;
-    const wasOpen = item.classList.contains("open");
-    document.querySelectorAll(".faq-item").forEach(i => i.classList.remove("open"));
-    if(!wasOpen) item.classList.add("open");
-  });
-});
-
-lucide.createIcons();
+$("meCam")?.addEventListener("click", openAvatarEditor);
+addEventListener("sf:avatar", e => paintAvatar($("sideAv"), $("sideName").textContent, e.detail.url));
 </script>
-
 <script>
-(function(){
-  const ham=document.getElementById('hamburger');
-  const sidebar=document.getElementById('sidebar');
-  const overlay=document.getElementById('navOverlay');
-  function openNav(){sidebar.classList.add('open');overlay.classList.add('open');ham.innerHTML='<i data-lucide="x"></i>';lucide.createIcons();}
-  function closeNav(){sidebar.classList.remove('open');overlay.classList.remove('open');ham.innerHTML='<i data-lucide="menu"></i>';lucide.createIcons();}
-  ham.addEventListener('click',()=>sidebar.classList.contains('open')?closeNav():openNav());
-  overlay.addEventListener('click',closeNav);
-  document.querySelectorAll('.nav-item').forEach(a=>a.addEventListener('click',()=>{if(window.innerWidth<=768)closeNav();}));
-})();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+{
+  const side = document.getElementById("side"), scrim = document.getElementById("scrim"), ham = document.getElementById("ham");
+  const set = open => { side.classList.toggle("open", open); scrim.classList.toggle("on", open); ham.setAttribute("aria-expanded", String(open)); };
+  ham.addEventListener("click", () => set(!side.classList.contains("open")));
+  scrim.addEventListener("click", () => set(false));
+  addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  window.lucide && lucide.createIcons();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
