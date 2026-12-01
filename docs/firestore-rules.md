@@ -45,3 +45,16 @@ match /rooms/{roomId} {
 
 Also allow these fields on a user's own document if your rules list fields:
 `focusGoal`, `hideOnline`, `hideFromDirectory`, `taskLog`, `cardLog`, `examPlans`, `bio`, `photoURL`, `prefs`.
+
+## 4. Feed posts with songs and videos
+
+Posts made on the web can now include two extra fields: `music` (the song's title, artist,
+artwork, 30-second preview link, Apple Music link and the start second) and `videos` (one
+Cloudinary video link). If your rules for the posts collection list the allowed fields,
+add these two. For a video, the normal photo field holds its cover image, so the Android
+app still shows a picture.
+
+Videos upload through the same Cloudinary preset as photos. Check in Cloudinary
+(Settings → Upload → your unsigned preset) that it allows video, and raise its size limit
+if needed (the site allows up to 100 MB and 90 seconds).
+

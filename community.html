@@ -269,6 +269,93 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   .agrid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .ach{padding:1rem .9rem;}
 }
+
+/* ── Reels: photos / video with a song ── */
+.reel{position:relative;aspect-ratio:4/5;width:min(100%,calc(72vh * .8));margin:0 auto;background:#000;overflow:hidden;cursor:pointer;isolation:isolate;box-shadow:0 0 0 100vmax #000;clip-path:inset(0 -100vmax);}
+.r-slides > *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;}
+.r-slides > .on{opacity:1;}
+.reel.playing .r-slides img.on{animation:kb 9s ease-in-out infinite alternate;}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.13) translate(-2%,-1.5%)}}
+.reel::after{content:'';position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none;z-index:1;}
+.r-dots{position:absolute;top:10px;left:0;right:0;display:flex;gap:4px;padding:0 12px;z-index:2;}
+.r-dots i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;}
+.r-dots i.on{background:rgba(255,255,255,.95);}
+.r-music{position:absolute;left:12px;right:64px;bottom:12px;display:flex;align-items:center;gap:.6rem;z-index:2;color:#fff;min-width:0;}
+.r-disc{width:38px;height:38px;flex:none;border-radius:50%;background:#111 center/cover;border:2px solid rgba(0,0,0,.6);
+  box-shadow:0 0 0 2px rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.5);position:relative;}
+.r-disc::after{content:'';position:absolute;inset:40%;border-radius:50%;background:#0b0907;box-shadow:0 0 0 2px rgba(255,255,255,.25);}
+.reel.playing .r-disc{animation:spin 4s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.r-mq{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:.82rem;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.6);
+  -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);}
+.r-mq span{display:inline-block;padding-right:2.5rem;}
+.reel.playing .r-mq span{animation:mq 9s linear infinite;}
+@keyframes mq{to{transform:translateX(-100%)}}
+.r-snd{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;z-index:2;cursor:pointer;display:grid;place-items:center;color:#fff;
+  background:rgba(20,16,10,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);}
+.r-snd svg{width:18px;height:18px;}
+.reel.playing .r-snd{background:linear-gradient(145deg,var(--gold-hi),var(--gold-deep));color:#120e06;}
+.r-tap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:99px;
+  font-size:.82rem;font-weight:600;color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;transition:opacity .3s;}
+.r-tap svg{width:16px;height:16px;}
+.reel.sound .r-tap{opacity:0;}
+.r-credit{position:absolute;top:22px;right:12px;z-index:2;font-size:.66rem;font-weight:600;color:rgba(255,255,255,.85);text-decoration:none;padding:.2rem .5rem;border-radius:99px;background:rgba(0,0,0,.4);}
+.r-credit:hover{color:#fff;}
+.reel:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-2px;}
+@media (prefers-reduced-motion:reduce){ .reel.playing .r-slides img.on,.reel.playing .r-disc,.reel.playing .r-mq span{animation:none;} }
+
+/* composer: chosen song */
+.cp-song{display:flex;align-items:center;gap:.7rem;margin:.6rem 0 0 48px;padding:.5rem .6rem;border-radius:14px;border:1px solid var(--line2);background:rgba(var(--acc),.07);}
+.cp-song .r-disc{width:34px;height:34px;animation:spin 4s linear infinite;}
+.cp-song .t{flex:1;min-width:0;display:grid;}
+.cp-song b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cp-song span{font-size:.74rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cp-song button{border:0;background:none;color:var(--mu);cursor:pointer;font-size:.78rem;font-weight:600;padding:.3rem .4rem;border-radius:8px;}
+.cp-song button:hover{color:var(--gold-hi);}
+.cp-imgs .vid::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;transform:translate(-40%,-50%);filter:drop-shadow(0 1px 4px rgba(0,0,0,.6));}
+.cp-imgs video{width:100%;height:100%;object-fit:cover;}
+
+/* song picker */
+.sp{width:min(520px,100%);max-height:min(86vh,720px);display:flex;flex-direction:column;position:relative;}
+.sp-hd{padding:1.2rem 1.3rem .8rem;display:grid;gap:.7rem;}
+.sp-hd h3{font:600 1.5rem var(--serif);display:flex;align-items:center;gap:.5rem;}
+.sp-hd h3 svg{width:20px;height:20px;color:var(--gold);}
+.sp-q{position:relative;}
+.sp-q svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mu);}
+.sp-q input{padding-left:2.4rem;}
+.sp-chips{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;}
+.sp-chips::-webkit-scrollbar{display:none;}
+.sp-chips button{flex:none;min-height:32px;padding:0 .75rem;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mu);font-size:.78rem;font-weight:600;cursor:pointer;}
+.sp-chips button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-hi);background:rgba(var(--acc),.12);}
+.sp-list{list-style:none;overflow:auto;padding:0 .7rem .7rem;flex:1;min-height:200px;}
+.sp-list li{display:flex;align-items:center;gap:.75rem;padding:.5rem .55rem;border-radius:12px;}
+.sp-list li:hover{background:rgba(var(--acc),.05);}
+.sp-list li.msg{display:block;color:var(--mu);font-size:.88rem;padding:1.2rem .6rem;text-align:center;}
+.sp-art{position:relative;width:48px;height:48px;flex:none;border-radius:9px;overflow:hidden;border:0;padding:0;cursor:pointer;background:#111 center/cover;}
+.sp-art::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/20px no-repeat;opacity:0;transition:opacity .2s;}
+.sp-art:hover::after,.sp-art.on::after{opacity:1;}
+.sp-art.on::after{background:rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M6 5h4v14H6zM14 5h4v14h-4z'/%3E%3C/svg%3E") center/18px no-repeat;}
+.sp-t{flex:1;min-width:0;display:grid;}
+.sp-t b{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sp-t span{font-size:.76rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sp-use{min-height:34px;padding:0 .8rem;border-radius:10px;border:1px solid var(--line2);background:none;color:var(--gold-hi);font-weight:700;font-size:.8rem;cursor:pointer;}
+.sp-use:hover{border-color:var(--gold);background:rgba(var(--acc),.1);}
+.sp-foot{padding:.6rem 1.3rem .9rem;font-size:.72rem;color:var(--dim);border-top:1px solid var(--line);}
+.sp-clip[hidden],.sp-list[hidden],#spPick[hidden]{display:none!important;}
+.sp-clip{padding:0 1.3rem 1.2rem;display:grid;gap:1rem;justify-items:center;text-align:center;}
+.sp-clip .big{width:150px;height:150px;border-radius:50%;background:#111 center/cover;box-shadow:0 0 0 6px #0b0907,0 0 0 7px rgba(var(--acc),.35),0 20px 50px rgba(0,0,0,.6);position:relative;}
+.sp-clip .big::after{content:'';position:absolute;inset:42%;border-radius:50%;background:#0b0907;box-shadow:0 0 0 3px rgba(255,255,255,.2);}
+.sp-clip .big.on{animation:spin 5s linear infinite;}
+.sp-clip b{font:600 1.3rem var(--serif);}
+.sp-clip .who{font-size:.84rem;color:var(--mu);margin-top:-.7rem;}
+.wave{position:relative;width:100%;height:58px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);overflow:hidden;}
+.wave .bars{position:absolute;inset:8px;display:flex;align-items:center;gap:2px;}
+.wave .bars i{flex:1;border-radius:2px;background:rgba(255,255,255,.18);}
+.wave .win{position:absolute;top:0;bottom:0;border-radius:10px;border:2px solid var(--gold-hi);background:rgba(var(--acc),.12);box-shadow:0 0 20px rgba(var(--acc),.25);pointer-events:none;}
+.wave .ph{position:absolute;top:4px;bottom:4px;width:2px;background:#fff;border-radius:2px;pointer-events:none;}
+.wave input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:grab;margin:0;}
+.sp-clip .lbl{font-size:.8rem;color:#d9cdb1;}
+.sp-clip .row2{width:100%;}
 </style>
 </head>
 <body>
@@ -344,8 +431,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
           <div class="cp-top"><span class="av" id="cpAv" data-my-avatar></span>
             <textarea id="cpText" rows="2" maxlength="1000" placeholder="Share something with your class…" aria-label="Write a post"></textarea></div>
           <div class="cp-imgs" id="cpImgs"></div>
+          <div class="cp-song" id="cpSong" hidden></div>
           <div class="cp-bar">
-            <label class="btn" title="Add photos"><i data-lucide="image-plus"></i><span>Photos</span><input type="file" id="cpFile" accept="image/*" multiple hidden></label>
+            <label class="btn" title="Add photos or a video"><i data-lucide="image-plus"></i><span>Photo / video</span><input type="file" id="cpFile" accept="image/*,video/*" multiple hidden></label>
+            <button type="button" class="btn" id="cpSongBtn" title="Add a song"><i data-lucide="music-2"></i><span>Song</span></button>
             <select class="field" id="cpCat" aria-label="Category"></select>
             <span class="cp-count" id="cpCount"></span>
             <button class="btn btn-gold" id="cpPost" disabled><i data-lucide="send"></i>Post</button>
@@ -427,6 +516,26 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <div class="icons" id="gIcons" role="group" aria-label="Group icon"></div>
     <div class="row2"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-gold">Create group</button></div>
   </form>
+</div>
+
+<div class="ov" id="songOv">
+  <div class="modal sp" role="dialog" aria-modal="true" aria-labelledby="spT">
+    <button class="m-x" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    <div id="spPick">
+      <div class="sp-hd"><h3 id="spT"><i data-lucide="music-2"></i>Add a song</h3>
+        <label class="sp-q"><i data-lucide="search"></i><input class="field" id="spQ" type="search" placeholder="Search songs or artists" autocomplete="off" aria-label="Search songs"></label>
+        <div class="sp-chips" id="spChips"></div></div>
+    </div>
+    <ul class="sp-list" id="spList"></ul>
+    <div class="sp-clip" id="spClip" hidden>
+      <span class="big" id="spBig"></span><b id="spTitle"></b><span class="who" id="spWho"></span>
+      <div class="wave" id="spWave"><div class="bars" id="spBars"></div><div class="win" id="spWin"></div><div class="ph" id="spPh"></div>
+        <input type="range" id="spStart" min="0" max="15" step="0.5" value="0" aria-label="Which 15 seconds to use"></div>
+      <span class="lbl" id="spLbl">Drag to choose the 15 seconds that play</span>
+      <div class="row2"><button type="button" class="btn" id="spBack">Back</button><button type="button" class="btn btn-gold" id="spDone"><i data-lucide="check"></i>Use this part</button></div>
+    </div>
+    <div class="sp-foot">Song previews come from Apple Music. Your post plays 15 seconds and links to the song.</div>
+  </div>
 </div>
 
 <div class="ov" id="lightbox"><div class="lb-box"><button class="m-x" data-close aria-label="Close"><i data-lucide="x"></i></button><img id="lbImg" alt=""></div></div>
@@ -774,20 +883,42 @@ function setupComposer() {
   $("cpCat").innerHTML = S.category ? S.categories.map(c => `<option value="${esc(c)}">${esc(c[0].toUpperCase() + c.slice(1))}</option>`).join("") : "";
   $("cpCat").hidden = !S.category;
   $("cpFile").closest("label").hidden = !S.images;
-  const sync = () => { const n = $("cpText").value.trim().length; $("cpPost").disabled = !n && !pending.length; $("cpCount").textContent = n > 800 ? `${1000 - n} left` : ""; };
+  const sync = () => { const n = $("cpText").value.trim().length; $("cpPost").disabled = (!n && !pending.length) || (cpMusic && !pending.length); $("cpCount").textContent = cpMusic && !pending.length ? "Add a photo or video for your song" : n > 800 ? `${1000 - n} left` : ""; };
   $("cpText").addEventListener("input", sync);
-  $("cpFile").addEventListener("change", () => {
-    for (const f of [...$("cpFile").files]) { if (pending.length >= 4) { toast("Up to 4 photos per post"); break; } if (f.type.startsWith("image/")) pending.push({ f, url: URL.createObjectURL(f) }); }
+  $("cpFile").addEventListener("change", async () => {
+    for (const f of [...$("cpFile").files]) {
+      if (f.type.startsWith("video/")) {
+        if (pending.length) { toast("A post can have up to 4 photos or 1 video."); continue; }
+        if (f.size > 100 * 1048576) { toast("That video is over 100 MB.", true); continue; }
+        const url = URL.createObjectURL(f), dur = await new Promise(r => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => r(v.duration); v.onerror = () => r(0); v.src = url; });
+        if (dur > 90) { toast("Videos can be up to 90 seconds.", true); URL.revokeObjectURL(url); continue; }
+        pending.push({ f, url, video: true }); break;
+      }
+      if (!f.type.startsWith("image/")) continue;
+      if (pending.some(p => p.video)) { toast("A post can have up to 4 photos or 1 video."); break; }
+      if (pending.length >= 4) { toast("Up to 4 photos per post"); break; }
+      pending.push({ f, url: URL.createObjectURL(f) });
+    }
     $("cpFile").value = ""; drawPending(); sync();
   });
+  $("cpSongBtn").hidden = !S.images;
+  $("cpSongBtn").addEventListener("click", () => openSongPicker());
+  $("cpSong").addEventListener("click", e => {
+    if (e.target.closest("[data-song-rm]")) { cpMusic = null; drawSong(); sync(); }
+    else if (e.target.closest("[data-song-edit]")) openSongPicker(cpMusic);
+  });
+  window.addEventListener("sf:song", sync);
   $("cpImgs").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return; pending.splice(+b.dataset.rm, 1); drawPending(); sync(); });
   $("composer").addEventListener("submit", async e => {
     e.preventDefault();
     const text = $("cpText").value.trim(); if (!text && !pending.length) return;
     $("cpPost").disabled = true; $("cpPost").lastChild.textContent = pending.length ? "Uploading…" : "Posting…";
     try {
-      const urls = [];
-      for (const p of pending) urls.push(await uploadImage(p.f));
+      const urls = [], videos = [];
+      for (const p of pending) {
+        if (p.video) { const v = await uploadMedia(p.f, "video"); videos.push(v); urls.push(posterOf(v)); }
+        else urls.push(await uploadMedia(p.f, "image"));
+      }
       const d = { [S.text]: text, [S.uid]: me.uid, [S.time]: S.timeKind === "number" ? Date.now() : serverTimestamp() };
       if (S.name) d[S.name] = me.displayName || (me.email || "").split("@")[0] || "Student";
       if (S.photo) d[S.photo] = me.photoURL || "";
@@ -796,19 +927,195 @@ function setupComposer() {
       if (S.likes) d[S.likes] = S.likesKind === "array" ? [] : 0;
       if (S.comments) d[S.comments] = S.commentsKind === "array" ? [] : 0;
       if (S.saves) d[S.saves] = [];
+      if (videos.length) d.videos = videos;            // the photo field gets the video's cover, so the app still shows something
+      if (cpMusic) d.music = { ...cpMusic };
       await addDoc(collection(db, feedCol), d);
-      $("cpText").value = ""; pending = []; drawPending(); toast("Posted to the feed");
+      $("cpText").value = ""; pending = []; cpMusic = null; drawPending(); drawSong(); toast("Posted to the feed");
     } catch (err) { console.error(err); toast("Couldn't post. Check your connection.", true); }
     $("cpPost").lastChild.textContent = "Post"; sync();
   });
 }
-function drawPending() { $("cpImgs").innerHTML = pending.map((p, i) => `<span><img src="${p.url}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">×</button></span>`).join(""); }
-function uploadImage(file) {
+function drawPending() { $("cpImgs").innerHTML = pending.map((p, i) => p.video
+  ? `<span class="vid"><video src="${p.url}" muted playsinline preload="metadata"></video><button type="button" data-rm="${i}" aria-label="Remove video">×</button></span>`
+  : `<span><img src="${p.url}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">×</button></span>`).join(""); }
+function uploadMedia(file, kind) {
   const fd = new FormData();
   fd.append("file", file); fd.append("upload_preset", CLD_PRESET); fd.append("folder", "studyflow/posts");
-  return fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, { method: "POST", body: fd })
+  return fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/${kind}/upload`, { method: "POST", body: fd })
     .then(r => r.ok ? r.json() : Promise.reject(new Error("upload " + r.status))).then(j => j.secure_url);
 }
+// first frame of a Cloudinary video, as a JPEG
+const posterOf = v => v.replace("/video/upload/", "/video/upload/so_0/").replace(/\.[a-z0-9]+(\?.*)?$/i, ".jpg");
+
+/* ═════════ Songs (30-second previews from the iTunes Search API) ═════════ */
+let cpMusic = null;
+const fmtS = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function drawSong() {
+  const m = cpMusic; $("cpSong").hidden = !m;
+  $("cpSong").innerHTML = m ? `<span class="r-disc" style="background-image:url('${esc(m.art)}')"></span><span class="t"><b>${esc(m.title)}</b><span>${esc(m.artist)} · plays from ${fmtS(m.start || 0)}</span></span>
+    <button type="button" data-song-edit>Change</button><button type="button" data-song-rm aria-label="Remove song">Remove</button>` : "";
+  dispatchEvent(new Event("sf:song"));
+}
+const SP_CHIPS = ["lofi", "study beats", "classical piano", "chill", "jazz", "pop", "hip hop", "acoustic"];
+const spAudio = new Audio(); spAudio.preload = "none";
+let spCtrl = null, spRows = [], spSel = null, spTimer = 0;
+const spCache = new Map();   // Apple allows about 20 searches a minute, so repeat searches are answered from here
+function openSongPicker(existing) {
+  stopFeedMusic();
+  $("spChips").innerHTML = SP_CHIPS.map(c => `<button type="button" data-q="${c}" aria-pressed="false">${c}</button>`).join("");
+  $("songOv").classList.add("on");
+  if (existing) { spSel = { ...existing }; showClip(); return; }
+  $("spPick").hidden = false; $("spList").hidden = false; $("spClip").hidden = true;
+  if (!spRows.length) search("lofi", true); else drawRows();
+  setTimeout(() => $("spQ").focus(), 50);
+}
+async function search(q, chip) {
+  q = q.trim(); if (!q) return;
+  $("spChips").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(chip && b.dataset.q === q)));
+  spCtrl?.abort(); spCtrl = new AbortController();
+  if (spCache.has(q.toLowerCase())) { spRows = spCache.get(q.toLowerCase()); drawRows(); return; }
+  $("spList").innerHTML = `<li class="msg">Searching…</li>`;
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=30`, { signal: spCtrl.signal });
+    if (r.status === 403 || r.status === 429) { $("spList").innerHTML = `<li class="msg">Lots of searches in a row. Wait a few seconds and try again.</li>`; return; }
+    const j = await r.json();
+    // previews only, and nothing marked explicit: StudyFlow is for students
+    spRows = (j.results || []).filter(x => x.previewUrl && x.trackExplicitness !== "explicit" && x.collectionExplicitness !== "explicit")
+      .map(x => ({ id: x.trackId, title: x.trackName, artist: x.artistName, art: (x.artworkUrl100 || "").replace("100x100bb", "300x300bb"), preview: x.previewUrl, link: x.trackViewUrl || "" }));
+    spCache.set(q.toLowerCase(), spRows); drawRows();
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    $("spList").innerHTML = `<li class="msg">Couldn't reach the song search. Check your connection and try again.</li>`;
+  }
+}
+function drawRows() {
+  $("spList").innerHTML = spRows.length ? spRows.map((x, i) => `<li><button type="button" class="sp-art" data-prev="${i}" style="background-image:url('${esc(x.art)}')" aria-label="Preview ${esc(x.title)}"></button>
+    <span class="sp-t"><b>${esc(x.title)}</b><span>${esc(x.artist)}</span></span><button type="button" class="sp-use" data-use="${i}">Use</button></li>`).join("")
+    : `<li class="msg">No songs found. Try another search.</li>`;
+}
+$("spQ").addEventListener("input", () => { clearTimeout(spTimer); spTimer = setTimeout(() => search($("spQ").value), 350); });
+$("spQ").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(spTimer); search($("spQ").value); } });
+$("spChips").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; $("spQ").value = ""; search(b.dataset.q, true); });
+$("spList").addEventListener("click", e => {
+  const pv = e.target.closest("[data-prev]"), use = e.target.closest("[data-use]");
+  if (pv) {
+    const x = spRows[+pv.dataset.prev], on = pv.classList.contains("on");
+    $("spList").querySelectorAll(".sp-art.on").forEach(b => b.classList.remove("on"));
+    if (on) { spAudio.pause(); return; }
+    spAudio.src = x.preview; spAudio.currentTime = 0; spAudio.play().catch(() => {}); pv.classList.add("on");
+    spAudio.onended = () => pv.classList.remove("on");
+  }
+  if (use) { spSel = { ...spRows[+use.dataset.use], start: 0 }; showClip(); }
+});
+function showClip() {
+  spAudio.pause();
+  $("spPick").hidden = true; $("spList").hidden = true; $("spClip").hidden = false;
+  $("spBig").style.backgroundImage = `url('${spSel.art}')`; $("spTitle").textContent = spSel.title; $("spWho").textContent = spSel.artist;
+  // a decorative waveform, the same for a song every time
+  let h = spSel.id || 7; $("spBars").innerHTML = Array.from({ length: 60 }, () => { h = (h * 9301 + 49297) % 233280; return `<i style="height:${20 + (h / 233280) * 80}%"></i>`; }).join("");
+  $("spStart").value = spSel.start || 0; paintClip(); playClip();
+}
+function paintClip() {
+  const st = +$("spStart").value; spSel.start = st;
+  $("spWin").style.left = `${st / 30 * 100}%`; $("spWin").style.width = "50%";
+  $("spLbl").textContent = `Plays ${fmtS(st)} to ${fmtS(st + 15)} of the preview`;
+}
+function playClip() { spAudio.src = spSel.preview; spAudio.currentTime = spSel.start; spAudio.play().then(() => $("spBig").classList.add("on")).catch(() => {}); }
+spAudio.addEventListener("timeupdate", () => {
+  if ($("spClip").hidden || !spSel) return;
+  if (spAudio.currentTime >= spSel.start + 15) spAudio.currentTime = spSel.start;
+  $("spPh").style.left = `${spAudio.currentTime / 30 * 100}%`;
+});
+spAudio.addEventListener("pause", () => $("spBig").classList.remove("on"));
+$("spStart").addEventListener("input", paintClip);
+$("spStart").addEventListener("change", playClip);
+$("spBack").onclick = () => { spAudio.pause(); $("spPick").hidden = false; $("spList").hidden = false; $("spClip").hidden = true; drawRows(); };
+$("spDone").onclick = () => { cpMusic = { ...spSel }; spAudio.pause(); $("songOv").classList.remove("on"); drawSong(); };
+new MutationObserver(() => { if (!$("songOv").classList.contains("on")) { spAudio.pause(); $("spList").querySelectorAll(".sp-art.on").forEach(b => b.classList.remove("on")); } })
+  .observe($("songOv"), { attributes: true, attributeFilter: ["class"] });
+
+/* ═════════ Reels in the feed: one song plays at a time, for the post you're looking at ═════════ */
+const feedAudio = new Audio(); feedAudio.preload = "none";
+let nowId = null, soundOn = sessionStorage.getItem("sf-feed-sound") === "1", activeId = null;
+const musicOf = p => p?.music && safeUrl(p.music.preview) ? p.music : null;
+const videosOf = p => Array.isArray(p?.videos) ? p.videos.filter(safeUrl).slice(0, 1) : [];
+function reelHTML(p, imgs) {
+  const m = musicOf(p), vids = videosOf(p);
+  if (!m && !vids.length) return "";
+  const slides = vids.length ? `<video src="${esc(vids[0])}" ${imgs[0] ? `poster="${esc(imgs[0])}"` : ""} muted playsinline loop preload="metadata" class="on"></video>`
+    : imgs.map((u, i) => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="${i ? "" : "on"}">`).join("");
+  const n = vids.length ? 1 : imgs.length;
+  return `<div class="reel ${soundOn ? "sound" : ""}" data-reel tabindex="0" role="button" aria-label="${m ? `Post with the song ${esc(m.title)} by ${esc(m.artist)}. Press to play or pause the sound.` : "Video post. Press to turn the sound on or off."}">
+    <div class="r-slides">${slides}</div>
+    ${n > 1 ? `<div class="r-dots">${Array.from({ length: n }, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
+    ${m ? `<div class="r-music"><span class="r-disc" style="background-image:url('${esc(m.art)}')"></span><span class="r-mq"><span>♪ ${esc(m.title)} · ${esc(m.artist)}</span><span>♪ ${esc(m.title)} · ${esc(m.artist)}</span></span></div>` : ""}
+    ${m && safeUrl(m.link) ? `<a class="r-credit" href="${esc(m.link)}" target="_blank" rel="noopener">Apple Music ↗</a>` : ""}
+    <button type="button" class="r-snd" data-snd aria-label="Sound"><i data-lucide="volume-x"></i></button>
+    <span class="r-tap"><i data-lucide="volume-2"></i>Tap for sound</span>
+  </div>`;
+}
+function playMusic(p) {
+  const m = musicOf(p); if (!m) return;
+  if (nowId !== p.id) { feedAudio.src = m.preview; nowId = p.id; feedAudio.currentTime = m.start || 0; }
+  feedAudio.play().then(paintReels).catch(() => { soundOn = false; paintReels(); });
+}
+function stopFeedMusic() { feedAudio.pause(); paintReels(); }
+feedAudio.addEventListener("timeupdate", () => {
+  const m = musicOf(posts.find(x => x.id === nowId)); if (!m) return;
+  if (feedAudio.currentTime >= (m.start || 0) + 15) feedAudio.currentTime = m.start || 0;
+});
+feedAudio.addEventListener("ended", () => { const m = musicOf(posts.find(x => x.id === nowId)); if (m) { feedAudio.currentTime = m.start || 0; feedAudio.play().catch(() => {}); } });
+function paintReels() {
+  document.querySelectorAll("[data-reel]").forEach(r => {
+    const id = r.closest(".post")?.dataset.id, p = posts.find(x => x.id === id), m = musicOf(p), v = r.querySelector("video");
+    const playing = m ? (nowId === id && !feedAudio.paused) : (v && !v.muted);
+    r.classList.toggle("playing", !!(m ? playing : id === activeId)); r.classList.toggle("sound", soundOn || !!playing);
+    const b = r.querySelector("[data-snd]"); b.innerHTML = `<i data-lucide="${playing ? "volume-2" : "volume-x"}"></i>`;
+  });
+  icons();
+}
+const slideTimers = new Map();
+function setActive(id) {
+  if (activeId === id) return; activeId = id;
+  document.querySelectorAll("[data-reel]").forEach(r => {
+    const pid = r.closest(".post")?.dataset.id, on = pid === id, v = r.querySelector("video"), imgs = [...r.querySelectorAll(".r-slides img")];
+    if (v) { if (on) v.play().catch(() => {}); else { v.pause(); v.muted = true; } }
+    clearInterval(slideTimers.get(pid)); slideTimers.delete(pid);
+    if (on && imgs.length > 1) slideTimers.set(pid, setInterval(() => {
+      const i = imgs.findIndex(x => x.classList.contains("on")), n = (i + 1) % imgs.length;
+      imgs.forEach((x, k) => x.classList.toggle("on", k === n)); r.querySelectorAll(".r-dots i").forEach((d, k) => d.classList.toggle("on", k === n));
+    }, 3200));
+  });
+  const p = posts.find(x => x.id === id);
+  if (soundOn && musicOf(p)) playMusic(p); else if (nowId && nowId !== id) stopFeedMusic(); else paintReels();
+}
+const seen = new Map();
+const reelIO = new IntersectionObserver(es => {
+  es.forEach(e => seen.set(e.target.closest(".post")?.dataset.id, e.intersectionRatio));
+  let best = null, r = .55; seen.forEach((v, k) => { if (v > r && document.getElementById("post-" + k)) { r = v; best = k; } });
+  setActive(best);
+}, { threshold: [0, .25, .55, .75, 1] });
+function setupReels(times) {
+  reelIO.disconnect(); seen.clear(); const keep = activeId; activeId = null;
+  document.querySelectorAll("[data-reel]").forEach(r => {
+    reelIO.observe(r);
+    const v = r.querySelector("video"), id = r.closest(".post")?.dataset.id;
+    if (v && times[id]) v.currentTime = times[id];
+  });
+  if (keep && document.getElementById("post-" + keep)) setActive(keep); else paintReels();
+}
+function toggleSound(p, r) {
+  const m = musicOf(p), v = r.querySelector("video");
+  if (m) {
+    if (nowId === p.id && !feedAudio.paused) { soundOn = false; stopFeedMusic(); }
+    else { soundOn = true; if (activeId !== p.id) setActive(p.id); playMusic(p); }
+  } else if (v) {
+    v.muted = !v.muted; if (!v.muted) { soundOn = true; stopFeedMusic(); v.play().catch(() => {}); } else soundOn = false;
+    paintReels();
+  }
+  sessionStorage.setItem("sf-feed-sound", soundOn ? "1" : "0");
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) { feedAudio.pause(); paintReels(); } });
 
 function renderChips() {
   const cats = S.category ? [...new Set(posts.map(p => p[S.category]).filter(v => typeof v === "string" && v))] : [];
@@ -822,6 +1129,7 @@ function authorOf(p) {
   return { uid, name: (S.name && typeof p[S.name] === "string" && p[S.name]) || u?.name || "Student", photo: (S.photo && p[S.photo]) || u?.photo || "", premium: !!u?.premium };
 }
 function renderFeed() {
+  const times = {}; document.querySelectorAll("[data-reel] video").forEach(v => { times[v.closest(".post")?.dataset.id] = v.currentTime; });
   let list = posts;
   if (feedFilter === "saved") list = list.filter(p => isSaved(p));
   else if (feedFilter === "mine") list = list.filter(p => S.uid && p[S.uid] === me.uid);
@@ -837,7 +1145,7 @@ function renderFeed() {
         <div class="p-who"><div class="p-name">${esc(a.uid === me.uid ? a.name + " (you)" : a.name)}${a.premium ? '<i data-lucide="crown" aria-label="Premium"></i>' : ""}</div><div class="p-time">${esc(ago(timeOf(p)))}</div></div>
         ${cat ? `<span class="p-cat">${esc(cat)}</span>` : ""}</div>
       ${text ? `<div class="p-text ${long ? "long" : ""}">${esc(text)}</div>${long ? '<button class="more-btn" data-more>Show more</button>' : ""}` : ""}
-      ${imgs.length ? `<div class="p-media n${imgs.length}">${imgs.map(u => `<button data-img="${esc(u)}" aria-label="View photo"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join("")}</div>` : ""}
+      ${reelHTML(p, imgs) || (imgs.length ? `<div class="p-media n${imgs.length}">${imgs.map(u => `<button data-img="${esc(u)}" aria-label="View photo"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join("")}</div>` : "")}
       <div class="p-acts">
         <button class="act like" data-like aria-pressed="${liked}" ${S.likesKind === "array" ? "" : "disabled"} aria-label="Like"><i data-lucide="heart"></i><span>${lc || ""}</span></button>
         <button class="act" data-cmt aria-expanded="false" aria-label="Comments"><i data-lucide="message-circle"></i><span>${cc ?? ""}</span></button>
@@ -848,14 +1156,21 @@ function renderFeed() {
     </article>`;
   }).join("");
   icons();
+  setupReels(times);
 }
 const isSaved = p => mySaved.has(p.id) || (S.saves && Array.isArray(p[S.saves]) && p[S.saves].includes(me.uid));
 
+$("feed").addEventListener("keydown", e => {
+  const r = e.target.closest?.("[data-reel]"); if (!r || e.target !== r || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault(); const p = posts.find(x => x.id === r.closest(".post")?.dataset.id); if (p) toggleSound(p, r);
+});
 $("feed").addEventListener("click", async e => {
   const art = e.target.closest(".post"); if (!art) return;
   const p = posts.find(x => x.id === art.dataset.id); if (!p) return;
   const ref = doc(db, feedCol, p.id);
   if (e.target.closest("[data-more]")) { art.querySelector(".p-text").classList.remove("long"); e.target.remove(); return; }
+  const reel = e.target.closest("[data-reel]");
+  if (reel && !e.target.closest(".r-credit")) { toggleSound(p, reel); return; }
   if (e.target.closest("[data-img]")) { $("lbImg").src = e.target.closest("[data-img]").dataset.img; $("lightbox").classList.add("on"); return; }
   if (e.target.closest("[data-user]")) { const u = users.find(x => x.uid === e.target.closest("[data-user]").dataset.user); if (u) openProfile(u); return; }
   if (e.target.closest("[data-like]") && S.likesKind === "array") {
