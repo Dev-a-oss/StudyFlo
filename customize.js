@@ -19,7 +19,7 @@
     image:  "Your photo"
   };
   const DEFAULTS = { accent: "gold", bg: "aurora", dim: 0.6, blur: 0, font: "serif", density: "comfortable",
-                     widgets: { order: [], hidden: [] }, t: 0 };
+                     widgets: { order: [], hidden: ["log"] }, t: 0 };   // the study log is on Profile too, so it starts hidden here
 
   const read = () => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { ...DEFAULTS }; } };
   let prefs = read();
