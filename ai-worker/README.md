@@ -40,7 +40,8 @@ npx wrangler deploy
 
 ## 3. Connect the website
 
-In `assistant.html`, find this line near the top and paste the address:
+In `ai-config.js` (in the site's root folder), paste the address. The AI Assistant and
+"Make cards with AI" in Flashcards both use it:
 
 ```js
 window.STUDYFLOW_AI_ENDPOINT = "https://studyflow-ai.your-name.workers.dev";

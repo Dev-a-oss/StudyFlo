@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="app-shell.css">
 <link rel="stylesheet" href="theme-gold.css">
 <script src="customize.js"></script>
+<script src="ai-config.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
 .view[hidden]{display:none!important;}
@@ -164,6 +165,35 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
 .sumgrid .r1 b{color:#fca5a5;} .sumgrid .r2 b{color:#fcd34d;} .sumgrid .r3 b{color:var(--gold-hi);} .sumgrid .r4 b{color:#6ee7b7;}
 .acts{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.4rem;}
 
+/* AI cards */
+.btn.ai{border-color:rgba(var(--acc),.45);color:var(--gold-hi);background:rgba(var(--acc),.08);}
+.ai-dlg h3{display:flex;align-items:center;gap:.5rem;}
+.ai-dlg h3 svg{width:20px;height:20px;color:var(--gold);}
+.ai-dlg [hidden]{display:none!important;}
+.ai-dlg #aiStep1{display:grid;gap:.7rem;}
+.ai-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.ai-cnt{font-size:.74rem;color:var(--dim);font-variant-numeric:tabular-nums;}
+.seg-n{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.3);}
+.seg-n button{min-height:32px;min-width:42px;border:0;border-radius:8px;background:none;color:var(--mu);font-weight:700;font-size:.82rem;cursor:pointer;}
+.seg-n button[aria-pressed="true"]{background:rgba(var(--acc),.16);color:var(--gold-hi);}
+.seg-n span{font-size:.78rem;color:var(--mu);padding:0 .5rem 0 .3rem;}
+.fine{font-size:.76rem!important;color:var(--dim)!important;}
+.ai-status{display:flex;align-items:center;gap:.6rem;font-size:.86rem;color:#d9cdb1;margin-bottom:.6rem;}
+.ai-status .dots{display:inline-flex;gap:4px;}
+.ai-status .dots i{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:blink 1s infinite;}
+.ai-status .dots i:nth-child(2){animation-delay:.15s}.ai-status .dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25;transform:translateY(-2px)}}
+.drafts{list-style:none;display:grid;gap:.45rem;max-height:min(48vh,420px);overflow:auto;padding-right:.2rem;}
+.drafts li{display:grid;grid-template-columns:auto 1fr;gap:.6rem;align-items:start;padding:.6rem .7rem;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+  animation:dropin .4s cubic-bezier(.2,.8,.2,1);}
+.drafts li.off{opacity:.45;}
+@keyframes dropin{from{opacity:0;transform:translateY(-6px)}}
+.drafts input[type=checkbox]{width:18px;height:18px;margin-top:.55rem;accent-color:var(--gold);}
+.drafts .pair{display:grid;gap:.3rem;}
+.drafts .pair input{width:100%;min-height:34px;padding:.3rem .55rem;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--txt);font:15px var(--sans);outline:none;}
+.drafts .pair input:focus{border-color:var(--line2);background:rgba(0,0,0,.3);}
+.drafts .pair input.bk{color:#cfc3a6;font-size:14px;}
+.ai-err{font-size:.86rem;color:#fca5a5;padding:.7rem .8rem;border-radius:12px;border:1px solid rgba(248,113,113,.3);background:rgba(248,113,113,.06);}
 /* dialogs */
 .ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem;}
 .ov.on{display:flex;}
@@ -272,7 +302,7 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
         <label><span>Front</span><textarea class="field" id="fFront" rows="2" maxlength="500" placeholder="Question, term or word" required></textarea></label>
         <label><span>Back</span><textarea class="field" id="fBack" rows="2" maxlength="1000" placeholder="Answer or definition" required></textarea></label>
       </div>
-      <div class="add-foot"><small><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to add</small><button type="button" class="btn" id="importBtn"><i data-lucide="clipboard-paste"></i>Paste a list</button><button class="btn gold"><i data-lucide="plus"></i>Add card</button></div>
+      <div class="add-foot"><small><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to add</small><button type="button" class="btn ai" id="aiBtn"><i data-lucide="sparkles"></i>Make with AI</button><button type="button" class="btn" id="importBtn"><i data-lucide="clipboard-paste"></i>Paste a list</button><button class="btn gold"><i data-lucide="plus"></i>Add card</button></div>
     </form>
 
     <div class="list-hd"><h2 id="cCount">Cards</h2><label class="search"><i data-lucide="search"></i><input id="cSearch" type="search" placeholder="Search cards" aria-label="Search cards"></label></div>
@@ -332,6 +362,22 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
   <div class="imp-prev" id="impPrev"></div>
   <div class="two"><button type="button" class="btn" data-close>Cancel</button><button class="btn gold" id="impGo" disabled>Add cards</button></div>
 </form></div>
+<div class="ov" id="aiOv"><div class="dlg wide ai-dlg" role="dialog" aria-modal="true" aria-labelledby="aiT">
+  <h3 id="aiT"><i data-lucide="sparkles"></i>Make cards with AI</h3>
+  <div id="aiStep1">
+    <p>Paste your notes, a textbook section or a summary. The AI writes cards using only what's in the text, and you choose which ones to keep.</p>
+    <textarea class="field" id="aiNotes" rows="8" maxlength="7000" placeholder="Paste your notes here"></textarea>
+    <div class="ai-row"><span class="ai-cnt" id="aiChars">0 / 7000</span>
+      <div class="seg-n" id="aiN" role="group" aria-label="How many cards"><button type="button" data-n="10" aria-pressed="true">10</button><button type="button" data-n="20" aria-pressed="false">20</button><button type="button" data-n="30" aria-pressed="false">30</button><span>cards</span></div></div>
+    <p class="fine">Uses 1 of your daily AI messages. Check the cards before you study them, AI can make mistakes.</p>
+  </div>
+  <div id="aiStep2" hidden>
+    <div class="ai-status" id="aiStatus" role="status"></div>
+    <ul class="drafts" id="drafts"></ul>
+  </div>
+  <div class="ai-err" id="aiErr" role="alert" hidden></div>
+  <div class="two"><button type="button" class="btn" id="aiCancel">Cancel</button><button class="btn gold" id="aiGo" disabled><i data-lucide="sparkles"></i><span>Make cards</span></button></div>
+</div></div>
 <div class="ov" id="delOv"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="delT">
   <h3 id="delT">Delete this deck?</h3><p id="delP"></p>
   <div class="two"><button type="button" class="btn" data-close>Keep it</button><button class="btn danger" id="delGo">Delete</button></div>
@@ -544,6 +590,93 @@ $("delGo").onclick = () => { const id = cur; delete decks[id]; persist(id); clos
 function open(id) { $(id).classList.add("on"); }
 function close(id) { $(id).classList.remove("on"); }
 document.querySelectorAll(".ov").forEach(o => o.addEventListener("click", e => { if (e.target === o || e.target.closest("[data-close]")) o.classList.remove("on"); }));
+
+/* ════════ make cards with AI (through the StudyFlow AI Worker) ════════ */
+const AI = (window.STUDYFLOW_AI_ENDPOINT || "").replace(/\/$/, "");
+let aiN = 10, aiCtrl = null, drafts = [];
+function aiReset() {
+  $("aiStep1").hidden = false; $("aiStep2").hidden = true; $("aiErr").hidden = true; drafts = [];
+  $("aiGo").querySelector("span").textContent = "Make cards"; $("aiGo").dataset.stage = "make"; aiReady();
+}
+function aiReady() {
+  const n = $("aiNotes").value.trim().length; $("aiChars").textContent = `${$("aiNotes").value.length} / 7000`;
+  if ($("aiGo").dataset.stage === "make") $("aiGo").disabled = n < 40;
+}
+function aiError(m) { $("aiErr").hidden = false; $("aiErr").textContent = m; }
+$("aiBtn").onclick = () => {
+  aiReset(); open("aiOv");
+  if (!AI) aiError("The AI Assistant isn't switched on for this site yet, so cards can't be made with AI. You can still add cards yourself or paste a list.");
+  $("aiNotes").focus();
+};
+$("aiNotes").addEventListener("input", aiReady);
+$("aiN").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return; aiN = +b.dataset.n; $("aiN").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+$("aiCancel").onclick = () => { aiCtrl?.abort(); close("aiOv"); };
+// "front || back" lines; also accepts the separators Paste a list understands
+function parseAI(text) {
+  return text.split(/\r?\n/).map(l => l.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, "").trim()).filter(Boolean).map(l => {
+    const i = l.indexOf("||");
+    if (i > 0) { const f = l.slice(0, i).trim(), b = l.slice(i + 2).trim(); return f && b ? { f, b } : null; }
+    return parseList(l)[0];
+  }).filter(Boolean);
+}
+function paintDrafts(final) {
+  const have = $("drafts").children.length;
+  drafts.slice(have).forEach((d, k) => {
+    const li = document.createElement("li"), i = have + k; li.dataset.i = i;
+    li.innerHTML = `<input type="checkbox" checked aria-label="Keep this card"><div class="pair"><input class="fr" maxlength="500" aria-label="Front"><input class="bk" maxlength="1000" aria-label="Back"></div>`;
+    li.querySelector(".fr").value = d.f; li.querySelector(".bk").value = d.b;
+    $("drafts").appendChild(li);
+  });
+  const kept = [...$("drafts").children].filter(li => li.querySelector("input[type=checkbox]").checked).length;
+  if (final) { $("aiGo").disabled = !kept; $("aiGo").querySelector("span").textContent = `Add ${kept} ${kept === 1 ? "card" : "cards"}`; }
+}
+$("drafts").addEventListener("change", e => { const li = e.target.closest("li"); if (e.target.type === "checkbox") { li.classList.toggle("off", !e.target.checked); paintDrafts(true); } });
+async function aiMake() {
+  if (!AI) return;
+  const notes = $("aiNotes").value.trim(); if (notes.length < 40) return;
+  $("aiErr").hidden = true; $("aiStep1").hidden = true; $("aiStep2").hidden = false; $("drafts").innerHTML = ""; drafts = [];
+  $("aiStatus").innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Writing your cards…';
+  $("aiGo").disabled = true; $("aiGo").dataset.stage = "add";
+  aiCtrl = new AbortController(); let text = "";
+  try {
+    const res = await fetch(AI + "/chat", { method: "POST", signal: aiCtrl.signal,
+      headers: { Authorization: "Bearer " + await me.getIdToken(), "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "flashcards", messages: [{ role: "user", content: `Make ${aiN} flashcards from these notes${decks[cur].subject ? ` (subject: ${decks[cur].subject})` : ""}:\n\n${notes}` }] }) });
+    if (res.status === 429) throw new Error("You've used all of today's AI messages. They reset at midnight UTC.");
+    if (res.status === 401) throw new Error("Please sign in again to use the AI.");
+    if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.error || "The AI is unavailable right now. Try again in a moment."); }
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/^data: /, ""); buf = buf.slice(i + 2);
+        let ev; try { ev = JSON.parse(line); } catch { continue; }
+        if (ev.error) throw new Error(ev.error);
+        if (ev.t) {
+          text += ev.t;
+          const complete = text.slice(0, text.lastIndexOf("\n") + 1);   // only finished lines while streaming
+          const got = parseAI(complete); if (got.length > drafts.length) { drafts = got; paintDrafts(false); $("aiStatus").innerHTML = `<span class="dots"><i></i><i></i><i></i></span>${drafts.length} ${drafts.length === 1 ? "card" : "cards"} so far…`; }
+        }
+      }
+    }
+    drafts = parseAI(text); paintDrafts(true);
+    if (!drafts.length) throw new Error("The AI didn't return any cards. Try pasting more detailed notes.");
+    $("aiStatus").innerHTML = `<i data-lucide="check" style="width:16px;height:16px;color:var(--gold)"></i>${drafts.length} cards ready. Untick any you don't want, or fix the wording.`; icons();
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    console.error("ai cards:", e);
+    if (!drafts.length) { $("aiStep1").hidden = false; $("aiStep2").hidden = true; $("aiGo").dataset.stage = "make"; aiReady(); }
+    else paintDrafts(true);
+    aiError(e.message || "Something went wrong.");
+  } finally { aiCtrl = null; }
+}
+$("aiGo").onclick = () => {
+  if ($("aiGo").dataset.stage === "make") return aiMake();
+  let n = 0;
+  [...$("drafts").children].forEach(li => { if (li.querySelector("input[type=checkbox]").checked && addCard(li.querySelector(".fr").value, li.querySelector(".bk").value)) n++; });
+  if (!n) return; persist(cur); close("aiOv"); renderDeck(); toast(`Added ${n} ${n === 1 ? "card" : "cards"}`);
+};
 
 /* ════════ study session ════════ */
 let queue = [], done = 0, total = 0, counts = {}, card = null, flipped = false, sessionDecks = [];

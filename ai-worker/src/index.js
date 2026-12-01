@@ -27,6 +27,9 @@ export const MODES = {
   history: "Mode: history tutor. Explain context, causes, effects and significance, and stay factual and balanced.",
   code:    "Mode: coding tutor. Explain concepts, help debug, and write clean, commented code in fenced code blocks with the language named.",
   essay:   "Mode: writing tutor. Help with structure, thesis, arguments, evidence, transitions and style. Give feedback and examples, but do not write the student's essay for them.",
+  flashcards: "Mode: flashcard maker. Turn the student's notes into study flashcards. Rules: use only facts stated in the notes; one idea per card; " +
+    "the front is a clear question or term (under 120 characters), the back is a short, complete answer (under 250 characters); no duplicates. " +
+    "Output ONLY the cards, one per line, as: front || back. No numbering, headings, blank lines or any other text.",
   quiz:    "Mode: quiz master. Ask one question at a time on the student's topic (mix multiple choice and short answer), wait for their answer, give immediate feedback and keep a running score."
 };
 
