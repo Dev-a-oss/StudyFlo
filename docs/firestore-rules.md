@@ -44,4 +44,4 @@ match /rooms/{roomId} {
 ```
 
 Also allow these fields on a user's own document if your rules list fields:
-`focusGoal`, `hideOnline`, `hideFromDirectory`, `taskLog`, `cardLog`, `bio`, `photoURL`, `prefs`.
+`focusGoal`, `hideOnline`, `hideFromDirectory`, `taskLog`, `cardLog`, `examPlans`, `bio`, `photoURL`, `prefs`.
