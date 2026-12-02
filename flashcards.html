@@ -168,6 +168,68 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
 .sumgrid .r1 b{color:#fca5a5;} .sumgrid .r2 b{color:#fcd34d;} .sumgrid .r3 b{color:var(--gold-hi);} .sumgrid .r4 b{color:#6ee7b7;}
 .acts{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.4rem;}
 
+/* quiz */
+.quiz{max-width:720px;margin:0 auto;}
+.qscore{display:inline-flex;align-items:center;gap:.3rem;min-width:64px;justify-content:center;padding:.3rem .7rem;border-radius:99px;border:1px solid var(--line2);font:600 .86rem var(--sans);color:var(--gold-hi);font-variant-numeric:tabular-nums;}
+.qscore svg{width:14px;height:14px;}
+.qscore.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1);}
+@keyframes bump{40%{transform:scale(1.18)}}
+.qcard{position:relative;display:grid;align-content:center;gap:.8rem;min-height:min(30vh,230px);padding:2rem 1.6rem 2.2rem;border-radius:24px;text-align:center;overflow:hidden;
+  border:1px solid var(--line2);background:radial-gradient(120% 90% at 50% 0%,rgba(var(--acc),.14),transparent 60%),linear-gradient(170deg,#18130b,#0b0906);box-shadow:0 30px 60px rgba(0,0,0,.4);}
+.qcard small{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
+.qtxt{font:600 clamp(1.5rem,4.2vw,2.2rem)/1.25 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere;}
+.qtxt.long{font:500 clamp(1.05rem,2.8vw,1.3rem)/1.5 var(--sans);}
+.qhint{font-size:.78rem;color:var(--mu);}
+.qtime{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.06);}
+.qtime[hidden]{display:none;}
+.qtime i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));transform-origin:left;}
+.qtime.low i{background:linear-gradient(90deg,#b91c1c,#f87171);}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem;}
+.opt{position:relative;display:flex;align-items:center;gap:.75rem;min-height:68px;padding:.8rem 1rem;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.02);
+  color:var(--txt);font:500 .98rem/1.4 var(--sans);text-align:left;cursor:pointer;overflow-wrap:anywhere;transition:transform .2s,border-color .2s,background .2s,opacity .3s;animation:optin .4s cubic-bezier(.2,.8,.2,1) backwards;}
+.opt:nth-child(2){animation-delay:.04s}.opt:nth-child(3){animation-delay:.08s}.opt:nth-child(4){animation-delay:.12s}
+@keyframes optin{from{opacity:0;transform:translateY(10px)}}
+.opt kbd{flex:none;display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:8px;color:var(--gold-hi);}
+.opt:hover:not(:disabled){border-color:var(--gold);background:rgba(var(--acc),.07);transform:translateY(-2px);}
+.opt:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.opt:disabled{cursor:default;}
+.opt.dim{opacity:.4;}
+.opt.ok{border-color:#6ee7b7;background:rgba(110,231,183,.1);opacity:1;animation:okpop .45s cubic-bezier(.3,1.6,.5,1);}
+.opt.ok kbd{background:#6ee7b7;border-color:#6ee7b7;color:#06281c;}
+.opt.no{border-color:#f87171;background:rgba(248,113,113,.1);opacity:1;animation:shake .4s;}
+.opt.no kbd{background:#f87171;border-color:#f87171;color:#2a0606;}
+@keyframes okpop{40%{transform:scale(1.03)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.qfoot{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:52px;margin-top:1rem;}
+.streak{font-size:.86rem;font-weight:600;color:var(--gold-hi);display:inline-flex;align-items:center;gap:.35rem;}
+.streak svg{width:16px;height:16px;}
+.qfeed{font-size:.9rem;color:#d9cdb1;}
+.qfeed b{color:#6ee7b7;}
+.btn[hidden]{display:none;}
+.ring{position:relative;width:150px;height:150px;animation:pop .6s cubic-bezier(.3,1.6,.5,1);}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round;}
+.ring .trk{stroke:rgba(255,255,255,.07);}
+.ring .val{stroke:url(#qGrad);stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1) .2s;}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 2.4rem var(--serif);color:var(--gold-hi);font-variant-numeric:lining-nums;}
+.sumgrid.q3{grid-template-columns:repeat(3,1fr);}
+.sumgrid .ok b{color:#6ee7b7;} .sumgrid .no b{color:#fca5a5;} .sumgrid .st b{color:var(--gold-hi);}
+.best{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:700;color:#120e06;background:var(--gold-hi);padding:.25rem .65rem;border-radius:99px;}
+.best[hidden]{display:none;}
+.best svg{width:13px;height:13px;}
+.missed{width:min(560px,100%);display:grid;gap:.45rem;text-align:left;margin:.3rem 0;}
+.missed[hidden]{display:none;}
+.missed h3{font:600 1.25rem var(--serif);margin-bottom:.2rem;}
+.missed div{padding:.7rem .9rem;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.015);display:grid;gap:.2rem;font-size:.88rem;}
+.missed .mq{color:var(--txt);font-weight:600;}
+.missed .ma{color:#6ee7b7;}
+.missed .my{color:#fca5a5;font-size:.8rem;}
+.qset{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;}
+.qset>span{font-size:.84rem;font-weight:600;color:#d9cdb1;}
+.dlg .seg-n button{padding:0 .7rem;}
+.qbest{color:var(--gold-hi);}
+@media (max-width:600px){ .opts{grid-template-columns:1fr;} .opt{min-height:58px;} .qcard{min-height:180px;padding:1.6rem 1.1rem 1.8rem;} }
+
 /* AI cards */
 .btn.ai{border-color:rgba(var(--acc),.45);color:var(--gold-hi);background:rgba(var(--acc),.08);}
 .ai-dlg h3{display:flex;align-items:center;gap:.5rem;}
@@ -229,7 +291,7 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
   main{padding-bottom:84px;}
   .toast{bottom:calc(100px + env(safe-area-inset-bottom));}
 }
-@media (prefers-reduced-motion:reduce){ .flip{transition:none;} .stack.big i:nth-child(3){animation:none;} }
+@media (prefers-reduced-motion:reduce){ .opt,.opt.ok,.opt.no,.ring,.qscore.bump{animation:none;} .ring .val{transition:none;} .flip{transition:none;} .stack.big i:nth-child(3){animation:none;} }
 </style>
 </head>
 <body>
@@ -297,6 +359,7 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
         <div class="mastery"><div class="mbar" id="dBar"></div><span id="dStats"></span></div></div>
       <div class="deck-acts">
         <button class="btn gold" id="dStudy"><i data-lucide="play"></i><span>Study</span></button>
+        <button class="btn" id="dQuiz"><i data-lucide="list-checks"></i><span>Quiz</span></button>
         <button class="icon-btn" id="dEdit" aria-label="Rename deck"><i data-lucide="pencil"></i></button>
         <button class="icon-btn" id="dDel" aria-label="Delete deck"><i data-lucide="trash-2"></i></button>
       </div>
@@ -342,6 +405,34 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
       <div class="acts"><button class="btn gold" data-go="decks"><i data-lucide="layout-grid"></i>Back to decks</button><a class="btn" href="index.html"><i data-lucide="house"></i>Dashboard</a></div>
     </div>
   </section>
+
+  <section class="view quiz" id="vQuiz" hidden>
+    <div class="s-top">
+      <button class="back" id="qQuit"><i data-lucide="x"></i>End quiz</button>
+      <div class="s-prog"><div class="pbar"><i id="qBar"></i></div><span id="qLeft"></span></div>
+      <span class="qscore" id="qScore" title="Right answers"><i data-lucide="check"></i><span>0</span></span>
+    </div>
+    <div id="qPlay">
+      <div class="qcard"><small id="qDeck"></small><div class="qtxt" id="qQ"></div><span class="qhint" id="qHint"></span><div class="qtime" id="qTime" hidden><i id="qTimeBar"></i></div></div>
+      <div class="opts" id="qOpts" role="group" aria-label="Answers"></div>
+      <div class="qfoot"><span id="qFeed" aria-live="polite"></span><button class="btn gold" id="qNext" hidden><span>Next</span><i data-lucide="arrow-right"></i></button></div>
+    </div>
+    <div class="done" id="qDone" hidden>
+      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="qGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5dc8a"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><circle cx="60" cy="60" r="52" class="trk"/><circle cx="60" cy="60" r="52" class="val" id="qRingVal"/></svg><b id="qPct">0%</b></div>
+      <span class="best" id="qBest" hidden><i data-lucide="trophy"></i>New best for this deck</span>
+      <h2 id="qH"></h2>
+      <p id="qSum"></p>
+      <div class="sumgrid q3" id="qGrid"></div>
+      <div class="missed" id="qMissed" hidden></div>
+      <div class="acts">
+        <button class="btn gold" id="qRetry"><i data-lucide="rotate-ccw"></i><span>Retry missed</span></button>
+        <button class="btn" id="qReview"><i data-lucide="layers"></i>Review missed as flashcards</button>
+        <button class="btn" id="qAgain"><i data-lucide="shuffle"></i>New quiz</button>
+        <button class="btn" id="qShare"><i data-lucide="share-2"></i>Share score</button>
+        <button class="btn" data-go="deck"><i data-lucide="arrow-left"></i>Back to deck</button>
+      </div>
+    </div>
+  </section>
 </div>
 </main>
 
@@ -383,6 +474,15 @@ kbd{font:600 .7rem var(--sans);padding:.1rem .4rem;border-radius:6px;border:1px 
   <div class="ai-err" id="aiErr" role="alert" hidden></div>
   <div class="two"><button type="button" class="btn" id="aiCancel">Cancel</button><button class="btn gold" id="aiGo" disabled><i data-lucide="sparkles"></i><span>Make cards</span></button></div>
 </div></div>
+<div class="ov" id="quizOv"><form class="dlg" id="quizForm" role="dialog" aria-modal="true" aria-labelledby="quizT">
+  <h3 id="quizT">Quiz yourself</h3>
+  <p id="quizP"></p>
+  <div class="qset"><span>Questions</span><div class="seg-n" id="qN" role="group" aria-label="How many questions"><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="all">All</button></div></div>
+  <div class="qset"><span>Ask with</span><div class="seg-n" id="qDir" role="group" aria-label="Which side to ask with"><button type="button" data-v="f">Front</button><button type="button" data-v="b">Back</button><button type="button" data-v="mix">Mixed</button></div></div>
+  <div class="qset"><span>Timer</span><div class="seg-n" id="qT" role="group" aria-label="Time per question"><button type="button" data-v="0">Off</button><button type="button" data-v="20">20 s</button><button type="button" data-v="10">10 s</button></div></div>
+  <p class="fine">Quizzes don't change when cards are due. Use Review missed afterwards to send the ones you got wrong back into your study queue.</p>
+  <div class="two"><button type="button" class="btn" data-close>Cancel</button><button class="btn gold"><i data-lucide="play"></i>Start</button></div>
+</form></div>
 <div class="ov" id="delOv"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="delT">
   <h3 id="delT">Delete this deck?</h3><p id="delP"></p>
   <div class="two"><button type="button" class="btn" data-close>Keep it</button><button class="btn danger" id="delGo">Delete</button></div>
@@ -456,7 +556,7 @@ async function load() {
   render();
   try {
     const snap = await getDocs(collection(db, "users", me.uid, "decks"));
-    snap.forEach(d => { const r = d.data(); if (!decks[d.id] || (r.updated || 0) > (decks[d.id].updated || 0)) decks[d.id] = { name: r.name, subject: r.subject || "", cards: r.cards || [], created: r.created, updated: r.updated }; });
+    snap.forEach(d => { const r = d.data(); if (!decks[d.id] || (r.updated || 0) > (decks[d.id].updated || 0)) decks[d.id] = { name: r.name, subject: r.subject || "", cards: r.cards || [], created: r.created, updated: r.updated, ...(r.quizBest ? { quizBest: r.quizBest } : {}) }; });
     // anything only on this device goes up to the account
     const remote = new Set(snap.docs.map(d => d.id));
     Object.keys(decks).forEach(id => { if (!remote.has(id)) persist(id); });
@@ -467,9 +567,9 @@ async function load() {
 /* ════════ views ════════ */
 let cur = null;
 function go(view, id) {
-  ["vDecks", "vDeck", "vStudy"].forEach(v => $(v).hidden = v !== view);
+  ["vDecks", "vDeck", "vStudy", "vQuiz"].forEach(v => $(v).hidden = v !== view);
   if (id !== undefined) cur = id;
-  const h = view === "vDeck" ? `#deck=${cur}` : view === "vStudy" ? "#study" : "";
+  const h = view === "vDeck" ? `#deck=${cur}` : view === "vStudy" ? "#study" : view === "vQuiz" ? `#quiz=${cur}` : "";
   if (location.hash !== h) history.replaceState(null, "", h || location.pathname);
   scrollTo({ top: 0, behavior: "instant" });
   render();
@@ -516,6 +616,10 @@ function renderDeck() {
   $("dStats").textContent = s.total ? `${s.known} known · ${s.learning} learning · ${s.newN} new` : "No cards yet";
   $("dBar").innerHTML = s.total ? `<i class="k" style="width:${s.known / s.total * 100}%"></i><i class="l" style="width:${s.learning / s.total * 100}%"></i>` : "";
   $("dStudy").disabled = !s.due; $("dStudy").querySelector("span").textContent = s.due ? `Study ${s.due}` : "Nothing due";
+  const qOk = quizReady(d);
+  $("dQuiz").disabled = !qOk; $("dQuiz").title = qOk ? "Multiple-choice quiz on this deck" : "A quiz needs at least 4 cards with different answers";
+  $("dQuiz").querySelector("span").textContent = qOk ? "Quiz" : "Quiz needs 4 cards";
+  if (d.quizBest) $("dStats").insertAdjacentHTML("beforeend", ` · <span class="qbest">Quiz best ${d.quizBest.pct}%</span>`);
   const q = $("cSearch").value.trim().toLowerCase();
   const list = (d.cards || []).filter(c => !q || (c.f + " " + c.b).toLowerCase().includes(q));
   $("cCount").textContent = `${s.total} ${s.total === 1 ? "card" : "cards"}`;
@@ -760,6 +864,163 @@ addEventListener("keydown", e => {
   else if (e.key === "Escape") $("sQuit").click();
 });
 
+/* ════════ quiz ════════
+   Multiple choice: the right answer plus three other answers from the same deck.
+   A quiz never changes when cards are due; "Review missed" does that on purpose. */
+const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const distinct = (d, k) => new Set((d.cards || []).map(c => norm(c[k])).filter(Boolean)).size;
+const quizReady = d => distinct(d, "b") >= 4 || distinct(d, "f") >= 4;
+const QKEY = "sf-quiz-opts";
+let qopts = (() => { try { return { n: "10", dir: "f", t: "0", ...JSON.parse(localStorage.getItem(QKEY)) }; } catch { return { n: "10", dir: "f", t: "0" }; } })();
+let quiz = null;
+
+function paintQuizOpts() {
+  [["qN", "n"], ["qDir", "dir"], ["qT", "t"]].forEach(([id, k]) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === qopts[k]))));
+}
+["qN", "qDir", "qT"].forEach((id, i) => $(id).addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (!b) return; qopts[["n", "dir", "t"][i]] = b.dataset.v; paintQuizOpts();
+  try { localStorage.setItem(QKEY, JSON.stringify(qopts)); } catch {}
+}));
+$("dQuiz").onclick = () => {
+  const d = decks[cur]; if (!d || !quizReady(d)) return;
+  const n = (d.cards || []).length;
+  $("quizP").textContent = `${d.name} · ${n} ${n === 1 ? "card" : "cards"}. Pick the right answer from four.`;
+  // if one side doesn't have enough different answers, only offer the side that does
+  const fOk = distinct(d, "b") >= 4, bOk = distinct(d, "f") >= 4;
+  $("qDir").querySelector('[data-v="f"]').disabled = !fOk; $("qDir").querySelector('[data-v="b"]').disabled = !bOk; $("qDir").querySelector('[data-v="mix"]').disabled = !(fOk && bOk);
+  if ((qopts.dir === "f" && !fOk) || (qopts.dir === "b" && !bOk) || (qopts.dir === "mix" && !(fOk && bOk))) qopts.dir = fOk ? "f" : "b";
+  paintQuizOpts(); open("quizOv"); icons();
+};
+$("quizForm").onsubmit = e => {
+  e.preventDefault(); close("quizOv");
+  const d = decks[cur], cards = shuffle((d.cards || []).slice());
+  startQuiz(qopts.n === "all" ? cards : cards.slice(0, +qopts.n), qopts.dir);
+};
+
+function makeQ(d, c, dir) {
+  const fOk = distinct(d, "b") >= 4, bOk = distinct(d, "f") >= 4;
+  let side = dir === "mix" ? (Math.random() < .5 ? "f" : "b") : dir;
+  if (side === "f" && !fOk) side = "b"; if (side === "b" && !bOk) side = "f";
+  const key = side === "f" ? "b" : "f", ask = side === "f" ? c.f : c.b, ans = c[key];
+  if (!norm(ans) || !norm(ask)) return null;
+  // other answers from the deck, preferring ones of a similar length so the right one doesn't stand out
+  const seen = new Set([norm(ans)]), pool = [];
+  for (const x of d.cards) { const v = x[key], k = norm(v); if (k && !seen.has(k)) { seen.add(k); pool.push(v); } }
+  pool.sort((a, b) => Math.abs(a.length - ans.length) - Math.abs(b.length - ans.length));
+  const wrong = shuffle(pool.slice(0, 7)).slice(0, 3);
+  if (wrong.length < 3) return null;
+  const opts = shuffle([ans, ...wrong]);
+  return { id: c.id, side, ask, ans, opts, right: opts.indexOf(ans) };
+}
+function startQuiz(cards, dir) {
+  const d = decks[cur]; if (!d) return;
+  const qs = cards.map(c => makeQ(d, c, typeof dir === "function" ? dir(c) : dir)).filter(Boolean);
+  if (!qs.length) return toast("This deck needs a few more cards with different answers.");
+  quiz = { deck: cur, dir, qs, i: 0, right: 0, streak: 0, bestStreak: 0, missed: [], t0: Date.now(), timer: +qopts.t, locked: false, raf: 0, to: 0 };
+  $("qDone").hidden = true; $("qPlay").hidden = false; $("qDeck").textContent = d.name;
+  go("vQuiz"); showQ();
+}
+function showQ() {
+  const q = quiz.qs[quiz.i]; quiz.locked = false; quiz.shown = performance.now();
+  $("qQ").textContent = q.ask; $("qQ").classList.toggle("long", q.ask.length > 90);
+  $("qHint").textContent = q.side === "f" ? "Pick the matching answer" : "Pick the matching term";
+  $("qOpts").innerHTML = q.opts.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join("");
+  $("qNext").hidden = true; $("qFeed").innerHTML = quiz.streak >= 3 ? `<span class="streak"><i data-lucide="flame"></i>${quiz.streak} in a row</span>` : "";
+  $("qLeft").textContent = `${quiz.i + 1} / ${quiz.qs.length}`; $("qBar").style.width = (quiz.i / quiz.qs.length * 100) + "%";
+  $("qScore").querySelector("span").textContent = quiz.right;
+  $("qPlay").querySelector(".qcard").animate([{ opacity: 0, transform: "translateY(14px) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
+  // countdown
+  cancelAnimationFrame(quiz.raf); $("qTime").hidden = !quiz.timer; $("qTime").classList.remove("low");
+  if (quiz.timer) {
+    const end = performance.now() + quiz.timer * 1000, bar = $("qTimeBar");
+    const tick = now => { if (quiz.locked) return; const left = (end - now) / (quiz.timer * 1000);
+      bar.style.transform = `scaleX(${Math.max(0, left)})`; $("qTime").classList.toggle("low", left < .3);
+      if (left <= 0) answer(-1); else quiz.raf = requestAnimationFrame(tick); };
+    quiz.raf = requestAnimationFrame(tick);
+  }
+  icons();
+}
+function blip(ok) {
+  try { if (localStorage.getItem("sf-chime") === "off") return; } catch {}
+  try {
+    const ac = blip.ac || (blip.ac = new (window.AudioContext || window.webkitAudioContext)()), t = ac.currentTime;
+    (ok ? [[880, 0], [1318, .07]] : [[233, 0], [175, .08]]).forEach(([f, d]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? "sine" : "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(ok ? .09 : .07, t + d + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + (ok ? .35 : .25));
+      o.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + d + .4);
+    });
+  } catch {}
+}
+function answer(k) {
+  if (!quiz || quiz.locked) return; quiz.locked = true; cancelAnimationFrame(quiz.raf);
+  const q = quiz.qs[quiz.i], ok = k === q.right, btns = [...$("qOpts").children];
+  btns.forEach((b, i) => { b.disabled = true; b.classList.add(i === q.right ? "ok" : i === k ? "no" : "dim"); });
+  blip(ok);
+  if (ok) {
+    quiz.right++; quiz.streak++; quiz.bestStreak = Math.max(quiz.bestStreak, quiz.streak);
+    const sc = $("qScore"); sc.querySelector("span").textContent = quiz.right; sc.classList.remove("bump"); sc.offsetWidth; sc.classList.add("bump");
+    quiz.to = setTimeout(nextQ, 800);
+  } else {
+    quiz.streak = 0; quiz.missed.push({ ...q, chose: k >= 0 ? q.opts[k] : null });
+    $("qFeed").innerHTML = k < 0 ? `<span class="qfeed">Time's up. The answer is <b>${esc(q.ans)}</b>.</span>` : `<span class="qfeed">The answer is <b>${esc(q.ans)}</b>.</span>`;
+    $("qNext").hidden = false; $("qNext").querySelector("span").textContent = quiz.i + 1 < quiz.qs.length ? "Next" : "See results"; $("qNext").focus({ preventScroll: true });
+  }
+}
+function nextQ() {
+  clearTimeout(quiz.to);
+  if (++quiz.i >= quiz.qs.length) return finishQuiz();
+  showQ();
+}
+$("qOpts").addEventListener("click", e => { const b = e.target.closest(".opt"); if (b) answer(+b.dataset.i); });
+$("qNext").onclick = nextQ;
+
+function finishQuiz() {
+  const d = decks[quiz.deck], n = quiz.qs.length, pct = Math.round(quiz.right / n * 100), secs = Math.round((Date.now() - quiz.t0) / 1000);
+  $("qPlay").hidden = true; $("qDone").hidden = false; $("qBar").style.width = "100%"; $("qLeft").textContent = "Done";
+  // best score for this deck: only a full-deck or 10+ question quiz counts, so a 2-question retry can't set 100%
+  const counts = n >= Math.min(10, (d.cards || []).length) && !quiz.retry;
+  const prev = d.quizBest?.pct ?? -1, isBest = counts && pct > prev;
+  if (isBest) { d.quizBest = { pct, n, at: Date.now() }; persist(quiz.deck); }
+  $("qBest").hidden = !(isBest && prev >= 0);
+  $("qPct").textContent = pct + "%";
+  requestAnimationFrame(() => requestAnimationFrame(() => $("qRingVal").style.strokeDashoffset = 326.7 * (1 - pct / 100)));
+  $("qH").innerHTML = pct === 100 ? "Perfect <em>score.</em>" : pct >= 80 ? "Nicely <em>done.</em>" : pct >= 50 ? "Getting <em>there.</em>" : "Keep <em>going.</em>";
+  const time = secs >= 60 ? `${Math.floor(secs / 60)} min ${secs % 60} s` : `${secs} s`;
+  $("qSum").textContent = `${quiz.right} of ${n} right in ${time}.` + (quiz.missed.length ? " Here's what to look at again." : "");
+  $("qGrid").innerHTML = `<div class="ok"><b>${quiz.right}</b><span>Right</span></div><div class="no"><b>${quiz.missed.length}</b><span>Missed</span></div><div class="st"><b>${quiz.bestStreak}</b><span>Best streak</span></div>`;
+  const m = $("qMissed"); m.hidden = !quiz.missed.length;
+  m.innerHTML = quiz.missed.length ? `<h3>Missed</h3>` + quiz.missed.map(x => `<div><span class="mq">${esc(x.ask)}</span><span class="ma">${esc(x.ans)}</span>${x.chose ? `<span class="my">You picked: ${esc(x.chose)}</span>` : `<span class="my">Ran out of time</span>`}</div>`).join("") : "";
+  $("qRetry").hidden = $("qReview").hidden = !quiz.missed.length;
+  $("qRetry").querySelector("span").textContent = `Retry ${quiz.missed.length} missed`;
+  $("qAgain").classList.toggle("gold", !quiz.missed.length);
+  if (pct >= 80) blip(true);
+  icons();
+}
+$("qRetry").onclick = () => {
+  const d = decks[quiz.deck], side = Object.fromEntries(quiz.missed.map(x => [x.id, x.side]));
+  const cards = shuffle(quiz.missed.map(x => d.cards.find(c => c.id === x.id)).filter(Boolean));
+  startQuiz(cards, c => side[c.id]); quiz.retry = true;
+};
+$("qAgain").onclick = () => $("dQuiz").click();
+$("qReview").onclick = () => {
+  const d = decks[quiz.deck], ids = new Set(quiz.missed.map(x => x.id)), now = Date.now();
+  d.cards = d.cards.map(c => ids.has(c.id) && c.reps ? { ...c, due: now } : c); persist(quiz.deck);
+  startStudy([quiz.deck]);
+};
+$("qShare").onclick = async () => {
+  const d = decks[quiz.deck], text = `I got ${quiz.right}/${quiz.qs.length} on my "${d.name}" flashcard quiz in StudyFlow.`;
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast("Score copied. Paste it anywhere."); } catch { toast(text); }
+};
+$("qQuit").onclick = () => { if (quiz) { cancelAnimationFrame(quiz.raf); clearTimeout(quiz.to); } go("vDeck", quiz?.deck ?? cur); };
+addEventListener("keydown", e => {
+  if ($("vQuiz").hidden || !quiz || e.target.closest("input,textarea") || document.querySelector(".ov.on")) return;
+  if (/^[1-4]$/.test(e.key) && !$("qPlay").hidden) answer(+e.key - 1);
+  else if ((e.key === "Enter" || e.key === " ") && !$("qNext").hidden && document.activeElement !== $("qNext")) { e.preventDefault(); nextQ(); }
+  else if (e.key === "Escape") $("qQuit").click();
+});
+
 /* ════════ start ════════ */
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "auth.html"; return; }
@@ -767,8 +1028,8 @@ onAuthStateChanged(auth, async user => {
   const name = user.displayName || (user.email || "").split("@")[0] || "Student";
   $("sideName").textContent = name; $("sideMail").textContent = user.email || ""; paintAvatar($("sideAv"), name, user.photoURL);
   await load();
-  const h = location.hash, m = h.match(/^#deck=(\w+)/);
-  if (m && decks[m[1]]) go("vDeck", m[1]);
+  const h = location.hash, m = h.match(/^#(deck|quiz)=(\w+)/);
+  if (m && decks[m[2]]) { go("vDeck", m[2]); if (m[1] === "quiz" && quizReady(decks[m[2]])) $("dQuiz").click(); }
   else { go("vDecks"); if (h === "#study" && Object.keys(decks).length) startStudy(Object.keys(decks)); }
 });
 $("meCam")?.addEventListener("click", openAvatarEditor);
