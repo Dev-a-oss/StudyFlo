@@ -29,32 +29,74 @@
   const easeOutBack = (x, c = 1.7) => 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2);
 
   /* ── sound ── */
+  // The voices are written against any AudioContext, so the same sounds can play live
+  // or be rendered offline to a file.
+  function voices(ac, out) {
+    const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+    const tone = (type, f0, f1, t, a, peak, d, dest = out) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+      o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + a + d * .8);
+      env(g, t, a, peak, d); o.connect(g); g.connect(dest); o.start(t); o.stop(t + a + d + .05);
+    };
+    const noiseBuf = (() => { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+    const noise = (t, len, type, freq, q, peak, freqEnd) => {
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = noiseBuf; f.type = type; f.frequency.setValueAtTime(freq, t); if (freqEnd) f.frequency.exponentialRampToValueAtTime(freqEnd, t + len);
+      f.Q.value = q; env(g, t, .004, peak, len); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + len + .05);
+    };
+    // A real water drop: a tiny trapped bubble rings with a quick upward pitch sweep ("bloop").
+    const drip = (t, f0 = 520, peak = .32, len = .16) => {
+      const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+      o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 3.4, t + .045);
+      o.frequency.exponentialRampToValueAtTime(f0 * 3.9, t + len);
+      lp.type = "lowpass"; lp.frequency.value = f0 * 6;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .003); g.gain.exponentialRampToValueAtTime(peak * .35, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + len + .05);
+      // the click of the surface breaking
+      noise(t, .018, "highpass", 3000, .7, peak * .35);
+    };
+    return {
+      // the drop breaking away at the top, then falling
+      fall: t => { drip(t, 1500, .07, .08); tone("sine", 900, 300, t + .02, .05, .06, .7); },
+      // impact: bloop + splash + bass, then the droplets landing around it
+      impact: (t, seed = 7) => {
+        drip(t, 430, .42, .22);
+        drip(t + .028, 760, .14, .12);
+        noise(t, .38, "bandpass", 2400, .8, .16, 700);              // splash, darkening as it settles
+        noise(t + .02, .5, "lowpass", 600, .5, .07);                 // body of the water
+        tone("sine", 135, 45, t, .01, .5, 1.5);                      // bass hit
+        let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+        for (let i = 0; i < 9; i++) drip(t + .12 + rnd() * .55, 900 + rnd() * 1300, .05 + rnd() * .05, .07 + rnd() * .05);
+      },
+      chime: t => [987, 1318, 1975, 2637].forEach((f, i) => tone("triangle", f, f, t + i * .06, .01, .07 - i * .012, 1.6)),
+      sparkle: t => { tone("sine", 2637, 3520, t, .005, .05, .35); noise(t, .06, "bandpass", 6000, 2, .05); },
+      tick: t => noise(t, .025, "bandpass", 4200, 4, .06),
+      drip
+    };
+  }
   function makeAudio(dest) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
     const ac = new AC(), out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination);
     let rec = null; if (dest) { rec = ac.createMediaStreamDestination(); out.connect(rec); }
-    const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
-    const tone = (type, f0, f1, t, a, peak, d) => {
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
-      o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + a + d * .8);
-      env(g, t, a, peak, d); o.connect(g); g.connect(out); o.start(t); o.stop(t + a + d + .05);
-    };
-    const noise = (t, len, bp, q, peak) => {
-      const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-      s.buffer = b; f.type = "bandpass"; f.frequency.value = bp; f.Q.value = q; env(g, t, .004, peak, len);
-      s.connect(f); f.connect(g); g.connect(out); s.start(t);
-    };
-    return {
-      ac, stream: rec?.stream,
-      fall: t => tone("sine", 900, 300, t, .05, .08, .7),
-      impact: t => { tone("sine", 1400, 380, t, .004, .18, .12); tone("sine", 135, 45, t, .01, .55, 1.5); noise(t, .25, 900, .7, .12); },
-      chime: t => [987, 1318, 1975, 2637].forEach((f, i) => tone("triangle", f, f, t + i * .06, .01, .07 - i * .012, 1.6)),
-      sparkle: t => { tone("sine", 2637, 3520, t, .005, .05, .35); noise(t, .06, 6000, 2, .05); },
-      tick: t => noise(t, .025, 4200, 4, .06),
-      close: () => { try { ac.close(); } catch {} }
-    };
+    return { ac, stream: rec?.stream, ...voices(ac, out), close: () => { try { ac.close(); } catch {} } };
+  }
+  // the intro's whole soundtrack, scheduled the same way as when it plays
+  function scheduleAll(v, V, t0) {
+    v.fall(t0 + V.drop[0]); v.impact(t0 + V.drop[1]); v.chime(t0 + V.jelly[0]); v.sparkle(t0 + V.spark[0] + (V.spark[1] - V.spark[0]) * .7);
+    for (let i = 0; i < 9; i++) v.tick(t0 + V.word[0] + i * V.word[1]);
+  }
+  // render the soundtrack offline (for "Download sound") as a WAV blob
+  async function renderSound(variant = "full", rate = 44100) {
+    const V = T[variant === "short" ? "short" : "full"], OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const ac = new OAC(2, Math.ceil((V.dur + .5) * rate), rate), out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination);
+    scheduleAll(voices(ac, out), V, .05);
+    const buf = await ac.startRendering();
+    const ch = [buf.getChannelData(0), buf.getChannelData(1)], n = buf.length, dv = new DataView(new ArrayBuffer(44 + n * 4));
+    const w = (o, str) => [...str].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < 2; c++, o += 2) dv.setInt16(o, Math.max(-1, Math.min(1, ch[c][i])) * 0x7fff, true);
+    return new Blob([dv], { type: "audio/wav" });
   }
 
   /* ── drawing helpers ── */
@@ -116,12 +158,7 @@
     measure();
 
     // sounds, scheduled on the audio clock when the picture starts
-    const schedule = () => {
-      if (!sfx) return;
-      const t0 = sfx.ac.currentTime + .05;
-      sfx.fall(t0 + V.drop[0]); sfx.impact(t0 + V.drop[1]); sfx.chime(t0 + V.jelly[0]); sfx.sparkle(t0 + V.spark[0] + (V.spark[1] - V.spark[0]) * .7);
-      word.forEach((_, i) => sfx.tick(t0 + V.word[0] + i * V.word[1]));
-    };
+    const schedule = () => { if (sfx) scheduleAll(sfx, V, sfx.ac.currentTime + .05); };
 
     let raf = 0, start = performance.now() + 50, done = false;
     const frame = now => {
@@ -244,5 +281,5 @@
     return { duration: V.dur, stop: finish, audioStream: sfx?.stream || null, audioContext: sfx?.ac || null };
   }
 
-  window.SFIntro = { play, timelines: T };
+  window.SFIntro = { play, renderSound, timelines: T };
 })();

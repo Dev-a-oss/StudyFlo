@@ -70,6 +70,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
     <button class="btn gold" id="play"><i data-lucide="play"></i>Play</button>
     <button class="btn" id="mute" aria-pressed="false"><i data-lucide="volume-2"></i><span>Sound on</span></button>
     <button class="btn rec" id="rec"><i data-lucide="circle"></i><span>Record video</span></button>
+    <button class="btn" id="wav"><i data-lucide="audio-lines"></i><span>Download sound</span></button>
   </div>
   <p class="note" id="note">Recording saves the animation with its sound as a video file at the size you pick, ready for TikTok, Reels or Stories.</p>
 </div>
@@ -114,6 +115,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
     };
     recorder.start(); $("rec").classList.add("on"); $("rec").querySelector("span").textContent = "Recording…";
     setTimeout(() => recorder?.state === "recording" && recorder.stop(), run.duration * 1000 + 400);
+  };
+  $("wav").onclick = async () => {
+    $("wav").disabled = true;
+    try {
+      const blob = await SFIntro.renderSound(variant), a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `studyflow-intro-${variant}-sound.wav`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) { $("note").textContent = "This browser can't save the sound on its own. Use Record video instead."; }
+    $("wav").disabled = false;
   };
   setSize(); lucide.createIcons();
   // first frame, still, until someone presses play (sound needs a tap)
