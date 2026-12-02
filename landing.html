@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <meta name="theme-color" content="#050403"/>
 <title>StudyFlow — Study in the flow</title>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="description" content="StudyFlow brings your notes, focus timer, AI study partner and classmates into one calm, gold-and-black study space.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +21,7 @@
 /*
   VOICE   calm, premium, a little cinematic — a study space, not a casino
   IDEA    a single continuous scroll story: chaos → focus → momentum → help → people → yours
-  PICTURE a 3D gold bolt that assembles from dust, then each chapter is a working piece of the app
+  PICTURE a 3D gold StudyFlow mark (book, flame, spark) that assembles from dust, then each chapter is a working piece of the app
   COLOUR  near-black ground, gold as the only accent (rose/emerald/etc only in the "make it yours" chapter)
   TYPE    Cormorant Garamond display (huge, split words) + DM Sans for reading at 17–19px
 */
@@ -208,7 +211,7 @@ footer a:hover{color:rgb(var(--hi));}
 <div class="progress" id="progress"></div>
 
 <header class="top">
-  <a class="brand" href="#hero" aria-label="StudyFlow home"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#120e06" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></i>Study<span>Flow</span></a>
+  <a class="brand" href="#hero" aria-label="StudyFlow home"><i><svg width="21" height="21" viewBox="76 53 360 360" fill="#120e06" aria-hidden="true"><path d="M248 404C204 374 148 364 98 370L98 236C150 228 208 240 248 274ZM264 404C308 374 364 364 414 370L414 236C362 228 304 240 264 274ZM256 268C226 226 232 168 282 128C272 166 286 190 304 206C312 178 330 160 354 150C350 202 320 246 256 268ZM378 62C381.1 83 387 88.8 408 92C387 95.2 381.1 101 378 122C374.9 101 369 95.2 348 92C369 88.8 374.9 83 378 62Z"/></svg></i>Study<span>Flow</span></a>
   <nav><a class="sign" href="auth.html">Sign in</a><a class="cta" href="auth.html">Start free</a></nav>
 </header>
 <div class="chapter-tag" aria-hidden="true"><b id="chN">00</b><span id="chT">StudyFlow</span></div>
@@ -365,10 +368,11 @@ footer a:hover{color:rgb(var(--hi));}
 
 <footer><span>© <span id="yr"></span> StudyFlow</span><span><a href="terms.html">Terms</a><a href="faq.html">Help &amp; FAQ</a><a href="auth.html">Sign in</a></span></footer>
 
-<!-- ═════════ Hero: gold dust assembles into the StudyFlow bolt ═════════ -->
+<!-- ═════════ Hero: gold dust assembles into the StudyFlow mark ═════════ -->
 <script type="module">
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canvas = document.getElementById("gl");
 let renderer;
@@ -380,11 +384,16 @@ if (renderer) {
   cam.position.set(0, .4, 12);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
 
-  // bolt outline (same path as the logo), centred
-  const P = [[13,2],[4,14],[11,14],[10,22],[19,10],[12,10],[13,2]].map(([x, y]) => new THREE.Vector2((x - 11.5) * .32, (12 - y) * .32));
-  const shape = new THREE.Shape(P);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: .7, bevelEnabled: true, bevelThickness: .12, bevelSize: .1, bevelSegments: 4 });
-  geo.center();
+  // the StudyFlow mark (open book, rising flame, spark), from the same path as the logo
+  const MARK = "M248 404C204 374 148 364 98 370L98 236C150 228 208 240 248 274ZM264 404C308 374 364 364 414 370L414 236C362 228 304 240 264 274ZM256 268C226 226 232 168 282 128C272 166 286 190 304 206C312 178 330 160 354 150C350 202 320 246 256 268ZM378 62C381.1 83 387 88.8 408 92C387 95.2 381.1 101 378 122C374.9 101 369 95.2 348 92C369 88.8 374.9 83 378 62Z";
+  const K = .019, CX = 256, CY = 233;                       // logo units → scene units, centred
+  const shapes = SVGLoader.createShapes(new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${MARK}"/></svg>`).paths[0]);
+  // outlines in scene space (y up) for the "is this point inside the logo?" test
+  const POLYS = shapes.map(sh => sh.getPoints(24).map(p => new THREE.Vector2((p.x - CX) * K, (CY - p.y) * K)));
+  const P = POLYS.flat();
+  const shape = shapes;
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: .7 / K, bevelEnabled: true, bevelThickness: .12 / K, bevelSize: .06 / K, bevelSegments: 4, curveSegments: 18 });
+  geo.scale(K, -K, -K); geo.center();      // flip y (SVG is y-down) and z together so the faces still point outward
   const gold = new THREE.MeshPhysicalMaterial({ color: 0xd4af37, metalness: 1, roughness: .2, clearcoat: .6, transparent: true, opacity: 0 });
   const bolt = new THREE.Mesh(geo, gold); scene.add(bolt);
   scene.add(new THREE.DirectionalLight(0xfff1cc, 2.4).translateX(4).translateY(5).translateZ(6));
@@ -393,11 +402,12 @@ if (renderer) {
 
   // particles: random cloud → points inside the bolt
   const N = innerWidth < 700 ? 1400 : 2600, start = new Float32Array(N * 3), end = new Float32Array(N * 3), seed = new Float32Array(N);
-  const inside = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (((a.y > y) !== (b.y > y)) && (x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x)) c = !c; } return c; };
+  const inPoly = (Q, x, y) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const a = Q[i], b = Q[j]; if (((a.y > y) !== (b.y > y)) && (x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x)) c = !c; } return c; };
+  const inside = (x, y) => POLYS.some(Q => inPoly(Q, x, y));
   for (let i = 0; i < N; i++) {
     const r = 4 + Math.random() * 9, t = Math.random() * 6.283, u = Math.acos(2 * Math.random() - 1);
     start.set([r * Math.sin(u) * Math.cos(t), r * Math.cos(u) * .7, r * Math.sin(u) * Math.sin(t) - 2], i * 3);
-    let x, y; do { x = (Math.random() - .5) * 3.2; y = (Math.random() - .5) * 6.6; } while (!inside(x, y));
+    let x, y; do { x = (Math.random() - .5) * 6.4; y = (Math.random() - .5) * 6.8; } while (!inside(x, y));
     end.set([x, y, (Math.random() - .5) * .8], i * 3); seed[i] = Math.random();
   }
   const pg = new THREE.BufferGeometry();
@@ -419,7 +429,7 @@ if (renderer) {
   window.__heroProgress = v => { prog = v; };
   addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
   const size = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-    const s = w < 700 ? .5 : .62; bolt.scale.setScalar(s); pts.scale.setScalar(s); bolt.position.y = pts.position.y = w < 700 ? 1.9 : 1.75; };
+    const s = w < 700 ? .46 : .6; bolt.scale.setScalar(s); pts.scale.setScalar(s); bolt.position.y = pts.position.y = w < 700 ? 1.8 : 1.6; };
   addEventListener("resize", size); size();
   const clock = new THREE.Clock(); let visible = true;
   new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
@@ -486,7 +496,7 @@ if (renderer) {
     const phone = innerWidth < 860, len = phone ? "+=110%" : "+=160%";
     ScrollTrigger.create({ start: 0, end: "max", onUpdate: s => $("#progress").style.transform = `scaleX(${s.progress})` });
 
-    // 00 hero: dust → bolt
+    // 00 hero: dust → logo
     gsap.timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: phone ? "+=90%" : "+=140%", pin: true, scrub: .6,
       onUpdate: s => window.__heroProgress?.(.15 + s.progress * .85) } })
       .to(".scroll-hint", { opacity: 0, duration: .1 }, 0)
