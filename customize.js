@@ -289,7 +289,7 @@
   const s = d.createElement("script"); s.src = "glass.js"; s.defer = true; d.head.appendChild(s);
 })();
 
-/* Boot-up intro: the short logo animation in the style picked in Settings (or a different one
+/* Boot-up intro: the short logo animation in the style picked in Settings (Gold Ink by default) (or a different one
    each time with "Surprise me"), once per browser session.
    Tap or press any key to skip. Off with Settings → Appearance, reduced motion, or ?nointro. */
 (() => {
@@ -316,7 +316,7 @@
     const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
     let sound = true; try { sound = localStorage.getItem("sf-intro-sound") !== "off"; } catch {}
     const all = Object.keys(window.SFIntro.styles || { liquid: 1 });
-    let style = "liquid"; try { style = localStorage.getItem("sf-intro-style") || "liquid"; } catch {}
+    let style = "ink"; try { style = localStorage.getItem("sf-intro-style") || "ink"; } catch {}
     if (style === "random") {             // a different one from last time
       let last = ""; try { last = localStorage.getItem("sf-intro-last") || ""; } catch {}
       const pool = all.filter(x => x !== last); style = pool[Math.floor(Math.random() * pool.length)];

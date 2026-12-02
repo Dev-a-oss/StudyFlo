@@ -69,7 +69,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 
 <div>
   <div class="bar">
-    <div class="seg" id="sty" role="group" aria-label="Style"><button data-v="liquid" aria-pressed="true">Liquid Gold</button><button data-v="stars" aria-pressed="false">Constellation</button><button data-v="sunrise" aria-pressed="false">Golden Hour</button><button data-v="ink" aria-pressed="false">Gold Ink</button></div>
+    <div class="seg" id="sty" role="group" aria-label="Style"><button data-v="ink" aria-pressed="true">Gold Ink</button><button data-v="liquid" aria-pressed="false">Liquid Gold</button><button data-v="stars" aria-pressed="false">Constellation</button><button data-v="sunrise" aria-pressed="false">Golden Hour</button></div>
   </div>
   <div class="bar">
     <div class="seg" id="len" role="group" aria-label="Length"><button data-v="full" aria-pressed="true">Full · 8.5s</button><button data-v="short" aria-pressed="false">App opener · 2.8s</button></div>
@@ -85,7 +85,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 <script>
 (() => {
   const $ = id => document.getElementById(id), cv = $("cv");
-  let style = (() => { try { const v = localStorage.getItem("sf-intro-style"); return SFIntro.styles[v] ? v : "liquid"; } catch { return "liquid"; } })(), variant = "full", size = [1080, 1920], sound = true, cur = null, recorder = null;
+  let style = (() => { try { const v = localStorage.getItem("sf-intro-style"); return SFIntro.styles[v] ? v : "ink"; } catch { return "ink"; } })(), variant = "full", size = [1080, 1920], sound = true, cur = null, recorder = null;
   // Inside the claude.ai preview, files go out through the viewer's own save dialog
   // (it allows MP4 and WebM but not WAV); everywhere else, a normal download link.
   const inViewer = typeof window.claude?.use === "function";

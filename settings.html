@@ -192,7 +192,7 @@
           <div class="row"><div class="txt"><b>Layout</b><span class="d">Space between cards</span></div><div class="seg" id="denSeg"><button data-v="comfortable">Comfortable</button><button data-v="compact">Compact</button></div></div>
           <div class="row"><div class="txt"><b>More options</b><span class="d">Photo background, dim and blur, dashboard widgets</span></div><button class="btn" id="moreLook"><i data-lucide="sliders-horizontal"></i>Customize</button></div>
           <div class="row"><div class="txt"><b>Logo intro</b><span class="d">The gold logo animation when you open StudyFlow, once per visit</span></div><label class="sw"><input type="checkbox" id="introOn"><i></i></label></div>
-          <div class="row" style="display:block"><div class="txt"><b>Intro style</b><span class="d">Which animation plays when StudyFlow opens</span></div><div class="seg" id="introStyle"><button data-v="liquid">Liquid Gold</button><button data-v="stars">Constellation</button><button data-v="sunrise">Golden Hour</button><button data-v="ink">Gold Ink</button><button data-v="random">Surprise me</button></div></div>
+          <div class="row" style="display:block"><div class="txt"><b>Intro style</b><span class="d">Which animation plays when StudyFlow opens</span></div><div class="seg" id="introStyle"><button data-v="ink">Gold Ink</button><button data-v="liquid">Liquid Gold</button><button data-v="stars">Constellation</button><button data-v="sunrise">Golden Hour</button><button data-v="random">Surprise me</button></div></div>
           <div class="row"><div class="txt"><b>Intro sound</b><span class="d">Plays if your browser allows sound on open</span></div><label class="sw"><input type="checkbox" id="introSound"><i></i></label></div>
           <div class="row"><div class="txt"><b>Watch the intros</b><span class="d">The full 8-second versions, and save them as videos</span></div><a class="btn" href="intro.html"><i data-lucide="clapperboard"></i>Open</a></div>
         </div>
@@ -357,7 +357,7 @@ $("goals").addEventListener("click", e => {
 });
 $("introOn").checked = LS.get("sf-intro", "on") !== "off";
 $("introOn").onchange = e => { LS.set("sf-intro", e.target.checked ? "on" : "off"); toast(e.target.checked ? "Logo intro on" : "Logo intro off"); };
-const paintIntroStyle = () => { const v = LS.get("sf-intro-style", "liquid"); $("introStyle").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v))); };
+const paintIntroStyle = () => { const v = LS.get("sf-intro-style", "ink"); $("introStyle").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v))); };
 paintIntroStyle();
 $("introStyle").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; LS.set("sf-intro-style", b.dataset.v); paintIntroStyle();
   toast(b.dataset.v === "random" ? "A different intro each time" : `${b.textContent} plays when StudyFlow opens`); });

@@ -18,7 +18,7 @@
   const SPARK = "M378 62C381.1 83 387 88.8 408 92C387 95.2 381.1 101 378 122C374.9 101 369 95.2 348 92C369 88.8 374.9 83 378 62Z";
   const GCX = 256, GCY = 233, GSIZE = 360;              // centre and size of the mark in its own units
 
-  const STYLES = { liquid: "Liquid Gold", stars: "Constellation", sunrise: "Golden Hour", ink: "Gold Ink" };
+  const STYLES = { ink: "Gold Ink", liquid: "Liquid Gold", stars: "Constellation", sunrise: "Golden Hour" };
   // Timelines in seconds. Every style shares word / tag / sweep / fade keys; the rest are its own.
   const T = {
     liquid: {
@@ -46,7 +46,7 @@
                word: [1.15, .035], tag: [1.5, 1.85], sweep: [1.4, 2.1], fadeOut: [2.25, 2.8] }
     }
   };
-  const styleOf = s => (T[s] ? s : "liquid");
+  const styleOf = s => (T[s] ? s : "ink");
   const timeline = (style, variant) => T[styleOf(style)][variant === "short" ? "short" : "full"];
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const prog = (t, [a, b]) => clamp((t - a) / (b - a));
