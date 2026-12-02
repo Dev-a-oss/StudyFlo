@@ -77,6 +77,10 @@ Runs the Worker against fake Groq, Claude and Google services — no real keys o
 - Premium is read from the student's own `users/{uid}` document (`isPremium` and
   `subscriptionEnd`), using their own sign-in — the Worker needs no Firebase admin key.
 - Chats are saved in the student's browser only (Recent chats), not on the server.
+- The Assistant also sends `style` (`explain` or `guide`), `level` (`middle`, `high`, `uni`) and, only when the
+  student turns on **Use my StudyFlow**, a short `context` summary of their exams, plan and decks (max 2,500 characters).
+  Attached PDFs and text files are read in the browser and sent as part of the message; nothing is uploaded or stored.
+  After updating the Worker code, run `npx wrangler deploy` again so these settings take effect.
 
 ## Premium payments (Stripe webhook)
 
