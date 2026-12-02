@@ -317,6 +317,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 
 /* song picker */
 .sp{width:min(520px,100%);max-height:min(86vh,720px);display:flex;flex-direction:column;position:relative;}
+@media (max-width:520px){ .sp-clip .big{width:120px;height:120px;} }
 .sp-hd{padding:1.2rem 1.3rem .8rem;display:grid;gap:.7rem;}
 .sp-hd h3{font:600 1.5rem var(--serif);display:flex;align-items:center;gap:.5rem;}
 .sp-hd h3 svg{width:20px;height:20px;color:var(--gold);}
@@ -342,7 +343,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .sp-use:hover{border-color:var(--gold);background:rgba(var(--acc),.1);}
 .sp-foot{padding:.6rem 1.3rem .9rem;font-size:.72rem;color:var(--dim);border-top:1px solid var(--line);}
 .sp-clip[hidden],.sp-list[hidden],#spPick[hidden]{display:none!important;}
-.sp-clip{padding:0 1.3rem 1.2rem;display:grid;gap:1rem;justify-items:center;text-align:center;}
+.sp-clip{padding:1.6rem 1.3rem 1.2rem;overflow:auto;display:grid;gap:1rem;justify-items:center;text-align:center;}
 .sp-clip .big{width:150px;height:150px;border-radius:50%;background:#111 center/cover;box-shadow:0 0 0 6px #0b0907,0 0 0 7px rgba(var(--acc),.35),0 20px 50px rgba(0,0,0,.6);position:relative;}
 .sp-clip .big::after{content:'';position:absolute;inset:42%;border-radius:50%;background:#0b0907;box-shadow:0 0 0 3px rgba(255,255,255,.2);}
 .sp-clip .big.on{animation:spin 5s linear infinite;}
@@ -355,6 +356,12 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .wave .ph{position:absolute;top:4px;bottom:4px;width:2px;background:#fff;border-radius:2px;pointer-events:none;}
 .wave input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:grab;margin:0;}
 .sp-clip .lbl{font-size:.8rem;color:#d9cdb1;}
+.sp-len{display:inline-flex;gap:2px;padding:3px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.3);}
+.sp-len button{min-height:34px;padding:0 .9rem;border:0;border-radius:8px;background:none;color:var(--mu);font-weight:700;font-size:.8rem;cursor:pointer;}
+.sp-len button[aria-pressed="true"]{background:rgba(var(--acc),.16);color:var(--gold-hi);}
+.wave.full input{cursor:default;}
+.sp-rank{width:22px;flex:none;text-align:center;font:600 1rem var(--serif);color:var(--dim);font-variant-numeric:lining-nums;}
+.sp-list li:nth-child(-n+3) .sp-rank{color:var(--gold-hi);}
 .sp-clip .row2{width:100%;}
 </style>
 </head>
@@ -531,10 +538,11 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
       <span class="big" id="spBig"></span><b id="spTitle"></b><span class="who" id="spWho"></span>
       <div class="wave" id="spWave"><div class="bars" id="spBars"></div><div class="win" id="spWin"></div><div class="ph" id="spPh"></div>
         <input type="range" id="spStart" min="0" max="15" step="0.5" value="0" aria-label="Which 15 seconds to use"></div>
-      <span class="lbl" id="spLbl">Drag to choose the 15 seconds that play</span>
+      <div class="sp-len" id="spLen" role="group" aria-label="Clip length"><button type="button" data-len="15" aria-pressed="false">15 seconds</button><button type="button" data-len="30" aria-pressed="true">30 seconds</button></div>
+      <span class="lbl" id="spLbl"></span>
       <div class="row2"><button type="button" class="btn" id="spBack">Back</button><button type="button" class="btn btn-gold" id="spDone"><i data-lucide="check"></i>Use this part</button></div>
     </div>
-    <div class="sp-foot">Song previews come from Apple Music. Your post plays 15 seconds and links to the song.</div>
+    <div class="sp-foot">Songs come from Apple Music as official 30-second previews. Your post plays the part you choose and links to the full song.</div>
   </div>
 </div>
 
@@ -952,26 +960,63 @@ let cpMusic = null;
 const fmtS = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 function drawSong() {
   const m = cpMusic; $("cpSong").hidden = !m;
-  $("cpSong").innerHTML = m ? `<span class="r-disc" style="background-image:url('${esc(m.art)}')"></span><span class="t"><b>${esc(m.title)}</b><span>${esc(m.artist)} · plays from ${fmtS(m.start || 0)}</span></span>
+  $("cpSong").innerHTML = m ? `<span class="r-disc" style="background-image:url('${esc(m.art)}')"></span><span class="t"><b>${esc(m.title)}</b><span>${esc(m.artist)} · ${clipLen(m) === 30 ? "30 seconds" : `${fmtS(m.start || 0)}–${fmtS((m.start || 0) + 15)}`}</span></span>
     <button type="button" data-song-edit>Change</button><button type="button" data-song-rm aria-label="Remove song">Remove</button>` : "";
   dispatchEvent(new Event("sf:song"));
 }
-const SP_CHIPS = ["lofi", "study beats", "classical piano", "chill", "jazz", "pop", "hip hop", "acoustic"];
+// Charts come from Apple's live Top Songs chart for the user's country (clean versions only);
+// the rest are searches.
+const SP_CHIPS = [
+  { k: "top", l: "Top songs", chart: 0 }, { k: "pop", l: "Pop", chart: 14 }, { k: "hiphop", l: "Hip-hop", chart: 18 },
+  { k: "rnb", l: "R&B", chart: 15 }, { k: "country", l: "Country", chart: 6 }, { k: "kpop", l: "K-pop", chart: 51 },
+  { k: "latin", l: "Latin", chart: 12 }, { k: "afrobeats", l: "Afrobeats", q: "afrobeats" }, { k: "lofi", l: "Lofi", q: "lofi" },
+  { k: "piano", l: "Piano", q: "study piano" }];
+const REGION = (() => { const m = (navigator.language || "").match(/-([A-Z]{2})$/i); return (m ? m[1] : "us").toLowerCase(); })();
 const spAudio = new Audio(); spAudio.preload = "none";
 let spCtrl = null, spRows = [], spSel = null, spTimer = 0;
 const spCache = new Map();   // Apple allows about 20 searches a minute, so repeat searches are answered from here
 function openSongPicker(existing) {
   stopFeedMusic();
-  $("spChips").innerHTML = SP_CHIPS.map(c => `<button type="button" data-q="${c}" aria-pressed="false">${c}</button>`).join("");
+  $("spChips").innerHTML = SP_CHIPS.map(c => `<button type="button" data-chip="${c.k}" aria-pressed="false">${c.l}</button>`).join("");
   $("songOv").classList.add("on");
   if (existing) { spSel = { ...existing }; showClip(); return; }
   $("spPick").hidden = false; $("spList").hidden = false; $("spClip").hidden = true;
-  if (!spRows.length) search("lofi", true); else drawRows();
+  if (!spRows.length) chip("top"); else drawRows();
   setTimeout(() => $("spQ").focus(), 50);
 }
-async function search(q, chip) {
+function chip(k) {
+  const c = SP_CHIPS.find(x => x.k === k); if (!c) return;
+  $("spChips").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.chip === k)));
+  if (c.q) return search(c.q, true);
+  chart(c);
+}
+async function chart(c) {
+  spCtrl?.abort(); spCtrl = new AbortController();
+  const key = "chart:" + c.k;
+  if (spCache.has(key)) { spRows = spCache.get(key); drawRows(); return; }
+  $("spList").innerHTML = `<li class="msg">Loading the chart…</li>`;
+  const url = cc => `https://itunes.apple.com/${cc}/rss/topsongs/limit=50/explicit=false${c.chart ? `/genre=${c.chart}` : ""}/json`;
+  try {
+    let r = await fetch(url(REGION), { signal: spCtrl.signal });
+    if (!r.ok && REGION !== "us") r = await fetch(url("us"), { signal: spCtrl.signal });
+    if (r.status === 403 || r.status === 429) { $("spList").innerHTML = `<li class="msg">Lots of requests in a row. Wait a few seconds and try again.</li>`; return; }
+    const entries = [].concat((await r.json()).feed?.entry || []);
+    spRows = entries.map(e => {
+      const links = [].concat(e.link || []), prev = links.find(l => (l.attributes?.type || "").startsWith("audio"))?.attributes.href;
+      const page = links.find(l => l.attributes?.type === "text/html")?.attributes.href || e.id?.label || "";
+      const img = [].concat(e["im:image"] || []).pop()?.label || "";
+      return prev ? { id: +e.id?.attributes?.["im:id"] || 0, title: e["im:name"]?.label || "", artist: e["im:artist"]?.label || "",
+        art: img.replace(/\/\d+x\d+bb/, "/300x300bb"), preview: prev, link: page, rank: true } : null;
+    }).filter(Boolean);
+    spCache.set(key, spRows); drawRows();
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    $("spList").innerHTML = `<li class="msg">Couldn't load the chart. Check your connection and try again.</li>`;
+  }
+}
+async function search(q, fromChip) {
   q = q.trim(); if (!q) return;
-  $("spChips").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(chip && b.dataset.q === q)));
+  if (!fromChip) $("spChips").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
   spCtrl?.abort(); spCtrl = new AbortController();
   if (spCache.has(q.toLowerCase())) { spRows = spCache.get(q.toLowerCase()); drawRows(); return; }
   $("spList").innerHTML = `<li class="msg">Searching…</li>`;
@@ -989,13 +1034,13 @@ async function search(q, chip) {
   }
 }
 function drawRows() {
-  $("spList").innerHTML = spRows.length ? spRows.map((x, i) => `<li><button type="button" class="sp-art" data-prev="${i}" style="background-image:url('${esc(x.art)}')" aria-label="Preview ${esc(x.title)}"></button>
+  $("spList").innerHTML = spRows.length ? spRows.map((x, i) => `<li>${x.rank ? `<span class="sp-rank">${i + 1}</span>` : ""}<button type="button" class="sp-art" data-prev="${i}" style="background-image:url('${esc(x.art)}')" aria-label="Preview ${esc(x.title)}"></button>
     <span class="sp-t"><b>${esc(x.title)}</b><span>${esc(x.artist)}</span></span><button type="button" class="sp-use" data-use="${i}">Use</button></li>`).join("")
     : `<li class="msg">No songs found. Try another search.</li>`;
 }
 $("spQ").addEventListener("input", () => { clearTimeout(spTimer); spTimer = setTimeout(() => search($("spQ").value), 350); });
 $("spQ").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(spTimer); search($("spQ").value); } });
-$("spChips").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; $("spQ").value = ""; search(b.dataset.q, true); });
+$("spChips").addEventListener("click", e => { const b = e.target.closest("[data-chip]"); if (!b) return; $("spQ").value = ""; chip(b.dataset.chip); });
 $("spList").addEventListener("click", e => {
   const pv = e.target.closest("[data-prev]"), use = e.target.closest("[data-use]");
   if (pv) {
@@ -1005,7 +1050,7 @@ $("spList").addEventListener("click", e => {
     spAudio.src = x.preview; spAudio.currentTime = 0; spAudio.play().catch(() => {}); pv.classList.add("on");
     spAudio.onended = () => pv.classList.remove("on");
   }
-  if (use) { spSel = { ...spRows[+use.dataset.use], start: 0 }; showClip(); }
+  if (use) { const { rank, ...song } = spRows[+use.dataset.use]; spSel = { ...song, start: 0, len: 30 }; showClip(); }
 });
 function showClip() {
   spAudio.pause();
@@ -1013,17 +1058,21 @@ function showClip() {
   $("spBig").style.backgroundImage = `url('${spSel.art}')`; $("spTitle").textContent = spSel.title; $("spWho").textContent = spSel.artist;
   // a decorative waveform, the same for a song every time
   let h = spSel.id || 7; $("spBars").innerHTML = Array.from({ length: 60 }, () => { h = (h * 9301 + 49297) % 233280; return `<i style="height:${20 + (h / 233280) * 80}%"></i>`; }).join("");
-  $("spStart").value = spSel.start || 0; paintClip(); playClip();
+  $("spStart").value = spSel.start || 0; paintLen(); paintClip(); playClip();
 }
+const clipLen = m => m?.len === 15 ? 15 : m?.len === 30 ? 30 : 15;   // posts made before clip lengths existed are 15 s
+function paintLen() { $("spLen").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.len === clipLen(spSel)))); }
 function paintClip() {
-  const st = +$("spStart").value; spSel.start = st;
-  $("spWin").style.left = `${st / 30 * 100}%`; $("spWin").style.width = "50%";
-  $("spLbl").textContent = `Plays ${fmtS(st)} to ${fmtS(st + 15)} of the preview`;
+  const len = clipLen(spSel), st = len === 30 ? 0 : +$("spStart").value; spSel.start = st;
+  $("spStart").disabled = len === 30; $("spWave").classList.toggle("full", len === 30);
+  $("spWin").style.left = `${st / 30 * 100}%`; $("spWin").style.width = `${len / 30 * 100}%`;
+  $("spLbl").textContent = len === 30 ? "Plays the whole 30-second preview" : `Plays ${fmtS(st)} to ${fmtS(st + 15)}. Drag to choose.`;
 }
+$("spLen").addEventListener("click", e => { const b = e.target.closest("[data-len]"); if (!b || !spSel) return; spSel.len = +b.dataset.len; if (spSel.len === 30) $("spStart").value = 0; paintLen(); paintClip(); playClip(); });
 function playClip() { spAudio.src = spSel.preview; spAudio.currentTime = spSel.start; spAudio.play().then(() => $("spBig").classList.add("on")).catch(() => {}); }
 spAudio.addEventListener("timeupdate", () => {
   if ($("spClip").hidden || !spSel) return;
-  if (spAudio.currentTime >= spSel.start + 15) spAudio.currentTime = spSel.start;
+  if (spAudio.currentTime >= spSel.start + clipLen(spSel) - .05) spAudio.currentTime = spSel.start;
   $("spPh").style.left = `${spAudio.currentTime / 30 * 100}%`;
 });
 spAudio.addEventListener("pause", () => $("spBig").classList.remove("on"));
@@ -1062,7 +1111,7 @@ function playMusic(p) {
 function stopFeedMusic() { feedAudio.pause(); paintReels(); }
 feedAudio.addEventListener("timeupdate", () => {
   const m = musicOf(posts.find(x => x.id === nowId)); if (!m) return;
-  if (feedAudio.currentTime >= (m.start || 0) + 15) feedAudio.currentTime = m.start || 0;
+  if (feedAudio.currentTime >= (m.start || 0) + clipLen(m) - .05) feedAudio.currentTime = m.start || 0;
 });
 feedAudio.addEventListener("ended", () => { const m = musicOf(posts.find(x => x.id === nowId)); if (m) { feedAudio.currentTime = m.start || 0; feedAudio.play().catch(() => {}); } });
 function paintReels() {
