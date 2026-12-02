@@ -173,7 +173,7 @@
 @keyframes sh{to{background-position:-200% 0}}
 
 /* ── Shortcuts ── */
-.shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem;}
+.shortcuts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.75rem;}
 .sc{display:flex;flex-direction:column;gap:.9rem;padding:1.05rem 1.1rem;border-radius:16px;text-decoration:none;
   border:1px solid var(--line);background:var(--panel);transition:border-color .2s,transform .2s,background .2s;}
 .sc:hover,.sc:focus-visible{border-color:var(--line2);transform:translateY(-2px);background:var(--panel2);outline:none;}
@@ -431,6 +431,7 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
     <a href="assistant.html" class="nav"><i data-lucide="sparkles"></i>AI Assistant</a>
     <a href="flashcards.html" class="nav"><i data-lucide="gallery-vertical-end"></i>Flashcards</a>
     <a href="exams.html" class="nav"><i data-lucide="calendar-check"></i>Exam Plan</a>
+    <a href="calendar.html" class="nav"><i data-lucide="calendar-days"></i>Calendar</a>
     <a href="games.html" class="nav"><i data-lucide="gamepad-2"></i>Study Break</a>
     <div class="grp">People</div>
     <a href="community.html" class="nav"><i data-lucide="users"></i>Community</a>
@@ -640,6 +641,7 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
   <section class="shortcuts" data-widget="shortcuts" data-name="Shortcuts" aria-label="Shortcuts">
     <a class="sc" href="flashcards.html"><span class="sc-ico"><i data-lucide="gallery-vertical-end"></i></span><span><b>Flashcards</b><span>Review what's due</span></span></a>
     <a class="sc" href="exams.html"><span class="sc-ico"><i data-lucide="calendar-check"></i></span><span><b>Exam plan</b><span>Day-by-day revision</span></span></a>
+    <a class="sc" href="calendar.html"><span class="sc-ico"><i data-lucide="calendar-days"></i></span><span><b>Calendar</b><span>Your week at a glance</span></span></a>
     <a class="sc" href="rooms.html"><span class="sc-ico"><i data-lucide="door-open"></i></span><span><b>Study rooms</b><span>Focus with others</span></span></a>
     <a class="sc" href="assistant.html"><span class="sc-ico"><i data-lucide="sparkles"></i></span><span><b>Ask the AI</b><span>Explain, quiz, plan</span></span></a>
     <a class="sc" href="upload.html"><span class="sc-ico"><i data-lucide="upload"></i></span><span><b>Share notes</b><span>Upload a file</span></span></a>
@@ -1508,6 +1510,8 @@ function watchChat(myUid) {
     { g: "Go to", t: "Community", run: go("community.html") },
     { g: "Go to", t: "Study rooms", run: go("rooms.html") },
     { g: "Go to", t: "Exam plan", run: go("exams.html") },
+    { g: "Go to", t: "Calendar", run: go("calendar.html") },
+    { g: "Go to", t: "Add a study session", run: go("calendar.html#new") },
     { g: "Go to", t: "Flashcards", run: go("flashcards.html") },
     { g: "Go to", t: "Review due flashcards", run: go("flashcards.html#study") },
     { g: "Go to", t: "Your week recap", run: go("recap.html") },

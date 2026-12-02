@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#070605"/>
+<title>StudyFlow • Calendar</title>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app-shell.css">
+<link rel="stylesheet" href="theme-gold.css">
+<script src="customize.js"></script>
+<script src="plan.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+[hidden]{display:none!important;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:0 1.05rem;border-radius:12px;border:1px solid var(--line2);background:none;color:var(--txt);cursor:pointer;font-size:.88rem;font-weight:600;text-decoration:none;}
+.btn:hover{border-color:var(--gold);color:var(--gold-hi);}
+.btn.gold{border:0;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 10px 26px rgba(var(--acc),.2);}
+.btn.gold:hover{color:#120e06;filter:brightness(1.05);}
+.btn.danger{border-color:rgba(248,113,113,.35);color:#fca5a5;}
+.btn.danger:hover{background:rgba(248,113,113,.08);border-color:#f87171;}
+.btn svg{width:16px;height:16px;}
+.btn:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:none;color:var(--txt);cursor:pointer;}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold-hi);}
+.icon-btn svg{width:18px;height:18px;}
+.field{width:100%;min-height:44px;padding:.6rem .9rem;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.35);color:var(--txt);font:16px var(--sans);outline:none;color-scheme:dark;}
+.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--acc),.1);}
+.field::placeholder{color:var(--dim);}
+.head-acts{display:flex;gap:.5rem;flex-wrap:wrap;}
+
+/* toolbar */
+.bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem;}
+.bar .range{font:600 1.45rem var(--serif);margin:0 .4rem;min-width:0;}
+.bar .sp{flex:1;}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);}
+.seg button{min-height:36px;padding:0 .9rem;border:0;border-radius:9px;background:none;color:var(--mu);font-weight:600;font-size:.84rem;cursor:pointer;}
+.seg button[aria-pressed="true"]{background:rgba(var(--acc),.16);color:var(--gold-hi);}
+.legend{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:var(--gap);}
+.legend button{display:inline-flex;align-items:center;gap:.4rem;min-height:32px;padding:0 .7rem;border-radius:99px;border:1px solid var(--line);background:none;color:#d9cdb1;font-size:.78rem;font-weight:600;cursor:pointer;}
+.legend button[aria-pressed="false"]{opacity:.45;text-decoration:line-through;}
+.legend i.d{width:9px;height:9px;border-radius:50%;}
+
+/* kinds */
+.k-exam{--c:#f5dc8a;} .k-learn{--c:#d4af37;} .k-review{--c:#e8c27a;} .k-mock{--c:#fb923c;} .k-final{--c:#c4b5fd;} .k-cards{--c:#6ee7b7;} .k-event{--c:#93c5fd;} .k-focus{--c:#9a8f76;}
+i.d{background:var(--c);display:inline-block;}
+
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.55rem;}
+.day{display:flex;flex-direction:column;gap:.4rem;min-height:300px;padding:.75rem .6rem .7rem;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));
+  animation:rise .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 35ms);}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.day.today{border-color:rgba(var(--acc),.6);box-shadow:0 0 0 1px rgba(var(--acc),.25),0 18px 40px rgba(var(--acc),.08);background:radial-gradient(120% 60% at 50% 0%,rgba(var(--acc),.14),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel));}
+.day.past{opacity:.72;}
+.day.flash{animation:flash 1.2s ease;}
+@keyframes flash{30%{border-color:var(--gold-hi);box-shadow:0 0 0 3px rgba(var(--acc),.35)}}
+.dh{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem;padding:0 .15rem .35rem;border-bottom:1px solid var(--line);margin-bottom:.15rem;}
+.dh span{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);}
+.dh b{font:600 1.5rem/1 var(--serif);font-variant-numeric:lining-nums;}
+.day.today .dh span{color:var(--gold);}
+.day.today .dh b{color:var(--gold-hi);}
+.dh button{border:0;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;}
+.dh button:hover{color:var(--gold-hi);background:rgba(var(--acc),.1);}
+.dh button svg{width:15px;height:15px;}
+.it{position:relative;display:flex;align-items:flex-start;gap:.45rem;width:100%;padding:.45rem .5rem .45rem .6rem;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.025);
+  color:var(--txt);font:500 .8rem/1.35 var(--sans);text-align:left;text-decoration:none;cursor:default;overflow-wrap:break-word;hyphens:auto;}
+.it::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:var(--c);}
+.it em{display:block;font-style:normal;color:var(--mu);font-size:.7rem;margin-top:.1rem;}
+.it .tx{flex:1;min-width:0;}
+.it .tm{display:block;font-size:.7rem;font-weight:700;color:var(--c);letter-spacing:.02em;}
+button.it,a.it{cursor:pointer;transition:background .2s,border-color .2s;}
+button.it:hover,a.it:hover{background:rgba(255,255,255,.05);border-color:var(--line);}
+.it.k-exam{background:linear-gradient(145deg,rgba(245,220,138,.18),rgba(184,134,11,.12));border-color:rgba(var(--acc),.4);font-weight:600;}
+.it.k-exam::before{display:none;}
+.it.k-exam svg{width:15px;height:15px;color:var(--gold-hi);flex:none;margin-top:1px;}
+.ck{flex:none;width:16px;height:16px;margin-top:1px;border-radius:5px;border:1.5px solid var(--c);display:grid;place-items:center;transition:background .2s;}
+.ck svg{width:11px;height:11px;color:#120e06;opacity:0;}
+.it.done .ck{background:var(--c);}
+.it.done .ck svg{opacity:1;}
+.it.done .tx{color:var(--mu);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25);}
+.it.k-cards svg.lead{width:14px;height:14px;color:var(--c);flex:none;margin-top:1px;}
+.free{margin:auto 0;text-align:center;font-size:.76rem;color:var(--dim);padding:.8rem 0;}
+.focus{margin-top:auto;display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--mu);padding:.3rem .2rem 0;}
+.focus svg{width:13px;height:13px;color:var(--gold);}
+.focus .fb{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;}
+.focus .fb i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));}
+
+/* month */
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem;}
+.mh{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);text-align:center;padding:.2rem 0;}
+.cell{display:flex;flex-direction:column;gap:.2rem;min-height:104px;padding:.5rem;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--txt);text-align:left;cursor:pointer;
+  transition:border-color .2s,transform .2s;font:inherit;}
+.cell:hover{border-color:var(--line2);transform:translateY(-2px);}
+.cell.out{opacity:.38;}
+.cell.today{border-color:rgba(var(--acc),.6);}
+.cell .n{font:600 1.1rem var(--serif);font-variant-numeric:lining-nums;}
+.cell.today .n{color:var(--gold-hi);}
+.cell .ln{display:flex;align-items:center;gap:.3rem;font-size:.7rem;color:#d9cdb1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cell .ln i.d{width:7px;height:7px;border-radius:50%;flex:none;}
+.cell .ln.ex{color:var(--gold-hi);font-weight:700;}
+.cell .more{font-size:.68rem;color:var(--mu);}
+.cell .dots{display:none;gap:3px;flex-wrap:wrap;margin-top:auto;}
+.cell .dots i.d{width:6px;height:6px;border-radius:50%;}
+
+/* side panel: up next */
+.cal-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);}
+.next{padding:1.1rem 1.2rem;margin-top:var(--gap);}
+.next h2{font:600 1.35rem var(--serif);margin-bottom:.6rem;}
+.next ul{list-style:none;display:grid;gap:.45rem;}
+.next li{display:flex;align-items:center;gap:.8rem;padding:.6rem .75rem;border-radius:12px;border:1px solid var(--line);font-size:.88rem;}
+.next li .when{min-width:84px;font-size:.74rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;}
+.next li .cd{margin-left:auto;font-size:.78rem;color:var(--mu);white-space:nowrap;}
+.next .none{color:var(--mu);font-size:.88rem;}
+.note{font-size:.78rem;color:var(--dim);margin-top:.8rem;}
+
+/* dialog */
+.ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem;}
+.ov.on{display:flex;}
+.dlg{width:min(440px,100%);padding:1.4rem;border-radius:20px;background:#0d0b08;border:1px solid var(--line2);display:grid;gap:.85rem;animation:pop .3s cubic-bezier(.3,1.4,.5,1);}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.dlg h3{font:600 1.5rem var(--serif);}
+.dlg label{display:grid;gap:.35rem;font-size:.8rem;font-weight:600;color:#d9cdb1;}
+.dlg label em{font-style:normal;font-weight:500;color:var(--dim);}
+.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.dlg .acts{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;}
+.dlg .acts .btn.danger{margin-right:auto;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:500;padding:.65rem 1rem;border-radius:12px;background:#15110b;border:1px solid var(--line2);font-size:.85rem;transition:all .3s;pointer-events:none;}
+.toast.on{opacity:1;transform:translateX(-50%);}
+.tabbar{display:none;}
+
+@media (max-width:1180px){ .week{grid-template-columns:repeat(4,minmax(0,1fr));} }
+@media (max-width:860px){
+  .week{grid-template-columns:1fr;gap:.5rem;}
+  .day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:.4rem .6rem;padding:.7rem .8rem;}
+  .day .dh{flex-direction:column;align-items:center;justify-content:flex-start;border:0;padding:0;margin:0;width:46px;flex:none;gap:.15rem;}
+  .day .body{flex:1;min-width:0;display:grid;gap:.35rem;}
+  .day .free{margin:0;text-align:left;padding:.4rem 0;}
+  .day .focus{width:100%;margin:0;padding-left:52px;}
+  .cell{min-height:64px;padding:.35rem;}
+  .cell .ln,.cell .more{display:none;}
+  .cell .dots{display:flex;}
+  .bar .range{order:-1;width:100%;margin:0;}
+  .head-acts{width:100%;} .head-acts .btn{flex:1;}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:150;padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom));background:rgba(10,8,6,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line);}
+  .tabbar a{display:grid;justify-items:center;gap:3px;padding:.35rem 0;text-decoration:none;color:var(--mu);font-size:.66rem;font-weight:600;}
+  .tabbar a svg{width:21px;height:21px;}
+  main{padding-bottom:84px;}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom));}
+}
+@media (min-width:861px){ .day .body{display:contents;} }
+@media (prefers-reduced-motion:reduce){ .day,.day.flash,.dlg{animation:none;} }
+</style>
+</head>
+<body>
+
+<button class="ham" id="ham" aria-label="Open menu" aria-controls="side" aria-expanded="false"><i data-lucide="menu"></i></button>
+<div class="scrim" id="scrim"></div>
+
+<aside class="side" id="side">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"><svg viewBox="76 53 360 360" fill="#120e06" aria-hidden="true"><path d="M248 404C204 374 148 364 98 370L98 236C150 228 208 240 248 274ZM264 404C308 374 364 364 414 370L414 236C362 228 304 240 264 274ZM256 268C226 226 232 168 282 128C272 166 286 190 304 206C312 178 330 160 354 150C350 202 320 246 256 268ZM378 62C381.1 83 387 88.8 408 92C387 95.2 381.1 101 378 122C374.9 101 369 95.2 348 92C369 88.8 374.9 83 378 62Z"/></svg></span>
+    <span class="brand-name">Study<span>Flow</span></span>
+  </a>
+  <nav class="side-scroll" aria-label="Main">
+    <div class="grp">Study</div>
+    <a href="index.html" class="nav"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="resources.html" class="nav"><i data-lucide="library"></i>Resources</a>
+    <a href="upload.html" class="nav"><i data-lucide="upload"></i>Upload</a>
+    <a href="assistant.html" class="nav"><i data-lucide="sparkles"></i>AI Assistant</a>
+    <a href="flashcards.html" class="nav"><i data-lucide="gallery-vertical-end"></i>Flashcards</a>
+    <a href="exams.html" class="nav"><i data-lucide="calendar-check"></i>Exam Plan</a>
+    <a href="calendar.html" class="nav on" aria-current="page"><i data-lucide="calendar-days"></i>Calendar</a>
+    <a href="games.html" class="nav"><i data-lucide="gamepad-2"></i>Study Break</a>
+    <div class="grp">People</div>
+    <a href="community.html" class="nav"><i data-lucide="users"></i>Community</a>
+    <a href="rooms.html" class="nav"><i data-lucide="door-open"></i>Study Rooms</a>
+    <a href="chat.html" class="nav"><i data-lucide="messages-square"></i>Group Chat</a>
+    <a href="dm.html" class="nav"><i data-lucide="mail"></i>Messages<span class="badge" id="navUnread" hidden>0</span></a>
+    <div class="grp">Account</div>
+    <a href="profile.html" class="nav"><i data-lucide="user-round"></i>Profile</a>
+    <a href="premium.html" class="nav"><i data-lucide="crown"></i>Premium</a>
+    <a href="settings.html" class="nav"><i data-lucide="settings-2"></i>Settings</a>
+    <a href="faq.html" class="nav"><i data-lucide="circle-help"></i>Help &amp; FAQ</a>
+  </nav>
+  <div class="side-foot">
+    <a href="profile.html" class="me">
+      <span class="av" id="sideAv" data-my-avatar></span>
+      <span style="min-width:0"><span class="me-name" id="sideName" style="display:block">&nbsp;</span><span class="me-mail" id="sideMail" style="display:block">&nbsp;</span></span>
+    </a>
+    <button type="button" class="me-cam" id="meCam" aria-label="Change profile photo" title="Change profile photo"><i data-lucide="camera"></i></button>
+  </div>
+</aside>
+
+<main>
+<div class="page">
+  <header class="head">
+    <div><div class="date">Calendar</div><h1 id="hTitle">Your <em>week.</em></h1>
+      <p class="lede">Exams, your revision plan, flashcard reviews and your own study sessions, all in one place.</p></div>
+    <div class="head-acts">
+      <button class="btn" id="icsBtn" title="Download a calendar file for Google Calendar, Apple Calendar or Outlook"><i data-lucide="calendar-plus"></i>Add to calendar app</button>
+      <button class="btn gold" id="addBtn"><i data-lucide="plus"></i>New session</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <button class="icon-btn" id="prev" aria-label="Previous"><i data-lucide="chevron-left"></i></button>
+    <button class="btn" id="todayBtn">Today</button>
+    <button class="icon-btn" id="nextBtn" aria-label="Next"><i data-lucide="chevron-right"></i></button>
+    <h2 class="range" id="range" aria-live="polite"></h2>
+    <span class="sp"></span>
+    <div class="seg" id="viewSeg" role="group" aria-label="View"><button data-v="week">Week</button><button data-v="month">Month</button></div>
+  </div>
+  <div class="legend" id="legend" role="group" aria-label="Show on the calendar">
+    <button data-f="exam" class="k-exam"><i class="d"></i>Exams</button>
+    <button data-f="plan" class="k-learn"><i class="d"></i>Revision plan</button>
+    <button data-f="cards" class="k-cards"><i class="d"></i>Flashcards</button>
+    <button data-f="event" class="k-event"><i class="d"></i>My sessions</button>
+    <button data-f="focus" class="k-focus"><i class="d"></i>Focus time</button>
+  </div>
+
+  <div id="grid"></div>
+
+  <section class="card next" id="nextCard">
+    <h2>Coming up</h2>
+    <ul id="nextList"></ul>
+    <p class="note">Plan sessions come from <a href="exams.html" style="color:var(--gold-hi)">Exam Plan</a>, and tick off in both places. Flashcard counts are the cards that will be due that day.</p>
+  </section>
+</div>
+</main>
+
+<div class="ov" id="evOv"><form class="dlg" id="evForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="evT">
+  <h3 id="evT">New study session</h3>
+  <label>What<input class="field" id="evTitle" maxlength="80" required placeholder="e.g. Chemistry past paper, group revision"></label>
+  <div class="two">
+    <label>Day<input class="field" type="date" id="evDate" required></label>
+    <label>Start <em>optional</em><input class="field" type="time" id="evTime"></label>
+  </div>
+  <label>How long<select class="field" id="evMins"><option value="25">25 min</option><option value="45">45 min</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select></label>
+  <label>Notes <em>optional</em><input class="field" id="evNote" maxlength="200" placeholder="Room, link, what to bring"></label>
+  <div class="acts"><button type="button" class="btn danger" id="evDel" hidden><i data-lucide="trash-2"></i>Delete</button><button type="button" class="btn" data-close>Cancel</button><button class="btn gold" id="evSave">Save</button></div>
+</form></div>
+
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="index.html"><i data-lucide="house"></i>Home</a>
+  <a href="resources.html"><i data-lucide="library"></i>Library</a>
+  <a href="community.html"><i data-lucide="users"></i>Community</a>
+  <a href="assistant.html"><i data-lucide="sparkles"></i>AI</a>
+  <a href="dm.html"><i data-lucide="mail"></i>DMs</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { openAvatarEditor, paintAvatar } from "./avatar.js";
+
+const app = initializeApp({ apiKey:"AIzaSyA-4YyVROZz-OIAGTWhpMMpuJe2Xag9Fig", authDomain:"vibe-jolt.firebaseapp.com", projectId:"vibe-jolt",
+  storageBucket:"vibe-jolt.appspot.com", messagingSenderId:"386156754842", appId:"1:386156754842:web:8b5e45a3c7f20ac9616c23" });
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const icons = () => window.lucide && lucide.createIcons();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid8 = () => Math.random().toString(36).slice(2, 10);
+const { dk, parse, addDays, dayDiff, buildPlan } = window.SFPlan;
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2600); }
+const DAY = 864e5, NEW_PER_SESSION = 20;
+const isDate = k => typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k);
+
+/* ════════ data ════════ */
+let me = null, userRef = null, exams = [], plans = {}, decks = {}, events = [], focusLog = {};
+let view = LS.get("sf-cal-view", "week"), anchor = new Date(), shown = LS.get("sf-cal-show", { exam: 1, plan: 1, cards: 1, event: 1, focus: 1 });
+const weekStart = d => { const x = parse(dk(d)); return addDays(x, -((x.getDay() + 6) % 7)); };   // weeks start on Monday
+const saveEvents = () => { LS.set(`sf-cal-${me.uid}`, events); userRef && updateDoc(userRef, { calendar: events }).catch(e => { console.warn("calendar:", e); toast("Saved on this device. Couldn't sync to your account."); }); };
+const savePlan = id => { LS.set(`sf-plans-${me.uid}`, plans); userRef && updateDoc(userRef, { [`examPlans.${id}`]: plans[id] }).catch(e => console.warn("plan:", e)); };
+
+// everything that happens on each day, by "YYYY-MM-DD"
+function collect() {
+  const by = {}, add = (k, x) => (by[k] ||= []).push(x), today = dk(new Date());
+  if (shown.exam) exams.forEach(e => isDate(e.date) && add(e.date, { kind: "exam", t: e.name, id: e.id, sort: 0 }));
+  if (shown.plan) exams.forEach(e => {
+    const p = plans[e.id]; if (!p || !isDate(e.date) || e.date < today && dayDiff(parse(e.date), new Date()) > 60) return;
+    buildPlan(e, p).sessions.forEach(s => add(s.day, { kind: s.kind, t: s.t, mins: s.mins, exam: e.id, examName: e.name, k: s.k, done: !!p.checks?.[s.k], sort: 2 }));
+  });
+  if (shown.event) events.forEach(ev => isDate(ev.date) && add(ev.date, { kind: "event", t: ev.t, time: ev.time || "", mins: ev.mins, note: ev.note, id: ev.id, sort: 1 }));
+  return by;
+}
+// flashcards that will be due on a day: today also counts overdue cards and up to 20 new ones per deck
+function cardsDue(key) {
+  if (!shown.cards) return 0;
+  const today = dk(new Date()), end = parse(key).getTime() + DAY; let n = 0;
+  if (key < today) return 0;
+  for (const d of Object.values(decks)) {
+    const cs = d.cards || [];
+    if (key === today) n += cs.filter(c => c.reps && (c.due || 0) < end).length + Math.min(NEW_PER_SESSION, cs.filter(c => !c.reps).length);
+    else n += cs.filter(c => c.reps && c.due >= end - DAY && c.due < end).length;
+  }
+  return n;
+}
+const fmtTime = t => { if (!t) return ""; const [h, m] = t.split(":").map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+const fmtMins = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`;
+const byOrder = (a, b) => a.sort - b.sort || (a.time || "99").localeCompare(b.time || "99");
+
+/* ════════ render ════════ */
+function render() {
+  $("viewSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
+  $("legend").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(!!shown[b.dataset.f])));
+  const by = collect();
+  view === "month" ? renderMonth(by) : renderWeek(by);
+  renderNext();
+  icons();
+}
+function itemHTML(x) {
+  if (x.kind === "exam") return `<a class="it k-exam" href="exams.html#exam=${esc(x.id)}"><i data-lucide="award"></i><span class="tx">${esc(x.t)}</span></a>`;
+  if (x.kind === "event") return `<button class="it k-event" data-ev="${esc(x.id)}"><span class="tx">${x.time ? `<span class="tm">${fmtTime(x.time)}</span>` : ""}${esc(x.t)}<em>${fmtMins(+x.mins || 60)}</em></span></button>`;
+  return `<button class="it k-${x.kind}${x.done ? " done" : ""}" data-exam="${esc(x.exam)}" data-k="${esc(x.k)}" aria-pressed="${x.done}" title="${esc(x.examName)}"><span class="ck"><i data-lucide="check"></i></span><span class="tx">${esc(x.t)}${x.mins ? `<em>${fmtMins(x.mins)}</em>` : ""}</span></button>`;
+}
+function renderWeek(by) {
+  const s = weekStart(anchor), today = dk(new Date()), days = Array.from({ length: 7 }, (_, i) => addDays(s, i));
+  const e = days[6], same = s.getMonth() === e.getMonth();
+  $("range").textContent = same ? `${s.toLocaleDateString([], { month: "long" })} ${s.getDate()} – ${e.getDate()}, ${e.getFullYear()}`
+    : `${s.toLocaleDateString([], { month: "short", day: "numeric" })} – ${e.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}`;
+  $("hTitle").innerHTML = dayDiff(weekStart(new Date()), s) === 0 ? "Your <em>week.</em>" : dayDiff(weekStart(new Date()), s) === 7 ? "Next <em>week.</em>" : "Your <em>calendar.</em>";
+  const maxFocus = Math.max(60, ...days.map(d => +focusLog[dk(d)] || 0));
+  $("grid").className = "week";
+  $("grid").innerHTML = days.map((d, i) => {
+    const k = dk(d), items = (by[k] || []).sort(byOrder), n = cardsDue(k), f = shown.focus ? Math.round(+focusLog[k] || 0) : 0;
+    const cards = n ? (k === today ? `<a class="it k-cards" href="flashcards.html#study"><i data-lucide="gallery-vertical-end" class="lead"></i><span class="tx">${n} ${n === 1 ? "card" : "cards"} to review</span></a>`
+      : `<span class="it k-cards"><i data-lucide="gallery-vertical-end" class="lead"></i><span class="tx">${n} ${n === 1 ? "card" : "cards"} due</span></span>`) : "";
+    const body = items.map(itemHTML).join("") + cards;
+    return `<div class="day${k === today ? " today" : k < today ? " past" : ""}" data-day="${k}" style="--i:${i}">
+      <div class="dh"><span>${d.toLocaleDateString([], { weekday: "short" })}</span><b>${d.getDate()}</b>${k >= today ? `<button data-add="${k}" aria-label="Add a session on ${d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}"><i data-lucide="plus"></i></button>` : ""}</div>
+      <div class="body">${body || `<div class="free">${k < today ? "" : "Free"}</div>`}</div>
+      ${f ? `<div class="focus" title="Focus time logged"><i data-lucide="timer"></i>${fmtMins(f)}<span class="fb"><i style="width:${Math.min(100, f / maxFocus * 100)}%"></i></span></div>` : ""}
+    </div>`;
+  }).join("");
+}
+function renderMonth(by) {
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1), s = weekStart(first), today = dk(new Date());
+  $("range").textContent = first.toLocaleDateString([], { month: "long", year: "numeric" });
+  $("hTitle").innerHTML = "Your <em>month.</em>";
+  const heads = Array.from({ length: 7 }, (_, i) => `<div class="mh">${addDays(s, i).toLocaleDateString([], { weekday: "short" })}</div>`).join("");
+  const weeks = Math.ceil((dayDiff(s, first) + new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()) / 7);
+  $("grid").className = "month";
+  $("grid").innerHTML = heads + Array.from({ length: weeks * 7 }, (_, i) => {
+    const d = addDays(s, i), k = dk(d), items = (by[k] || []).sort(byOrder), n = cardsDue(k);
+    const lines = items.slice(0, 3).map(x => `<span class="ln k-${x.kind}${x.kind === "exam" ? " ex" : ""}"><i class="d"></i>${esc(x.kind === "event" && x.time ? fmtTime(x.time) + " " + x.t : x.t)}</span>`).join("");
+    const more = items.length > 3 ? `<span class="more">+${items.length - 3} more</span>` : "";
+    const dots = [...items.map(x => x.kind), ...(n ? ["cards"] : [])].slice(0, 8).map(kd => `<i class="d k-${kd}"></i>`).join("");
+    return `<button class="cell${d.getMonth() !== first.getMonth() ? " out" : ""}${k === today ? " today" : ""}" data-go="${k}" aria-label="${d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}${items.length ? `, ${items.length} ${items.length === 1 ? "item" : "items"}` : ""}">
+      <span class="n">${d.getDate()}</span>${lines}${more}${n && items.length < 3 ? `<span class="ln k-cards"><i class="d"></i>${n} cards</span>` : ""}<span class="dots">${dots}</span></button>`;
+  }).join("");
+}
+function renderNext() {
+  const today = dk(new Date()), soon = [];
+  exams.filter(e => isDate(e.date) && e.date >= today).forEach(e => soon.push({ date: e.date, html: `<b>${esc(e.name)}</b>`, kind: "exam" }));
+  events.filter(e => isDate(e.date) && e.date >= today).forEach(e => soon.push({ date: e.date, time: e.time, html: esc(e.t) + (e.time ? ` · ${fmtTime(e.time)}` : ""), kind: "event" }));
+  soon.sort((a, b) => a.date.localeCompare(b.date) || (a.time || "99").localeCompare(b.time || "99"));
+  const rel = k => { const n = dayDiff(new Date(), parse(k)); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`; };
+  $("nextList").innerHTML = soon.length ? soon.slice(0, 6).map(x => `<li class="k-${x.kind}"><span class="when">${parse(x.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}</span><i class="d" style="width:8px;height:8px;border-radius:50%"></i><span>${x.html}</span><span class="cd">${rel(x.date)}</span></li>`).join("")
+    : `<li class="none" style="border:0;padding:0">Nothing booked yet. Add an exam in <a href="exams.html" style="color:var(--gold-hi)">Exam Plan</a> or press New session.</li>`;
+}
+
+/* ════════ interactions ════════ */
+$("viewSeg").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; view = b.dataset.v; LS.set("sf-cal-view", view); render(); };
+$("legend").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; shown[b.dataset.f] = shown[b.dataset.f] ? 0 : 1; LS.set("sf-cal-show", shown); render(); };
+const step = dir => { anchor = view === "month" ? new Date(anchor.getFullYear(), anchor.getMonth() + dir, 1) : addDays(anchor, 7 * dir); render(); };
+$("prev").onclick = () => step(-1); $("nextBtn").onclick = () => step(1);
+$("todayBtn").onclick = () => { anchor = new Date(); render(); document.querySelector(".day.today")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea,select") || document.querySelector(".ov.on") || e.ctrlKey || e.metaKey || e.altKey) { if (e.key === "Escape") closeEv(); return; }
+  if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1);
+  else if (e.key === "t") $("todayBtn").click(); else if (e.key === "n") openEv();
+});
+$("grid").addEventListener("click", e => {
+  const add = e.target.closest("[data-add]"); if (add) return openEv(null, add.dataset.add);
+  const ev = e.target.closest("[data-ev]"); if (ev) return openEv(events.find(x => x.id === ev.dataset.ev));
+  const go = e.target.closest("[data-go]");
+  if (go) { anchor = parse(go.dataset.go); view = "week"; LS.set("sf-cal-view", view); render(); const el = document.querySelector(`.day[data-day="${go.dataset.go}"]`); el?.classList.add("flash"); el?.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+  const it = e.target.closest("[data-k]");
+  if (it) {   // tick a plan session (the same tick as on Exam Plan)
+    const p = plans[it.dataset.exam]; if (!p) return;
+    p.checks ||= {}; const on = !p.checks[it.dataset.k];
+    if (on) p.checks[it.dataset.k] = 1; else delete p.checks[it.dataset.k];
+    savePlan(it.dataset.exam); it.classList.toggle("done", on); it.setAttribute("aria-pressed", String(on));
+    if (on) it.querySelector(".ck").animate([{ transform: "scale(.6)" }, { transform: "scale(1.15)" }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+  }
+});
+
+/* sessions you add yourself */
+let editing = null;
+function openEv(ev = null, day) {
+  editing = ev;
+  $("evT").textContent = ev ? "Edit session" : "New study session"; $("evDel").hidden = !ev;
+  $("evTitle").value = ev?.t || ""; $("evDate").value = ev?.date || day || dk(new Date()); $("evTime").value = ev?.time || "";
+  $("evMins").value = String(ev?.mins || 60); $("evNote").value = ev?.note || "";
+  $("evOv").classList.add("on"); icons(); setTimeout(() => $("evTitle").focus(), 50);
+}
+function closeEv() { $("evOv").classList.remove("on"); editing = null; }
+$("addBtn").onclick = () => openEv();
+$("evOv").addEventListener("click", e => { if (e.target === $("evOv") || e.target.closest("[data-close]")) closeEv(); });
+$("evForm").onsubmit = e => {
+  e.preventDefault();
+  const t = $("evTitle").value.trim(), date = $("evDate").value; if (!t || !isDate(date)) return;
+  const x = { id: editing?.id || uid8(), t, date, time: $("evTime").value || "", mins: +$("evMins").value || 60, note: $("evNote").value.trim() };
+  if (!x.time) delete x.time; if (!x.note) delete x.note;
+  events = editing ? events.map(v => v.id === x.id ? x : v) : [...events, x];
+  saveEvents(); closeEv();
+  if (!editing) { anchor = parse(date); }
+  render(); toast(editing ? "Session updated." : `Added for ${parse(date).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}.`);
+};
+$("evDel").onclick = () => { if (!editing) return; events = events.filter(v => v.id !== editing.id); saveEvents(); closeEv(); render(); toast("Session deleted."); };
+
+/* ════════ export: an .ics file any calendar app can import ════════ */
+function ics() {
+  const esc2 = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  const d8 = k => k.replace(/-/g, ""), stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const fold = l => { const out = []; while (l.length > 74) { out.push(l.slice(0, 74)); l = " " + l.slice(74); } out.push(l); return out.join("\r\n"); };
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//StudyFlow//Calendar//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:StudyFlow"];
+  const allDay = (uid, k, title, desc) => L.push("BEGIN:VEVENT", `UID:${uid}@studyflow`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(k)}`, `DTEND;VALUE=DATE:${d8(dk(addDays(parse(k), 1)))}`, `SUMMARY:${esc2(title)}`, ...(desc ? [`DESCRIPTION:${esc2(desc)}`] : []), "TRANSP:TRANSPARENT", "END:VEVENT");
+  const today = dk(new Date());
+  exams.filter(e => isDate(e.date) && e.date >= today).forEach(e => {
+    allDay(`exam-${e.id}`, e.date, `Exam: ${e.name}`, "From StudyFlow");
+  });
+  exams.filter(e => isDate(e.date) && e.date >= today && plans[e.id]).forEach(e => buildPlan(e, plans[e.id]).sessions
+    .filter(s => s.day >= today && !plans[e.id].checks?.[s.k]).forEach(s => allDay(`plan-${e.id}-${s.k.replace(/[^\w-]/g, "_")}`, s.day, s.t, `${e.name} revision plan${s.mins ? `, about ${s.mins} minutes` : ""}`)));
+  events.filter(v => isDate(v.date) && v.date >= today).forEach(v => {
+    if (!v.time) return allDay(`ev-${v.id}`, v.date, v.t, v.note);
+    const [h, m] = v.time.split(":").map(Number), st = parse(v.date); st.setHours(h, m); const en = new Date(st.getTime() + (v.mins || 60) * 6e4);
+    const loc = x => `${dk(x).replace(/-/g, "")}T${String(x.getHours()).padStart(2, "0")}${String(x.getMinutes()).padStart(2, "0")}00`;
+    L.push("BEGIN:VEVENT", `UID:ev-${v.id}@studyflow`, `DTSTAMP:${stamp}`, `DTSTART:${loc(st)}`, `DTEND:${loc(en)}`, `SUMMARY:${esc2(v.t)}`, ...(v.note ? [`DESCRIPTION:${esc2(v.note)}`] : []),
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc2(v.t)}`, "TRIGGER:-PT15M", "END:VALARM", "END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return { text: L.map(fold).join("\r\n") + "\r\n", n: L.filter(l => l === "BEGIN:VEVENT").length };
+}
+$("icsBtn").onclick = () => {
+  const { text, n } = ics();
+  if (!n) return toast("Nothing coming up to add yet.");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/calendar" })); a.download = "studyflow-calendar.ics";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`${n} ${n === 1 ? "item" : "items"} saved. Open the file to add them to your calendar app.`);
+};
+
+/* ════════ start ════════ */
+onAuthStateChanged(auth, async user => {
+  if (!user) { location.href = "auth.html"; return; }
+  me = user; userRef = doc(db, "users", user.uid);
+  const name = user.displayName || (user.email || "").split("@")[0] || "Student";
+  $("sideName").textContent = name; $("sideMail").textContent = user.email || ""; paintAvatar($("sideAv"), name, user.photoURL);
+  exams = LS.get("sf-exams", []); plans = LS.get(`sf-plans-${user.uid}`, {}); decks = LS.get(`sf-decks-${user.uid}`, {}); events = LS.get(`sf-cal-${user.uid}`, []);
+  const m = location.hash.match(/^#(\d{4}-\d{2}-\d{2})/); if (m) anchor = parse(m[1]);
+  render();
+  if (location.hash === "#new") { history.replaceState(null, "", location.pathname); openEv(); }
+  try {
+    const ud = (await getDoc(userRef)).data() || {};
+    if (Array.isArray(ud.exams)) exams = ud.exams.filter(x => x && x.id && x.name && isDate(x.date));
+    if (ud.examPlans && typeof ud.examPlans === "object") plans = { ...plans, ...ud.examPlans };
+    if (Array.isArray(ud.calendar)) events = ud.calendar.filter(x => x && x.id && x.t && isDate(x.date));
+    if (ud.focusLog && typeof ud.focusLog === "object") focusLog = ud.focusLog;
+    LS.set("sf-exams", exams); LS.set(`sf-plans-${user.uid}`, plans); LS.set(`sf-cal-${user.uid}`, events);
+  } catch (e) { console.warn(e); }
+  try { (await getDocs(collection(db, "users", user.uid, "decks"))).forEach(d => { const r = d.data(); if (!decks[d.id] || (r.updated || 0) > (decks[d.id].updated || 0)) decks[d.id] = r; }); } catch {}
+  render();
+});
+$("meCam")?.addEventListener("click", openAvatarEditor);
+addEventListener("sf:avatar", e => paintAvatar($("sideAv"), $("sideName").textContent, e.detail.url));
+</script>
+
+<script>
+{
+  const side = document.getElementById("side"), scrim = document.getElementById("scrim"), ham = document.getElementById("ham");
+  const set = open => { side.classList.toggle("open", open); scrim.classList.toggle("on", open); ham.setAttribute("aria-expanded", String(open)); };
+  ham.addEventListener("click", () => set(!side.classList.contains("open")));
+  scrim.addEventListener("click", () => set(false));
+  addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  window.lucide && lucide.createIcons();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
