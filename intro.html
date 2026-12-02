@@ -46,6 +46,7 @@ h1 em{font-style:italic;color:var(--gold-hi);}
 .btn:disabled{opacity:.5;cursor:default;}
 .btn svg{width:16px;height:16px;}
 .btn.rec{border-color:rgba(248,113,113,.5);color:#fca5a5;}
+.btn[hidden]{display:none;}
 .btn.rec.on{background:#b91c1c;border-color:#b91c1c;color:#fff;}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
 .note{text-align:center;font-size:.76rem;color:var(--mu);padding:0 1rem 1rem;}
@@ -85,6 +86,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
 (() => {
   const $ = id => document.getElementById(id), cv = $("cv");
   let style = (() => { try { const v = localStorage.getItem("sf-intro-style"); return SFIntro.styles[v] ? v : "liquid"; } catch { return "liquid"; } })(), variant = "full", size = [1080, 1920], sound = true, cur = null, recorder = null;
+  // Inside the claude.ai preview, files go out through the viewer's own save dialog
+  // (it allows MP4 and WebM but not WAV); everywhere else, a normal download link.
+  const inViewer = typeof window.claude?.use === "function";
+  let dl = null;
+  if (inViewer) { $("wav").hidden = true; window.claude.use("downloads").then(n => { dl = n; }).catch(() => {}); }
+  async function saveFile(blob, name) {
+    if (inViewer) {
+      if (!dl) { $("note").textContent = "Saving files isn't available in this view. Open StudyFlow in a browser tab to save the video."; return false; }
+      try { await dl.save({ filename: name, data: blob }); return true; }
+      catch (e) { if (e?.code !== "declined") $("note").textContent = "The video couldn't be saved here. Try again, or open StudyFlow in a browser tab."; return false; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true;
+  }
   const pick = (box, v) => box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
   function setSize() {
     cv.width = size[0]; cv.height = size[1];
@@ -112,13 +127,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
     const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
     const chunks = []; recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6 });
     recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
-    recorder.onstop = () => {
-      const ext = (recorder.mimeType || mime).includes("mp4") ? "mp4" : "webm";
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || mime }));
-      a.download = `studyflow-intro-${style}-${variant}-${size.join("x")}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    recorder.onstop = async () => {
+      const ext = (recorder.mimeType || mime).includes("mp4") ? "mp4" : "webm", blob = new Blob(chunks, { type: recorder.mimeType || mime });
       recorder = null; $("rec").classList.remove("on"); $("rec").querySelector("span").textContent = "Record video"; $("big").hidden = false;
-      $("note").textContent = `Saved as ${ext.toUpperCase()}. ${ext === "webm" ? "Most apps accept WebM; if one doesn't, convert it to MP4 with any free converter." : ""}`;
+      if (await saveFile(blob, `studyflow-intro-${style}-${variant}-${size.join("x")}.${ext}`))
+        $("note").textContent = `Saved as ${ext.toUpperCase()}. ${ext === "webm" ? "Most apps accept WebM; if one doesn't, convert it to MP4 with any free converter." : ""}`;
     };
     recorder.start(); $("rec").classList.add("on"); $("rec").querySelector("span").textContent = "Recording…";
     setTimeout(() => recorder?.state === "recording" && recorder.stop(), run.duration * 1000 + 400);
@@ -126,9 +139,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
   $("wav").onclick = async () => {
     $("wav").disabled = true;
     try {
-      const blob = await SFIntro.renderSound(variant, style), a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = `studyflow-intro-${style}-${variant}-sound.wav`; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      await saveFile(await SFIntro.renderSound(variant, style), `studyflow-intro-${style}-${variant}-sound.wav`);
     } catch (e) { $("note").textContent = "This browser can't save the sound on its own. Use Record video instead."; }
     $("wav").disabled = false;
   };
