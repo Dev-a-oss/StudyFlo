@@ -288,3 +288,33 @@
   const l = d.createElement("link"); l.rel = "stylesheet"; l.href = "glass.css"; d.head.appendChild(l);
   const s = d.createElement("script"); s.src = "glass.js"; s.defer = true; d.head.appendChild(s);
 })();
+
+/* Boot-up intro: the short "Liquid Gold" logo animation, once per browser session.
+   Tap or press any key to skip. Off with Settings → Appearance, reduced motion, or ?nointro. */
+(() => {
+  const d = document, root = d.documentElement;
+  let off = false;
+  try { off = localStorage.getItem("sf-intro") === "off" || sessionStorage.getItem("sf-intro-seen") === "1"; } catch {}
+  if (off || /[?&]nointro\b/.test(location.search) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try { sessionStorage.setItem("sf-intro-seen", "1"); } catch {}
+  const ov = d.createElement("div"); ov.id = "sf-intro"; ov.setAttribute("role", "presentation");
+  ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#0a0806;transition:opacity .5s ease;cursor:pointer";
+  ov.innerHTML = '<canvas style="width:100%;height:100%;display:block"></canvas><span style="position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(217,205,177,.45)">Tap to skip</span>';
+  root.appendChild(ov);
+  const cv = ov.firstChild;
+  let run = null, gone = false;
+  const end = () => {
+    if (gone) return; gone = true; run?.stop();
+    ov.style.opacity = "0"; ov.style.pointerEvents = "none"; setTimeout(() => ov.remove(), 520);
+    removeEventListener("keydown", end, true);
+  };
+  ov.addEventListener("click", end); addEventListener("keydown", end, true);
+  setTimeout(end, 6000);                                   // never block the app
+  const s = d.createElement("script"); s.src = "intro.js";
+  s.onload = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+    let sound = true; try { sound = localStorage.getItem("sf-intro-sound") !== "off"; } catch {}
+    run = window.SFIntro.play(cv, { variant: "short", sound, keepEnd: true, onDone: end });
+  };
+  s.onerror = end; d.head.appendChild(s);
+})();

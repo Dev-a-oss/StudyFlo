@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0806"/>
+<title>StudyFlow • Logo intro</title>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="intro.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--gold:#d4af37;--gold-hi:#f5dc8a;--gold-deep:#b8860b;--txt:#f3ead3;--mu:#9a8f76;--line:rgba(212,175,55,.18);--line2:rgba(212,175,55,.3);}
+*{box-sizing:border-box;margin:0;}
+html,body{height:100%;background:#050403;color:var(--txt);font-family:"DM Sans",system-ui,sans-serif;}
+body{display:grid;grid-template-rows:auto 1fr auto;min-height:100dvh;}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.4rem;}
+header a{display:inline-flex;align-items:center;gap:.4rem;color:var(--mu);text-decoration:none;font-size:.86rem;font-weight:600;}
+header a:hover{color:var(--gold-hi);}
+header a svg{width:16px;height:16px;}
+h1{font:600 1.4rem "Cormorant Garamond",serif;}
+h1 em{font-style:italic;color:var(--gold-hi);}
+.stage{display:grid;place-items:center;padding:0 1rem;min-height:0;}
+.frame{position:relative;max-height:calc(100dvh - 190px);max-width:100%;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 120px rgba(0,0,0,.7);background:#0a0806;}
+.frame canvas{display:block;width:100%;height:100%;}
+.frame.port{aspect-ratio:9/16;height:calc(100dvh - 190px);}
+.frame.land{aspect-ratio:4/3;width:min(100%,calc((100dvh - 190px) * 4 / 3));}
+.big{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,4,3,.35);border:0;cursor:pointer;color:#120e06;}
+.big span{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 0 0 10px rgba(212,175,55,.12),0 20px 50px rgba(212,175,55,.35);}
+.big svg{width:34px;height:34px;margin-left:4px;}
+.big[hidden]{display:none;}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;padding:1rem;}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);}
+.seg button{min-height:38px;padding:0 .9rem;border:0;border-radius:9px;background:none;color:var(--mu);font:600 .82rem "DM Sans",sans-serif;cursor:pointer;}
+.seg button[aria-pressed="true"]{background:rgba(212,175,55,.16);color:var(--gold-hi);}
+.btn{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 1.1rem;border-radius:12px;border:1px solid var(--line2);background:none;color:var(--txt);font:600 .88rem "DM Sans",sans-serif;cursor:pointer;}
+.btn:hover{border-color:var(--gold);color:var(--gold-hi);}
+.btn.gold{border:0;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));}
+.btn:disabled{opacity:.5;cursor:default;}
+.btn svg{width:16px;height:16px;}
+.btn.rec{border-color:rgba(248,113,113,.5);color:#fca5a5;}
+.btn.rec.on{background:#b91c1c;border-color:#b91c1c;color:#fff;}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.note{text-align:center;font-size:.76rem;color:var(--mu);padding:0 1rem 1rem;}
+@media (max-width:600px){ .frame.port{height:calc(100dvh - 250px);} .note{display:none;} }
+</style>
+</head>
+<body>
+<header>
+  <a href="settings.html#s-look"><i data-lucide="arrow-left"></i>Back</a>
+  <h1>Logo <em>intro</em></h1>
+  <span style="width:60px"></span>
+</header>
+
+<div class="stage">
+  <div class="frame port" id="frame">
+    <canvas id="cv" width="1080" height="1920" aria-label="StudyFlow logo intro animation"></canvas>
+    <button class="big" id="big" aria-label="Play the intro with sound"><span><i data-lucide="play"></i></span></button>
+  </div>
+</div>
+
+<div>
+  <div class="bar">
+    <div class="seg" id="len" role="group" aria-label="Length"><button data-v="full" aria-pressed="true">Full · 8.5s</button><button data-v="short" aria-pressed="false">App opener · 2.8s</button></div>
+    <div class="seg" id="fmt" role="group" aria-label="Format"><button data-v="1080x1920" aria-pressed="true">Phone 1080×1920</button><button data-v="1600x1200" aria-pressed="false">Tablet 1600×1200</button></div>
+    <button class="btn gold" id="play"><i data-lucide="play"></i>Play</button>
+    <button class="btn" id="mute" aria-pressed="false"><i data-lucide="volume-2"></i><span>Sound on</span></button>
+    <button class="btn rec" id="rec"><i data-lucide="circle"></i><span>Record video</span></button>
+  </div>
+  <p class="note" id="note">Recording saves the animation with its sound as a video file at the size you pick, ready for TikTok, Reels or Stories.</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id), cv = $("cv");
+  let variant = "full", size = [1080, 1920], sound = true, cur = null, recorder = null;
+  const pick = (box, v) => box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  function setSize() {
+    cv.width = size[0]; cv.height = size[1];
+    $("frame").className = "frame " + (size[1] > size[0] ? "port" : "land");
+  }
+  function play(record) {
+    cur?.stop(); $("big").hidden = true;
+    cur = SFIntro.play(cv, { variant, sound, audioDest: record, keepEnd: false, onDone: () => { if (!record) $("big").hidden = false; } });
+    return cur;
+  }
+  $("len").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; variant = b.dataset.v; pick($("len"), variant); cur?.stop(); $("big").hidden = false; still(); };
+  $("fmt").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; size = b.dataset.v.split("x").map(Number); pick($("fmt"), b.dataset.v); setSize(); cur?.stop(); $("big").hidden = false; still(); };
+  $("play").onclick = () => play(); $("big").onclick = () => play();
+  $("mute").onclick = () => {
+    sound = !sound; $("mute").setAttribute("aria-pressed", String(!sound));
+    $("mute").innerHTML = `<i data-lucide="${sound ? "volume-2" : "volume-x"}"></i><span>${sound ? "Sound on" : "Sound off"}</span>`; lucide.createIcons();
+  };
+  $("rec").onclick = () => {
+    if (recorder) return;
+    if (!cv.captureStream || !window.MediaRecorder) { $("note").textContent = "This browser can't record video. Try Chrome or Edge on a computer."; return; }
+    const run = play(true), stream = cv.captureStream(30);
+    run.audioStream?.getAudioTracks().forEach(t => stream.addTrack(t));
+    const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+    const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+    const chunks = []; recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6 });
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      const ext = (recorder.mimeType || mime).includes("mp4") ? "mp4" : "webm";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || mime }));
+      a.download = `studyflow-intro-${variant}-${size.join("x")}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      recorder = null; $("rec").classList.remove("on"); $("rec").querySelector("span").textContent = "Record video"; $("big").hidden = false;
+      $("note").textContent = `Saved as ${ext.toUpperCase()}. ${ext === "webm" ? "Most apps accept WebM; if one doesn't, convert it to MP4 with any free converter." : ""}`;
+    };
+    recorder.start(); $("rec").classList.add("on"); $("rec").querySelector("span").textContent = "Recording…";
+    setTimeout(() => recorder?.state === "recording" && recorder.stop(), run.duration * 1000 + 400);
+  };
+  setSize(); lucide.createIcons();
+  // first frame, still, until someone presses play (sound needs a tap)
+  const still = () => SFIntro.play(cv, { variant, still: SFIntro.timelines[variant].fadeOut[0] - .2 });
+  still();
+})();
+</script>
+</body>
+</html>
