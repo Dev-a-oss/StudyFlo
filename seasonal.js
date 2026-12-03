@@ -9,6 +9,8 @@
   const d = document, root = d.documentElement;
   if (window.SFSeason) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // <script src="seasonal.js" data-colors="off" data-hello="off">: falling layer and extras only (used on the landing page)
+  const opt = document.currentScript?.dataset || {}, COLORS = opt.colors !== "off", HELLO = opt.hello !== "off";
 
   const SEASONS = {
     winter:    { name: "Winter",        hello: "It's snowing on StudyFlow",            acc: "186,216,240", hi: "236,246,255", lo: "84,116,148",  deep: "140,176,206", find: "present" },
@@ -43,7 +45,7 @@
   const VARS = ["--acc", "--acc-hi", "--acc-lo", "--acc-deep", "--gold", "--gold-hi", "--gold-lo", "--gold-deep"];
   function paintVars(id) {
     const s = SEASONS[id], st = root.style;
-    if (!s) return;
+    if (!s || !COLORS) return;
     st.setProperty("--acc", s.acc); st.setProperty("--acc-hi", s.hi); st.setProperty("--acc-lo", s.lo); st.setProperty("--acc-deep", s.deep);
     st.setProperty("--gold", `rgb(${s.acc})`); st.setProperty("--gold-hi", `rgb(${s.hi})`); st.setProperty("--gold-lo", `rgb(${s.lo})`); st.setProperty("--gold-deep", `rgb(${s.deep})`);
   }
@@ -51,7 +53,7 @@
   const css = d.createElement("style");
   css.textContent = `
 #sf-season{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250;}
-html[data-season] ::selection{background:rgba(var(--acc),.35);}
+html[data-season]:not([data-season-colors]) ::selection{background:rgba(var(--acc),.35);}
 html[data-season="winter"] .brand-mark,html[data-season="winter"] .ai-mark{position:relative;}
 html[data-season="winter"] .brand-mark::after{content:"";position:absolute;left:-3px;right:-3px;top:-5px;height:11px;border-radius:9px 9px 6px 6px;
   background:radial-gradient(circle at 20% 100%,#fff 4px,transparent 5px),radial-gradient(circle at 55% 110%,#fff 5px,transparent 6px),linear-gradient(#fff,#e8f2fb);
@@ -172,6 +174,7 @@ html[data-season="valentine"] .brand-mark{animation:sfBeat 1.6s ease-in-out infi
 
   /* ── hello note, once per holiday per year ── */
   function hello(id) {
+    if (!HELLO) return;
     const key = `sf-season-hello-${id}-${new Date().getFullYear()}`;
     try { if (localStorage.getItem(key) || getChoice() !== "auto") return; localStorage.setItem(key, "1"); } catch { return; }
     const n = d.createElement("div"); n.className = "sf-hello"; n.setAttribute("role", "status");
@@ -244,7 +247,7 @@ html[data-season="valentine"] .brand-mark{animation:sfBeat 1.6s ease-in-out infi
       window.SFPrefs?.reapply?.();                                       // put the accent picked in Settings back
       return;
     }
-    root.dataset.season = id; paintVars(id);
+    root.dataset.season = id; if (!COLORS) root.dataset.seasonColors = "off"; paintVars(id);
     const go = () => { start(); hello(id); peek(id); };
     if (d.body) go(); else d.addEventListener("DOMContentLoaded", go, { once: true });
   }
