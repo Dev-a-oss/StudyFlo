@@ -270,6 +270,7 @@ main{display:flex;flex-direction:column;height:100vh;}
     <a href="upload.html" class="nav"><i data-lucide="upload"></i>Upload</a>
     <a href="assistant.html" class="nav on" aria-current="page"><i data-lucide="sparkles"></i>AI Assistant</a>
     <a href="flashcards.html" class="nav"><i data-lucide="gallery-vertical-end"></i>Flashcards</a>
+    <a href="notes.html" class="nav"><i data-lucide="notebook-pen"></i>Notes</a>
     <a href="exams.html" class="nav"><i data-lucide="calendar-check"></i>Exam Plan</a>
     <a href="calendar.html" class="nav"><i data-lucide="calendar-days"></i>Calendar</a>
     <a href="games.html" class="nav"><i data-lucide="gamepad-2"></i>Study Break</a>
@@ -915,6 +916,15 @@ onAuthStateChanged(auth, user => {
   loadStudy();
   const q = new URLSearchParams(location.search).get("q");
   if (q) { $("input").value = q.slice(0, 4000); autosize(); }
+  // a note handed over from Notes ("Ask AI")
+  let hand = null; try { hand = JSON.parse(sessionStorage.getItem("sf-ai-attach")); sessionStorage.removeItem("sf-ai-attach"); } catch {}
+  if (hand && typeof hand.text === "string" && hand.text.trim()) {
+    const text = hand.text.trim();
+    att = { name: String(hand.name || "Note.md").slice(0, 80), text, words: (text.match(/\S+/g) || []).length };
+    renderChips(); autosize();
+    if (!$("input").value) { $("input").value = "Help me understand and revise this note."; autosize(); }
+    $("input").focus();
+  }
 });
 </script>
 <script>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#070605"/>
+<title>StudyFlow • Notes</title>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app-shell.css">
+<link rel="stylesheet" href="theme-gold.css">
+<script src="customize.js"></script>
+<script src="seasonal.js"></script>
+<script src="streak.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="ai-config.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+[hidden]{display:none!important;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:0 1.05rem;border-radius:12px;border:1px solid var(--line2);background:none;color:var(--txt);cursor:pointer;font-size:.88rem;font-weight:600;text-decoration:none;white-space:nowrap;}
+.btn:hover{border-color:var(--gold);color:var(--gold-hi);}
+.btn.gold{border:0;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));box-shadow:0 10px 26px rgba(var(--acc),.2);}
+.btn.gold:hover{color:#120e06;filter:brightness(1.05);}
+.btn:disabled{opacity:.45;cursor:default;filter:none;}
+.btn svg{width:16px;height:16px;}
+.btn:focus-visible,.icon-btn:focus-visible,.tb button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.icon-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;border:1px solid var(--line2);background:none;color:var(--txt);cursor:pointer;flex:none;}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold-hi);}
+.icon-btn.on{border-color:var(--gold);color:var(--gold-hi);background:rgba(var(--acc),.1);}
+.icon-btn svg{width:17px;height:17px;}
+.field{width:100%;min-height:44px;padding:.6rem .9rem;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.35);color:var(--txt);font:16px var(--sans);outline:none;color-scheme:dark;}
+.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--acc),.1);}
+.field::placeholder{color:var(--dim);}
+.page{max-width:1320px;}
+.head{margin-bottom:1.4rem;}
+.head-acts{display:flex;gap:.5rem;position:relative;}
+.sync-note{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem .9rem;border-radius:12px;border:1px solid rgba(var(--acc),.3);background:rgba(var(--acc),.06);font-size:.82rem;color:#d9cdb1;margin-bottom:1rem;}
+.sync-note svg{width:16px;height:16px;color:var(--gold-hi);flex:none;margin-top:2px;}
+
+/* templates menu */
+.tpl{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:290px;padding:.45rem;border-radius:16px;background:#0d0b08;border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.55);display:grid;gap:2px;}
+.tpl button{display:flex;gap:.7rem;align-items:flex-start;text-align:left;padding:.6rem .65rem;border:0;border-radius:11px;background:none;color:var(--txt);cursor:pointer;}
+.tpl button:hover,.tpl button:focus-visible{background:rgba(var(--acc),.08);outline:none;}
+.tpl svg{width:17px;height:17px;color:var(--gold-hi);flex:none;margin-top:2px;}
+.tpl b{display:block;font-size:.86rem;font-weight:600;}
+.tpl small{display:block;font-size:.74rem;color:var(--mu);}
+
+/* layout */
+.nb{display:grid;grid-template-columns:320px minmax(0,1fr);gap:1rem;height:calc(100vh - 205px);min-height:480px;}
+.list{display:flex;flex-direction:column;min-height:0;padding:.8rem;}
+.search{display:flex;align-items:center;gap:.5rem;padding:0 .75rem;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);}
+.search svg{width:16px;height:16px;color:var(--mu);flex:none;}
+.search input{flex:1;min-width:0;height:42px;border:0;background:none;color:var(--txt);font:16px var(--sans);outline:none;}
+.subs{display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;padding:.6rem 0 .2rem;flex:none;}
+.subs::-webkit-scrollbar{display:none;}
+.subs button{flex:none;min-height:30px;padding:0 .7rem;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mu);font-size:.74rem;font-weight:600;cursor:pointer;}
+.subs button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-hi);background:rgba(var(--acc),.1);}
+.items{list-style:none;overflow-y:auto;flex:1;margin-top:.4rem;display:grid;align-content:start;gap:2px;}
+.items button{width:100%;text-align:left;padding:.7rem .75rem;border:0;border-radius:12px;background:none;color:var(--txt);cursor:pointer;display:grid;gap:.15rem;position:relative;}
+.items button:hover{background:rgba(var(--acc),.05);}
+.items button.cur{background:rgba(var(--acc),.1);box-shadow:inset 2px 0 0 var(--gold);}
+.items b{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:1.2rem;}
+.items .ex{font-size:.76rem;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;}
+.items .mt{font-size:.68rem;color:var(--dim);display:flex;gap:.4rem;align-items:center;}
+.items .mt span.s{color:var(--gold-hi);font-weight:600;}
+.items .pin{position:absolute;top:.75rem;right:.7rem;width:13px;height:13px;color:var(--gold-hi);}
+.items mark{background:rgba(var(--acc),.25);color:var(--gold-hi);border-radius:3px;}
+.items .none{padding:1.4rem .6rem;text-align:center;font-size:.84rem;color:var(--mu);}
+
+.ed{display:flex;flex-direction:column;min-height:0;overflow:hidden;}
+.ed-top{display:flex;align-items:center;gap:.4rem;padding:.7rem .8rem;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.ed-top .back{display:none;}
+.ed-top .sp{flex:1;}
+.save{font-size:.74rem;color:var(--dim);display:flex;align-items:center;gap:.35rem;margin-right:.3rem;white-space:nowrap;}
+.save i.d{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block;}
+.save.dirty i.d{background:var(--gold);}
+.ed-title{border:0;background:none;color:var(--txt);font:600 clamp(1.6rem,2.6vw,2.2rem)/1.15 var(--serif);outline:none;width:100%;padding:1rem 1.3rem .2rem;}
+.ed-title::placeholder{color:var(--dim);}
+.ed-meta{display:flex;align-items:center;gap:.6rem;padding:.2rem 1.3rem .7rem;font-size:.76rem;color:var(--mu);flex-wrap:wrap;}
+.ed-meta input{width:170px;height:30px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--gold-hi);font:600 .76rem var(--sans);padding:0 .75rem;outline:none;}
+.ed-meta input:focus{border-color:var(--gold);}
+.ed-meta input::placeholder{color:var(--dim);font-weight:500;}
+.tb{display:flex;align-items:center;gap:2px;padding:.35rem .8rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none;}
+.tb::-webkit-scrollbar{display:none;}
+.tb button{flex:none;width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--mu);cursor:pointer;display:grid;place-items:center;}
+.tb button:hover{color:var(--gold-hi);background:rgba(var(--acc),.08);}
+.tb button svg{width:16px;height:16px;}
+.tb .sep{width:1px;height:20px;background:var(--line);margin:0 .3rem;flex:none;}
+.tb .modes{margin-left:auto;display:flex;gap:2px;padding:2px;border-radius:10px;border:1px solid var(--line);flex:none;}
+.tb .modes button{width:auto;padding:0 .65rem;height:28px;font-size:.74rem;font-weight:600;border-radius:8px;}
+.tb .modes button[aria-pressed="true"]{background:rgba(var(--acc),.16);color:var(--gold-hi);}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:1fr;}
+.panes.split{grid-template-columns:1fr 1fr;}
+.panes.split .src{border-right:1px solid var(--line);}
+.src{width:100%;height:100%;resize:none;border:0;background:none;color:#efe6d2;font:16px/1.75 var(--sans);padding:1rem 1.3rem 3rem;outline:none;tab-size:2;}
+.src::placeholder{color:var(--dim);}
+.note-view{overflow-y:auto;padding:1rem 1.3rem 3rem;min-height:0;}
+.empty-ed{flex:1;display:grid;place-items:center;text-align:center;padding:2rem;color:var(--mu);}
+.empty-ed .ic{width:64px;height:64px;border-radius:20px;margin:0 auto 1rem;display:grid;place-items:center;color:#120e06;background:linear-gradient(145deg,var(--gold-hi),var(--gold) 50%,var(--gold-deep));box-shadow:0 10px 30px rgba(var(--acc),.3);}
+.empty-ed .ic svg{width:28px;height:28px;}
+.empty-ed h2{font:600 1.9rem var(--serif);color:var(--txt);margin-bottom:.3rem;}
+.empty-ed p{max-width:40ch;margin:0 auto 1.2rem;font-size:.9rem;}
+.empty-ed .row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;}
+
+/* rendered note */
+.md{font-size:.98rem;line-height:1.75;color:#efe6d2;overflow-wrap:anywhere;}
+.md > *:first-child{margin-top:0;}
+.md p{margin:.6em 0;}
+.md h1,.md h2,.md h3{font-family:var(--serif);font-weight:600;color:var(--txt);margin:1.1em 0 .4em;line-height:1.2;}
+.md h1{font-size:1.7rem;} .md h2{font-size:1.4rem;} .md h3{font-size:1.15rem;}
+.md ul,.md ol{padding-left:1.3em;margin:.5em 0;}
+.md li{margin:.25em 0;}
+.md li::marker{color:var(--gold);}
+.md li.task{list-style:none;margin-left:-1.3em;display:flex;gap:.55rem;align-items:flex-start;}
+.md li.task input{width:17px;height:17px;margin-top:.38em;accent-color:var(--gold);cursor:pointer;flex:none;}
+.md li.task.done > span{color:var(--mu);text-decoration:line-through;}
+.md strong{color:var(--gold-hi);font-weight:600;}
+.md a{color:var(--gold-hi);}
+.md blockquote{border-left:2px solid var(--gold);margin:.8em 0;padding:.2em 0 .2em 1em;color:#d9cdb1;background:rgba(var(--acc),.04);border-radius:0 10px 10px 0;}
+.md code{font:.86em 'JetBrains Mono',ui-monospace,monospace;background:rgba(var(--acc),.08);border:1px solid var(--line);padding:.1em .35em;border-radius:6px;}
+.md pre{background:#0b0907;border:1px solid var(--line);border-radius:12px;padding:1rem;overflow-x:auto;margin:.8em 0;}
+.md pre code{background:none;border:0;padding:0;font-size:.84rem;}
+.md table{border-collapse:collapse;margin:.8em 0;font-size:.9rem;display:block;overflow-x:auto;}
+.md th,.md td{border:1px solid var(--line);padding:.45em .7em;text-align:left;}
+.md th{background:rgba(var(--acc),.08);color:var(--gold-hi);}
+.md hr{border:0;border-top:1px solid var(--line);margin:1.4em 0;}
+.md .katex{font-size:1.06em;}
+.md .katex-display{overflow-x:auto;overflow-y:hidden;padding:.3em 0;}
+
+/* dialogs, toast */
+.ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem;}
+.ov.on{display:flex;}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.dlg{width:min(560px,100%);max-height:calc(100dvh - 2rem);overflow:auto;padding:1.4rem;border-radius:20px;background:#0d0b08;border:1px solid var(--line2);display:grid;gap:.85rem;animation:pop .3s cubic-bezier(.3,1.4,.5,1);}
+.dlg h3{font:600 1.5rem var(--serif);}
+.dlg .sub{font-size:.84rem;color:var(--mu);margin-top:-.4rem;}
+.dlg label{display:grid;gap:.35rem;font-size:.8rem;font-weight:600;color:#d9cdb1;}
+.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.dlg .acts{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;}
+.c-status{display:flex;align-items:center;gap:.6rem;font-size:.86rem;color:var(--mu);}
+.c-status .err{color:#fca5a5;}
+.dots{display:inline-flex;gap:4px;} .dots i{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:bob 1.2s infinite ease-in-out;}
+.dots i:nth-child(2){animation-delay:.15s} .dots i:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.drafts{list-style:none;display:grid;gap:.45rem;max-height:min(42vh,380px);overflow:auto;}
+.drafts li{display:grid;grid-template-columns:auto 1fr;gap:.6rem;align-items:start;padding:.55rem .65rem;border-radius:12px;border:1px solid var(--line);}
+.drafts li.off{opacity:.45;}
+.drafts input[type=checkbox]{width:18px;height:18px;margin-top:.55rem;accent-color:var(--gold);}
+.drafts .pair{display:grid;gap:.3rem;min-width:0;}
+.drafts .pair input{height:36px;border-radius:9px;border:1px solid transparent;background:rgba(0,0,0,.25);color:var(--txt);font:15px var(--sans);padding:0 .55rem;width:100%;}
+.drafts .pair input.fr{font-weight:600;}
+.drafts .pair input:focus{outline:none;border-color:var(--gold);}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:500;padding:.6rem .7rem .6rem 1rem;border-radius:12px;background:#15110b;border:1px solid var(--line2);font-size:.85rem;transition:all .3s;pointer-events:none;display:flex;align-items:center;gap:.7rem;}
+.toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto;}
+.toast button,.toast a{border:0;background:none;color:var(--gold-hi);font-weight:700;cursor:pointer;font-size:.85rem;padding:.2rem .3rem;}
+.tabbar{display:none;}
+
+@media (max-width:1100px){ .nb{grid-template-columns:270px minmax(0,1fr);} .tb .modes .split-only{display:none;} .panes.split{grid-template-columns:1fr;} .panes.split .note-view{display:none;} }
+@media (max-width:860px){
+  .nb{grid-template-columns:1fr;height:auto;min-height:0;}
+  .nb[data-view="list"] .ed{display:none;}
+  .nb[data-view="note"] .list{display:none;}
+  .nb[data-view="note"] .ed{height:calc(100dvh - 150px);}
+  .nb[data-view="note"] ~ .head, .head.hide-m{display:none;}
+  .items{max-height:none;}
+  .ed-top .back{display:grid;}
+  .head-acts{width:100%;} .head-acts > .btn{flex:1;}
+  .tpl{left:0;right:auto;width:min(290px,calc(100vw - 2rem));}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:150;padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom));background:rgba(10,8,6,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line);}
+  .tabbar a{display:grid;justify-items:center;gap:3px;padding:.35rem 0;text-decoration:none;color:var(--mu);font-size:.66rem;font-weight:600;}
+  .tabbar a svg{width:21px;height:21px;}
+  main{padding-bottom:84px;}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom));}
+  .dlg .two{grid-template-columns:1fr;}
+}
+@media (max-width:560px){ .ed-top .hide-s{display:none;} .tb .modes button{padding:0 .5rem;} }
+@media (prefers-reduced-motion:reduce){ .dlg{animation:none;} }
+</style>
+</head>
+<body>
+
+<button class="ham" id="ham" aria-label="Open menu" aria-controls="side" aria-expanded="false"><i data-lucide="menu"></i></button>
+<div class="scrim" id="scrim"></div>
+
+<aside class="side" id="side">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"><svg viewBox="76 53 360 360" fill="#120e06" aria-hidden="true"><path d="M248 404C204 374 148 364 98 370L98 236C150 228 208 240 248 274ZM264 404C308 374 364 364 414 370L414 236C362 228 304 240 264 274ZM256 268C226 226 232 168 282 128C272 166 286 190 304 206C312 178 330 160 354 150C350 202 320 246 256 268ZM378 62C381.1 83 387 88.8 408 92C387 95.2 381.1 101 378 122C374.9 101 369 95.2 348 92C369 88.8 374.9 83 378 62Z"/></svg></span>
+    <span class="brand-name">Study<span>Flow</span></span>
+  </a>
+  <nav class="side-scroll" aria-label="Main">
+    <div class="grp">Study</div>
+    <a href="index.html" class="nav"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="resources.html" class="nav"><i data-lucide="library"></i>Resources</a>
+    <a href="upload.html" class="nav"><i data-lucide="upload"></i>Upload</a>
+    <a href="assistant.html" class="nav"><i data-lucide="sparkles"></i>AI Assistant</a>
+    <a href="flashcards.html" class="nav"><i data-lucide="gallery-vertical-end"></i>Flashcards</a>
+    <a href="notes.html" class="nav on" aria-current="page"><i data-lucide="notebook-pen"></i>Notes</a>
+    <a href="exams.html" class="nav"><i data-lucide="calendar-check"></i>Exam Plan</a>
+    <a href="calendar.html" class="nav"><i data-lucide="calendar-days"></i>Calendar</a>
+    <a href="games.html" class="nav"><i data-lucide="gamepad-2"></i>Study Break</a>
+    <div class="grp">People</div>
+    <a href="community.html" class="nav"><i data-lucide="users"></i>Community</a>
+    <a href="rooms.html" class="nav"><i data-lucide="door-open"></i>Study Rooms</a>
+    <a href="chat.html" class="nav"><i data-lucide="messages-square"></i>Group Chat</a>
+    <a href="dm.html" class="nav"><i data-lucide="mail"></i>Messages<span class="badge" id="navUnread" hidden>0</span></a>
+    <div class="grp">Account</div>
+    <a href="profile.html" class="nav"><i data-lucide="user-round"></i>Profile</a>
+    <a href="premium.html" class="nav"><i data-lucide="crown"></i>Premium</a>
+    <a href="settings.html" class="nav"><i data-lucide="settings-2"></i>Settings</a>
+    <a href="faq.html" class="nav"><i data-lucide="circle-help"></i>Help &amp; FAQ</a>
+  </nav>
+  <div class="side-foot">
+    <a href="profile.html" class="me">
+      <span class="av" id="sideAv" data-my-avatar></span>
+      <span style="min-width:0"><span class="me-name" id="sideName" style="display:block">&nbsp;</span><span class="me-mail" id="sideMail" style="display:block">&nbsp;</span></span>
+    </a>
+    <button type="button" class="me-cam" id="meCam" aria-label="Change profile photo" title="Change profile photo"><i data-lucide="camera"></i></button>
+  </div>
+</aside>
+<main>
+<div class="page">
+  <header class="head" id="head">
+    <div><div class="date">Notes</div><h1>Your <em>notes.</em></h1>
+      <p class="lede">Write, organise and revise. Turn any note into flashcards or ask the AI about it.</p></div>
+    <div class="head-acts">
+      <button class="btn gold" id="newBtn" aria-haspopup="true" aria-expanded="false"><i data-lucide="plus"></i>New note<i data-lucide="chevron-down"></i></button>
+      <div class="tpl" id="tpl" hidden role="menu"></div>
+    </div>
+  </header>
+  <div class="sync-note" id="syncNote" hidden><i data-lucide="hard-drive"></i><span></span></div>
+
+  <div class="nb" id="nb" data-view="list">
+    <section class="card list" aria-label="All notes">
+      <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Search notes" aria-label="Search notes"></label>
+      <div class="subs" id="subs" role="group" aria-label="Filter by subject"></div>
+      <ul class="items" id="items"></ul>
+    </section>
+
+    <section class="card ed" id="ed" aria-label="Note">
+      <div class="empty-ed" id="emptyEd">
+        <div><span class="ic"><i data-lucide="notebook-pen"></i></span><h2>Start writing</h2>
+          <p>Pick a note on the left, or start a new one. Notes save as you type, on this device and to your account.</p>
+          <div class="row"><button class="btn gold" data-tpl="blank"><i data-lucide="plus"></i>Blank note</button><button class="btn" data-tpl="lecture"><i data-lucide="presentation"></i>Lecture notes</button></div></div>
+      </div>
+      <div id="edBody" hidden style="display:flex;flex-direction:column;min-height:0;flex:1">
+        <div class="ed-top">
+          <button class="icon-btn back" id="backBtn" aria-label="Back to all notes"><i data-lucide="arrow-left"></i></button>
+          <span class="save" id="saveSt"><i class="d"></i><span>Saved</span></span>
+          <span class="sp"></span>
+          <button class="icon-btn" id="pinBtn" aria-label="Pin note" title="Pin to the top"><i data-lucide="pin"></i></button>
+          <button class="icon-btn" id="cardsBtn" aria-label="Make flashcards from this note" title="Make flashcards with AI"><i data-lucide="gallery-vertical-end"></i></button>
+          <button class="icon-btn" id="askBtn" aria-label="Ask the AI about this note" title="Ask the AI about this note"><i data-lucide="sparkles"></i></button>
+          <button class="icon-btn hide-s" id="dlBtn" aria-label="Download as Markdown" title="Download as Markdown"><i data-lucide="download"></i></button>
+          <button class="icon-btn" id="delBtn" aria-label="Delete note" title="Delete note"><i data-lucide="trash-2"></i></button>
+        </div>
+        <input class="ed-title" id="title" maxlength="120" placeholder="Untitled note" aria-label="Title">
+        <div class="ed-meta"><input id="subj" list="subjList" maxlength="40" placeholder="+ Subject" aria-label="Subject"><datalist id="subjList"></datalist><span id="meta"></span></div>
+        <div class="tb" role="toolbar" aria-label="Formatting">
+          <button data-f="h" title="Heading" aria-label="Heading"><i data-lucide="heading-2"></i></button>
+          <button data-f="b" title="Bold (Ctrl+B)" aria-label="Bold"><i data-lucide="bold"></i></button>
+          <button data-f="i" title="Italic (Ctrl+I)" aria-label="Italic"><i data-lucide="italic"></i></button>
+          <span class="sep"></span>
+          <button data-f="ul" title="Bullet list" aria-label="Bullet list"><i data-lucide="list"></i></button>
+          <button data-f="ol" title="Numbered list" aria-label="Numbered list"><i data-lucide="list-ordered"></i></button>
+          <button data-f="task" title="Checklist" aria-label="Checklist"><i data-lucide="list-checks"></i></button>
+          <button data-f="q" title="Quote" aria-label="Quote"><i data-lucide="quote"></i></button>
+          <span class="sep"></span>
+          <button data-f="code" title="Code" aria-label="Code"><i data-lucide="code"></i></button>
+          <button data-f="math" title="Maths, e.g. $x^2$" aria-label="Maths"><i data-lucide="sigma"></i></button>
+          <button data-f="link" title="Link" aria-label="Link"><i data-lucide="link"></i></button>
+          <button data-f="table" title="Table" aria-label="Table"><i data-lucide="table"></i></button>
+          <div class="modes" role="group" aria-label="View"><button data-m="write">Write</button><button data-m="split" class="split-only">Split</button><button data-m="read">Read</button></div>
+        </div>
+        <div class="panes" id="panes">
+          <textarea class="src" id="src" placeholder="Start typing. Use the toolbar or Markdown: # heading, **bold**, - list, - [ ] checklist, $x^2$ for maths." aria-label="Note text"></textarea>
+          <div class="note-view md" id="pv"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<div class="ov" id="cardsOv"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cardsT">
+  <h3 id="cardsT">Make flashcards</h3>
+  <p class="sub">From this note. Uses 1 of today's AI messages. Untick or edit any card before adding.</p>
+  <div class="c-status" id="cStatus"></div>
+  <ul class="drafts" id="cDrafts"></ul>
+  <div class="two">
+    <label>Add to<select class="field" id="cDeck"></select></label>
+    <label id="cNameL">New deck name<input class="field" id="cName" maxlength="60"></label>
+  </div>
+  <div class="acts"><button class="btn" type="button" id="cCancel">Cancel</button><button class="btn gold" type="button" id="cAdd" disabled><i data-lucide="gallery-vertical-end"></i><span>Add cards</span></button></div>
+</div></div>
+
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="index.html"><i data-lucide="house"></i>Home</a>
+  <a href="resources.html"><i data-lucide="library"></i>Library</a>
+  <a href="community.html"><i data-lucide="users"></i>Community</a>
+  <a href="assistant.html"><i data-lucide="sparkles"></i>AI</a>
+  <a href="dm.html"><i data-lucide="mail"></i>DMs</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { openAvatarEditor, paintAvatar } from "./avatar.js";
+
+const app = initializeApp({ apiKey:"AIzaSyA-4YyVROZz-OIAGTWhpMMpuJe2Xag9Fig", authDomain:"vibe-jolt.firebaseapp.com", projectId:"vibe-jolt",
+  storageBucket:"vibe-jolt.appspot.com", messagingSenderId:"386156754842", appId:"1:386156754842:web:8b5e45a3c7f20ac9616c23" });
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const icons = () => window.lucide && lucide.createIcons();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid8 = () => Math.random().toString(36).slice(2, 10);
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const AI = (window.STUDYFLOW_AI_ENDPOINT || "").replace(/\/$/, "");
+function toast(m, act) {
+  const t = $("toast"); t.innerHTML = `<span>${esc(m)}</span>` + (act ? (act.href ? `<a href="${esc(act.href)}">${esc(act.label)}</a>` : `<button type="button">${esc(act.label)}</button>`) : "");
+  if (act?.run) t.querySelector("button").onclick = () => { t.classList.remove("on"); act.run(); };
+  t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), act ? 6000 : 2400);
+}
+const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : new Date(t).toLocaleDateString([], { day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" }); };
+
+const TEMPLATES = {
+  blank:    { name: "Blank note", icon: "file", hint: "Start from nothing", t: "", body: "" },
+  lecture:  { name: "Lecture notes", icon: "presentation", hint: "Key points, examples and questions", t: "Lecture: ",
+    body: "## Key points\n- \n\n## Examples\n- \n\n## Questions to follow up\n- [ ] \n\n## Summary in one sentence\n" },
+  cornell:  { name: "Cornell notes", icon: "columns-2", hint: "Cues, notes and a summary", t: "",
+    body: "## Cues and questions\n- \n\n## Notes\n- \n\n## Summary\n" },
+  revision: { name: "Revision summary", icon: "brain", hint: "Definitions, formulas, mistakes to avoid", t: "Revision: ",
+    body: "## Must know\n- \n\n## Definitions\n| Term | Meaning |\n|---|---|\n|  |  |\n\n## Formulas\n$$ $$\n\n## Mistakes I make\n- \n\n## Practice\n- [ ] Past paper question\n" },
+  lab:      { name: "Lab report", icon: "flask-conical", hint: "Aim, method, results, conclusion", t: "Lab: ",
+    body: "## Aim\n\n## Hypothesis\n\n## Method\n1. \n\n## Results\n| Trial | Measurement |\n|---|---|\n| 1 |  |\n\n## Conclusion\n" }
+};
+
+/* ════════ storage: this device first, then your account ════════ */
+let me = null, notes = {}, cur = null, localOnly = false, filter = "", query = "", mode = LS.get("sf-notes-mode", "write");
+const LKEY = () => `sf-notes-${me.uid}`;
+const saveLocal = () => LS.set(LKEY(), notes);
+const timers = {};
+function persist(id, now = false) {
+  saveLocal();
+  if (localOnly) { setSaved(true); return; }
+  clearTimeout(timers[id]);
+  const go = async () => {
+    try {
+      if (notes[id]) await setDoc(doc(db, "users", me.uid, "notes", id), { ...notes[id], syncedAt: serverTimestamp() });
+      else await deleteDoc(doc(db, "users", me.uid, "notes", id));
+      if (id === cur) setSaved(true);
+    } catch (e) { console.warn("notes sync:", e.code || e); if (e.code === "permission-denied") goLocal(); setSaved(true); }
+  };
+  now ? go() : (timers[id] = setTimeout(go, 900));
+}
+function goLocal() {
+  if (localOnly) return; localOnly = true;
+  $("syncNote").hidden = false;
+  $("syncNote").querySelector("span").textContent = "Your notes are saved on this device. Syncing to your account isn't switched on yet, so they won't appear on your other devices.";
+}
+async function load() {
+  notes = LS.get(LKEY(), {}); render();
+  try {
+    const snap = await getDocs(collection(db, "users", me.uid, "notes"));
+    snap.forEach(d => { const r = d.data(); if (!notes[d.id] || (r.updated || 0) > (notes[d.id].updated || 0)) notes[d.id] = { t: r.t || "", body: r.body || "", subj: r.subj || "", pin: !!r.pin, created: r.created || r.updated || Date.now(), updated: r.updated || Date.now() }; });
+    const remote = new Set(snap.docs.map(d => d.id));
+    Object.keys(notes).forEach(id => { if (!remote.has(id)) persist(id); });
+    saveLocal(); render(); if (cur && notes[cur]) fillEditor();
+  } catch (e) { console.warn("notes load:", e.code || e); if (e.code === "permission-denied") goLocal(); }
+}
+
+/* ════════ markdown with maths and checklists ════════ */
+marked.setOptions({ breaks: true, gfm: true });
+const MATH = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)|\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\s$](?:[^$\n]*?[^\s$\\])?)\$(?!\d)/g;
+function md(text) {
+  const maths = [];
+  const src = (text || "").replace(MATH, (m, code, d1, d2, i1, i2) => {
+    if (code) return code;
+    maths.push({ tex: d1 ?? d2 ?? i1 ?? i2, display: d1 != null || d2 != null, raw: m });
+    return `@@M${maths.length - 1}@@`;
+  });
+  const box = document.createElement("div");
+  box.innerHTML = DOMPurify.sanitize(marked.parse(src)).replace(/@@M(\d+)@@/g, (_, i) => {
+    const x = maths[+i]; if (!window.katex) return esc(x.raw);
+    try { return katex.renderToString(x.tex, { displayMode: x.display, throwOnError: false, trust: false }); } catch { return esc(x.raw); }
+  });
+  box.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+  // checklists: clickable, and each box knows which "- [ ]" line it is
+  box.querySelectorAll('li > input[type="checkbox"]').forEach((cb, n) => {
+    const li = cb.parentElement; li.classList.add("task"); if (cb.checked) li.classList.add("done");
+    cb.disabled = false; cb.dataset.n = n; cb.setAttribute("aria-label", "Done");
+    const span = document.createElement("span"); while (cb.nextSibling) span.appendChild(cb.nextSibling); li.appendChild(span);
+  });
+  return box.innerHTML;
+}
+const wordsOf = s => (s.match(/[\p{L}\p{N}'’-]+/gu) || []).length;
+const plain = s => (s || "").replace(/```[\s\S]*?```/g, " ").replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, " … ").replace(/[#>*_`|$\[\]()-]+/g, " ").replace(/\s+/g, " ").trim();
+
+/* ════════ list ════════ */
+function sorted() {
+  return Object.entries(notes).sort((a, b) => (b[1].pin - a[1].pin) || (b[1].updated - a[1].updated));
+}
+function render() {
+  const all = sorted(), subs = [...new Set(all.map(([, n]) => n.subj).filter(Boolean))].sort();
+  if (filter && !subs.includes(filter)) filter = "";
+  $("subs").innerHTML = subs.length ? [`<button data-s="" aria-pressed="${!filter}">All ${all.length}</button>`, ...subs.map(s => `<button data-s="${esc(s)}" aria-pressed="${filter === s}">${esc(s)}</button>`)].join("") : "";
+  $("subs").hidden = !subs.length;
+  $("subjList").innerHTML = [...new Set([...subs, ...Object.values(LS.get(`sf-decks-${me.uid}`, {})).map(d => d.subject).filter(Boolean)])].map(s => `<option value="${esc(s)}">`).join("");
+  const q = query.toLowerCase();
+  const list = all.filter(([, n]) => (!filter || n.subj === filter) && (!q || (n.t + "\n" + n.body + "\n" + n.subj).toLowerCase().includes(q)));
+  const hl = s => { const e = esc(s); if (!q) return e; const i = s.toLowerCase().indexOf(q); return i < 0 ? e : esc(s.slice(0, i)) + `<mark>${esc(s.slice(i, i + q.length))}</mark>` + esc(s.slice(i + q.length)); };
+  const excerpt = n => { const p = plain(n.body); if (!q) return p.slice(0, 140); const i = p.toLowerCase().indexOf(q); return i < 0 ? p.slice(0, 140) : (i > 40 ? "…" : "") + p.slice(Math.max(0, i - 40), i + 100); };
+  $("items").innerHTML = list.length ? list.map(([id, n]) => `<li><button data-id="${id}" class="${id === cur ? "cur" : ""}">
+      ${n.pin ? '<i data-lucide="pin" class="pin"></i>' : ""}<b>${hl(n.t || "Untitled note")}</b>
+      <span class="ex">${hl(excerpt(n)) || "<em>Empty</em>"}</span>
+      <span class="mt">${n.subj ? `<span class="s">${esc(n.subj)}</span>·` : ""}<span>${ago(n.updated)}</span></span></button></li>`).join("")
+    : `<li class="none">${all.length ? "No notes match." : "No notes yet. Press New note to write your first one."}</li>`;
+  icons();
+}
+
+/* ════════ editor ════════ */
+function setSaved(ok) { $("saveSt").classList.toggle("dirty", !ok); $("saveSt").querySelector("span").textContent = ok ? (localOnly ? "Saved on this device" : "Saved") : "Saving…"; }
+function paintMeta() {
+  const n = notes[cur]; if (!n) return;
+  const w = wordsOf(n.body);
+  $("meta").textContent = `${w.toLocaleString()} ${w === 1 ? "word" : "words"}${w > 200 ? ` · ${Math.max(1, Math.round(w / 200))} min read` : ""} · edited ${ago(n.updated)}`;
+  $("pinBtn").classList.toggle("on", !!n.pin); $("pinBtn").setAttribute("aria-label", n.pin ? "Unpin note" : "Pin note");
+}
+function paintPreview() { if (mode !== "write") $("pv").innerHTML = notes[cur]?.body.trim() ? md(notes[cur].body) : `<p style="color:var(--dim)">Nothing to show yet.</p>`; }
+function setMode(m) {
+  mode = m; LS.set("sf-notes-mode", m);
+  document.querySelectorAll(".tb .modes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+  $("src").hidden = m === "read"; $("pv").hidden = m === "write";
+  $("panes").classList.toggle("split", m === "split");
+  document.querySelectorAll(".tb > button").forEach(b => b.disabled = m === "read");
+  paintPreview();
+}
+function fillEditor() {
+  const n = notes[cur];
+  $("emptyEd").hidden = !!n; $("edBody").hidden = !n;
+  if (!n) return;
+  $("title").value = n.t; $("subj").value = n.subj; $("src").value = n.body;
+  paintMeta(); setSaved(true); setMode(mode);
+}
+function open(id, focus) {
+  cur = notes[id] ? id : null;
+  history.replaceState(null, "", cur ? `#n=${cur}` : location.pathname);
+  $("nb").dataset.view = cur ? "note" : "list"; $("head").classList.toggle("hide-m", !!cur);
+  fillEditor(); render();
+  if (cur && focus) setTimeout(() => (focus === "title" ? $("title") : $("src")).focus(), 30);
+}
+function create(tpl = "blank") {
+  const T = TEMPLATES[tpl] || TEMPLATES.blank, id = uid8(), now = Date.now();
+  notes[id] = { t: T.t, body: T.body, subj: filter || "", pin: false, created: now, updated: now };
+  persist(id); $("tpl").hidden = true; $("newBtn").setAttribute("aria-expanded", "false");
+  if (mode === "read") setMode("write");
+  open(id, "title");
+  if (T.t) { const t = $("title"); setTimeout(() => t.setSelectionRange(t.value.length, t.value.length), 40); }
+}
+let pvT = 0;
+function edited(patch) {
+  const n = notes[cur]; if (!n) return;
+  Object.assign(n, patch, { updated: Date.now() });
+  setSaved(false); persist(cur); paintMeta();
+  clearTimeout(pvT); pvT = setTimeout(paintPreview, 150);
+  clearTimeout(render.t); render.t = setTimeout(render, 400);
+}
+$("title").addEventListener("input", e => edited({ t: e.target.value }));
+$("subj").addEventListener("input", e => edited({ subj: e.target.value.trim().replace(/\s+/g, " ") }));
+$("src").addEventListener("input", e => edited({ body: e.target.value }));
+$("title").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("src").focus(); } });
+
+// toolbar: wrap the selection or start a line
+function wrap(a, b = a, ph = "text") {
+  const t = $("src"), s = t.selectionStart, e = t.selectionEnd, sel = t.value.slice(s, e) || ph;
+  t.setRangeText(a + sel + b, s, e, "end");
+  if (s === e) t.setSelectionRange(s + a.length, s + a.length + sel.length);
+  t.focus(); edited({ body: t.value });
+}
+function lines(prefix) {
+  const t = $("src"), v = t.value, s = v.lastIndexOf("\n", t.selectionStart - 1) + 1, e = t.selectionEnd;
+  let i = 0;
+  const out = v.slice(s, e).split("\n").map(l => { const p = typeof prefix === "function" ? prefix(++i) : prefix; return l.startsWith(p) ? l.slice(p.length) : p + l; }).join("\n");
+  t.setRangeText(out, s, e, "end"); t.focus(); edited({ body: t.value });
+}
+function insert(text, sel) {
+  const t = $("src"), s = t.selectionStart, pre = s && t.value[s - 1] !== "\n" ? "\n" : "";
+  t.setRangeText(pre + text, s, t.selectionEnd, "end");
+  if (sel) t.setSelectionRange(s + pre.length + sel[0], s + pre.length + sel[1]);
+  t.focus(); edited({ body: t.value });
+}
+const FMT = {
+  h: () => lines("## "), b: () => wrap("**"), i: () => wrap("*"), ul: () => lines("- "), ol: () => lines(n => `${n}. `),
+  task: () => lines("- [ ] "), q: () => lines("> "), code: () => { const t = $("src"); t.value.slice(t.selectionStart, t.selectionEnd).includes("\n") ? wrap("```\n", "\n```", "code") : wrap("`", "`", "code"); },
+  math: () => wrap("$", "$", "x^2"), link: () => wrap("[", "](https://)", "link text"),
+  table: () => insert("| Column | Column |\n|---|---|\n|  |  |\n", [2, 8])
+};
+document.querySelector(".tb").addEventListener("click", e => {
+  const f = e.target.closest("[data-f]"), m = e.target.closest("[data-m]");
+  if (f && FMT[f.dataset.f]) FMT[f.dataset.f]();
+  if (m) setMode(m.dataset.m);
+});
+$("src").addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === "b") { e.preventDefault(); FMT.b(); }
+  else if ((e.ctrlKey || e.metaKey) && k === "i") { e.preventDefault(); FMT.i(); }
+  else if (e.key === "Tab") { e.preventDefault(); lines(e.shiftKey ? "" : "  "); if (e.shiftKey) { const t = $("src"), s = t.value.lastIndexOf("\n", t.selectionStart - 1) + 1; if (t.value.startsWith("  ", s)) { t.setRangeText("", s, s + 2, "end"); edited({ body: t.value }); } } }
+  else if (e.key === "Enter" && !e.shiftKey) {                  // continue lists and checklists
+    const t = $("src"), s = t.selectionStart, ls = t.value.lastIndexOf("\n", s - 1) + 1, line = t.value.slice(ls, s);
+    const m = line.match(/^(\s*)(- \[[ x]\] |[-*] |(\d+)\. |> )/);
+    if (!m) return;
+    e.preventDefault();
+    if (line.trim() === m[2].trim()) { t.setRangeText("", ls, s, "end"); edited({ body: t.value }); return; }   // empty item ends the list
+    const next = m[3] ? `${+m[3] + 1}. ` : m[2].replace("[x]", "[ ]");
+    t.setRangeText("\n" + m[1] + next, s, t.selectionEnd, "end"); edited({ body: t.value });
+  }
+});
+// tick a checklist in the preview
+$("pv").addEventListener("change", e => {
+  const cb = e.target.closest("input[data-n]"); if (!cb) return;
+  let i = -1;
+  const body = notes[cur].body.replace(/^(\s*[-*+] \[)( |x|X)(\])/gm, (m, a, x, b) => ++i === +cb.dataset.n ? a + (cb.checked ? "x" : " ") + b : m);
+  $("src").value = body; edited({ body });
+});
+
+/* ════════ actions ════════ */
+$("newBtn").addEventListener("click", e => {
+  e.stopPropagation(); const on = $("tpl").hidden;
+  $("tpl").hidden = !on; $("newBtn").setAttribute("aria-expanded", String(on));
+  if (on) $("tpl").querySelector("button").focus();
+});
+$("tpl").innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button role="menuitem" data-tpl="${k}"><i data-lucide="${t.icon}"></i><span><b>${t.name}</b><small>${t.hint}</small></span></button>`).join("");
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tpl]"); if (t) return create(t.dataset.tpl);
+  if (!$("tpl").hidden && !e.target.closest("#tpl")) { $("tpl").hidden = true; $("newBtn").setAttribute("aria-expanded", "false"); }
+});
+$("items").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) open(b.dataset.id, $("src").value ? null : null); });
+$("subs").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) { filter = b.dataset.s; render(); } });
+$("q").addEventListener("input", e => { query = e.target.value.trim(); render(); });
+$("backBtn").addEventListener("click", () => open(null));
+$("pinBtn").addEventListener("click", () => { const n = notes[cur]; n.pin = !n.pin; persist(cur); paintMeta(); render(); toast(n.pin ? "Pinned to the top" : "Unpinned"); });
+$("delBtn").addEventListener("click", () => {
+  const id = cur, keep = notes[id]; if (!keep) return;
+  delete notes[id]; persist(id, true); open(null);
+  toast(`Deleted "${keep.t || "Untitled note"}"`, { label: "Undo", run: () => { notes[id] = keep; persist(id, true); open(id); } });
+});
+$("dlBtn").addEventListener("click", () => {
+  const n = notes[cur]; if (!n) return;
+  const a = document.createElement("a"), name = (n.t || "note").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 50) || "note";
+  a.href = URL.createObjectURL(new Blob([`# ${n.t || "Untitled note"}\n\n${n.body}\n`], { type: "text/markdown" })); a.download = name + ".md";
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("askBtn").addEventListener("click", () => {
+  const n = notes[cur]; if (!n || !n.body.trim()) return toast("Write something first, then ask the AI about it.");
+  try { sessionStorage.setItem("sf-ai-attach", JSON.stringify({ name: (n.t || "Note").slice(0, 60) + ".md", text: n.body })); } catch {}
+  location.href = "assistant.html";
+});
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { if ($("cardsOv").classList.contains("on")) closeCards(); else if (!$("tpl").hidden) { $("tpl").hidden = true; $("newBtn").focus(); } return; }
+  if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === "n") { e.preventDefault(); create(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (cur) { persist(cur, true); toast("Saved"); } }
+});
+addEventListener("beforeunload", () => { if (cur && notes[cur]) persist(cur, true); });
+
+/* ════════ make flashcards (through the StudyFlow AI Worker) ════════ */
+let cCtrl = null, cDrafts = [], decks = {};
+function parseCards(text) {
+  return text.split(/\r?\n/).map(l => l.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, "").trim()).map(l => {
+    const i = l.indexOf("||"); if (i <= 0) return null;
+    const f = l.slice(0, i).trim(), b = l.slice(i + 2).trim(); return f && b ? { f: f.slice(0, 500), b: b.slice(0, 1000) } : null;
+  }).filter(Boolean);
+}
+function paintDrafts() {
+  const ul = $("cDrafts");
+  cDrafts.slice(ul.children.length).forEach(d => {
+    const li = document.createElement("li");
+    li.innerHTML = `<input type="checkbox" checked aria-label="Keep this card"><div class="pair"><input class="fr" maxlength="500" aria-label="Front"><input class="bk" maxlength="1000" aria-label="Back"></div>`;
+    li.querySelector(".fr").value = d.f; li.querySelector(".bk").value = d.b; ul.appendChild(li);
+  });
+}
+const kept = () => [...$("cDrafts").children].filter(li => li.querySelector("[type=checkbox]").checked)
+  .map(li => ({ f: li.querySelector(".fr").value.trim(), b: li.querySelector(".bk").value.trim() })).filter(c => c.f && c.b);
+function paintAdd(done) {
+  const n = kept().length, nu = $("cDeck").value === "new";
+  $("cNameL").hidden = !nu;
+  $("cAdd").disabled = !done || !n || (nu && !$("cName").value.trim());
+  $("cAdd").querySelector("span").textContent = n ? `Add ${n} ${n === 1 ? "card" : "cards"}` : "Add cards";
+}
+async function readStream(res, on) {
+  const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) { const line = buf.slice(0, i).replace(/^data: /, ""); buf = buf.slice(i + 2); let ev; try { ev = JSON.parse(line); } catch { continue; } on(ev); }
+  }
+}
+$("cardsBtn").addEventListener("click", async () => {
+  const n = notes[cur]; if (!n) return;
+  if (plain(n.body).length < 40) return toast("Write a bit more first. The AI needs a few sentences to make cards from.");
+  if (!AI) return toast("The AI isn't connected on this site yet.");
+  decks = LS.get(`sf-decks-${me.uid}`, {});
+  try { (await getDocs(collection(db, "users", me.uid, "decks"))).forEach(d => { const r = d.data(); if (!decks[d.id] || (r.updated || 0) > (decks[d.id].updated || 0)) decks[d.id] = r; }); } catch {}
+  const ds = Object.entries(decks).filter(([, d]) => d && d.name).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0));
+  const same = ds.find(([, d]) => n.subj && d.subject === n.subj);
+  $("cDeck").innerHTML = `<option value="new">New deck</option>` + ds.map(([id, d]) => `<option value="${esc(id)}">${esc(d.name)} (${d.cards?.length || 0})</option>`).join("");
+  if (same) $("cDeck").value = same[0];
+  $("cName").value = (n.t || "Notes").slice(0, 60);
+  $("cDrafts").innerHTML = ""; cDrafts = [];
+  $("cStatus").hidden = false; $("cStatus").innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Writing your cards…';
+  paintAdd(false); $("cardsOv").classList.add("on"); icons();
+  cCtrl = new AbortController(); let text = "";
+  try {
+    const res = await fetch(AI + "/chat", { method: "POST", signal: cCtrl.signal,
+      headers: { Authorization: "Bearer " + await me.getIdToken(), "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "flashcards", messages: [{ role: "user", content: `Make up to 15 flashcards from these notes${n.subj ? ` (subject: ${n.subj})` : ""}:\n\n# ${n.t}\n\n${n.body.slice(0, 7000)}` }] }) });
+    if (res.status === 429) throw new Error("You've used all of today's AI messages. They reset at midnight UTC.");
+    if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.error || "The AI is unavailable right now."); }
+    await readStream(res, ev => {
+      if (ev.t) { text += ev.t; const all = parseCards(text.slice(0, text.lastIndexOf("\n") + 1)); if (all.length > cDrafts.length) { cDrafts = all; paintDrafts(); } }
+      if (ev.error) throw new Error(ev.error);
+    });
+    cDrafts = parseCards(text); paintDrafts();
+    if (!cDrafts.length) throw new Error("The AI didn't send any cards. Try again.");
+    $("cStatus").hidden = true;
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    $("cStatus").innerHTML = `<span class="err">${esc(e.message || "Something went wrong.")}</span>`;
+  } finally { cCtrl = null; paintAdd(!!cDrafts.length); }
+});
+$("cDrafts").addEventListener("change", e => { if (e.target.type === "checkbox") { e.target.closest("li").classList.toggle("off", !e.target.checked); paintAdd(true); } });
+$("cDrafts").addEventListener("input", () => paintAdd(!cCtrl));
+$("cDeck").addEventListener("change", () => paintAdd(!cCtrl));
+$("cName").addEventListener("input", () => paintAdd(!cCtrl));
+const closeCards = () => { cCtrl?.abort(); $("cardsOv").classList.remove("on"); };
+$("cCancel").addEventListener("click", closeCards);
+$("cardsOv").addEventListener("click", e => { if (e.target === $("cardsOv")) closeCards(); });
+$("cAdd").addEventListener("click", async () => {
+  const cards = kept(); if (!cards.length) return;
+  $("cAdd").disabled = true;
+  const sel = $("cDeck").value, id = sel === "new" ? uid8() : sel, now = Date.now(), n = notes[cur];
+  let deck = sel === "new" ? { name: $("cName").value.trim().replace(/\s+/g, " ").slice(0, 60), subject: n?.subj || "", cards: [], created: now } : decks[id];
+  if (sel !== "new") { try { const r = (await getDoc(doc(db, "users", me.uid, "decks", id))).data(); if (r && (r.updated || 0) > (deck?.updated || 0)) deck = r; } catch {} }
+  deck = { name: deck.name, subject: deck.subject || "", cards: [...(deck.cards || [])], created: deck.created || now, ...(deck.quizBest ? { quizBest: deck.quizBest } : {}) };
+  cards.forEach(c => deck.cards.push({ id: uid8(), f: c.f, b: c.b, due: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0, created: Date.now() }));
+  deck.updated = Date.now();
+  const local = LS.get(`sf-decks-${me.uid}`, {}); local[id] = deck; LS.set(`sf-decks-${me.uid}`, local);
+  setDoc(doc(db, "users", me.uid, "decks", id), { ...deck, syncedAt: serverTimestamp() }).catch(e => console.warn("deck sync:", e.code || e));
+  $("cardsOv").classList.remove("on");
+  toast(`Added ${cards.length} ${cards.length === 1 ? "card" : "cards"} to ${deck.name}`, { label: "Study them", href: `flashcards.html#deck=${id}` });
+});
+
+/* ════════ start ════════ */
+setMode(mode);
+onAuthStateChanged(auth, async user => {
+  if (!user) { location.href = "auth.html"; return; }
+  me = user;
+  const name = user.displayName || (user.email || "").split("@")[0] || "Student";
+  $("sideName").textContent = name; $("sideMail").textContent = user.email || ""; paintAvatar($("sideAv"), name, user.photoURL);
+  await load();
+  const h = location.hash, m = h.match(/^#n=(\w+)/);
+  if (m && notes[m[1]]) open(m[1]);
+  else if (h === "#new") create();
+  else if (innerWidth > 860 && sorted()[0]) open(sorted()[0][0]);
+});
+addEventListener("load", () => { if (cur && mode !== "write") paintPreview(); });   // KaTeX arrives after first paint
+$("meCam")?.addEventListener("click", openAvatarEditor);
+addEventListener("sf:avatar", e => paintAvatar($("sideAv"), $("sideName").textContent, e.detail.url));
+</script>
+
+<script>
+{
+  const side = document.getElementById("side"), scrim = document.getElementById("scrim"), ham = document.getElementById("ham");
+  const set = open => { side.classList.toggle("open", open); scrim.classList.toggle("on", open); ham.setAttribute("aria-expanded", String(open)); };
+  ham.addEventListener("click", () => set(!side.classList.contains("open")));
+  scrim.addEventListener("click", () => set(false));
+  addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  window.lucide && lucide.createIcons();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

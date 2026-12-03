@@ -440,6 +440,7 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
     <a href="upload.html" class="nav"><i data-lucide="upload"></i>Upload</a>
     <a href="assistant.html" class="nav"><i data-lucide="sparkles"></i>AI Assistant</a>
     <a href="flashcards.html" class="nav"><i data-lucide="gallery-vertical-end"></i>Flashcards</a>
+    <a href="notes.html" class="nav"><i data-lucide="notebook-pen"></i>Notes</a>
     <a href="exams.html" class="nav"><i data-lucide="calendar-check"></i>Exam Plan</a>
     <a href="calendar.html" class="nav"><i data-lucide="calendar-days"></i>Calendar</a>
     <a href="games.html" class="nav"><i data-lucide="gamepad-2"></i>Study Break</a>
@@ -655,7 +656,7 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
     <a class="sc" href="calendar.html"><span class="sc-ico"><i data-lucide="calendar-days"></i></span><span><b>Calendar</b><span>Your week at a glance</span></span></a>
     <a class="sc" href="rooms.html"><span class="sc-ico"><i data-lucide="door-open"></i></span><span><b>Study rooms</b><span>Focus with others</span></span></a>
     <a class="sc" href="assistant.html"><span class="sc-ico"><i data-lucide="sparkles"></i></span><span><b>Ask the AI</b><span>Explain, quiz, plan</span></span></a>
-    <a class="sc" href="upload.html"><span class="sc-ico"><i data-lucide="upload"></i></span><span><b>Share notes</b><span>Upload a file</span></span></a>
+    <a class="sc" href="notes.html"><span class="sc-ico"><i data-lucide="notebook-pen"></i></span><span><b>Notes</b><span>Write and revise</span></span></a>
   </section>
   </div>
   <div class="member" id="member" role="note">
@@ -1548,6 +1549,8 @@ function watchChat(myUid) {
     { g: "Go to", t: "Add a study session", run: go("calendar.html#new") },
     { g: "Go to", t: "Flashcards", run: go("flashcards.html") },
     { g: "Go to", t: "Review due flashcards", run: go("flashcards.html#study") },
+    { g: "Go to", t: "Notes", run: go("notes.html") },
+    { g: "Go to", t: "New note", run: go("notes.html#new") },
     { g: "Go to", t: "Your week recap", run: go("recap.html") },
     { g: "Go to", t: "Study break games", run: go("games.html") },
     { g: "Go to", t: "Profile", run: go("profile.html") },

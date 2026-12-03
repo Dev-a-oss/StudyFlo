@@ -23,11 +23,17 @@ match /users/{uid} {
   match /decks/{deckId} {
     allow read, write: if request.auth.uid == uid;
   }
+
+  // 3. Notes: private to their owner
+  match /notes/{noteId} {
+    allow read, write: if request.auth.uid == uid;
+  }
 }
 ```
 
 Without rule 2, flashcards still work, but only on the device where they were made.
 The Flashcards page says so when it can't sync.
+The same goes for rule 3 and Notes.
 
 ## 3. Study rooms
 
