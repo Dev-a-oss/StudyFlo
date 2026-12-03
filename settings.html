@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="app-shell.css">
 <link rel="stylesheet" href="theme-gold.css">
 <script src="customize.js"></script>
+<script src="seasonal.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;padding:0 1rem;border-radius:12px;font-size:.86rem;font-weight:600;cursor:pointer;
@@ -195,6 +196,9 @@
           <div class="row"><div class="txt"><b>Logo intro</b><span class="d">The gold logo animation when you open StudyFlow, once per visit</span></div><label class="sw"><input type="checkbox" id="introOn"><i></i></label></div>
           <div class="row" style="display:block"><div class="txt"><b>Intro style</b><span class="d">Which animation plays when StudyFlow opens</span></div><div class="seg" id="introStyle"><button data-v="ink">Gold Ink</button><button data-v="liquid">Liquid Gold</button><button data-v="stars">Constellation</button><button data-v="sunrise">Golden Hour</button><button data-v="random">Surprise me</button></div></div>
           <div class="row"><div class="txt"><b>Intro sound</b><span class="d">Plays if your browser allows sound on open</span></div><label class="sw"><input type="checkbox" id="introSound"><i></i></label></div>
+          <div class="row" style="display:block"><div class="txt"><b>Holiday themes</b><span class="d" id="seasonD">Snow in winter, hearts for Valentine's, clovers in March, eggs at Easter, bats at Halloween</span></div>
+            <div class="seg" id="seasonSeg" style="margin-top:.6rem;width:fit-content;max-width:100%;flex-wrap:wrap"><button data-v="auto">On their dates</button><button data-v="off">Off</button></div>
+            <div class="seg" id="seasonTry" style="margin-top:.45rem;width:fit-content;max-width:100%;flex-wrap:wrap" aria-label="Try a holiday now"><button data-v="winter">Winter</button><button data-v="valentine">Valentine's</button><button data-v="luck">Lucky March</button><button data-v="easter">Easter</button><button data-v="halloween">Halloween</button></div></div>
           <div class="row"><div class="txt"><b>Watch the intros</b><span class="d">The full 8-second versions, and save them as videos</span></div><a class="btn" href="intro.html"><i data-lucide="clapperboard"></i>Open</a></div>
         </div>
       </section>
@@ -362,6 +366,19 @@ const paintIntroStyle = () => { const v = LS.get("sf-intro-style", "ink"); $("in
 paintIntroStyle();
 $("introStyle").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; LS.set("sf-intro-style", b.dataset.v); paintIntroStyle();
   toast(b.dataset.v === "random" ? "A different intro each time" : `${b.textContent} plays when StudyFlow opens`); });
+const paintSeason = () => {
+  const S = window.SFSeason; if (!S) return;
+  const { choice, active, auto } = S.get();
+  $("seasonSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === choice)));
+  $("seasonTry").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === choice)));
+  const y = new Date().getFullYear(), e = S.easter(y), eStr = e.toLocaleDateString([], { day: "numeric", month: "long" });
+  $("seasonD").textContent = choice === "off" ? "Off. StudyFlow stays in your own colours all year."
+    : choice !== "auto" ? `Trying ${S.SEASONS[choice].name} now. Pick "On their dates" to go back to the calendar.`
+    : auto ? `${S.SEASONS[auto].name} is on now. Click the logo five times fast, and watch the bottom of the screen for a hidden surprise.`
+    : `Winter 1 Dec to 1 Jan, Valentine's 7 to 14 Feb, Lucky March 10 to 17 Mar, Easter the week before ${eStr}, Halloween 20 to 31 Oct.`;
+};
+["seasonSeg", "seasonTry"].forEach(id => $(id).addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; window.SFSeason?.set(b.dataset.v); paintSeason(); }));
+paintSeason();
 $("introSound").checked = LS.get("sf-intro-sound", "on") !== "off";
 $("introSound").onchange = e => { LS.set("sf-intro-sound", e.target.checked ? "on" : "off"); toast(e.target.checked ? "Intro sound on" : "Intro sound off"); };
 $("chime").checked = LS.get("sf-chime", "on") !== "off";

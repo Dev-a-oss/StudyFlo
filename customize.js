@@ -39,6 +39,7 @@
     root.dataset.density = prefs.density;
     root.dataset.bg = prefs.bg;
     root.dataset.font = prefs.font;
+    window.SFSeason?.repaint();                       // a holiday theme (seasonal.js) keeps its colours on top
   }
   applyVars();
 
@@ -256,7 +257,8 @@
         if (panel?.classList.contains("on")) paint();
       }
     },
-    refreshWidgets: applyWidgets
+    refreshWidgets: applyWidgets,
+    reapply: applyVars
   };
 
 
