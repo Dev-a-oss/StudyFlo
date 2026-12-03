@@ -9,8 +9,14 @@
     rose:      { name: "Rose gold", acc: "214,150,132", hi: "245,206,193", lo: "128,74,62",  deep: "184,112,96" },
     champagne: { name: "Champagne", acc: "222,198,150", hi: "248,234,204", lo: "140,118,80", deep: "190,163,112" },
     platinum:  { name: "Platinum",  acc: "196,201,209", hi: "238,240,244", lo: "104,110,122", deep: "156,163,175" },
-    emerald:   { name: "Emerald",   acc: "72,196,146",  hi: "170,238,204", lo: "26,104,74",  deep: "44,150,108" }
+    emerald:   { name: "Emerald",   acc: "72,196,146",  hi: "170,238,204", lo: "26,104,74",  deep: "44,150,108" },
+    // streak rewards (streak.js): unlocked by your best study streak
+    ember:     { name: "Ember",     acc: "226,110,64",  hi: "255,190,152", lo: "120,44,18",  deep: "196,80,40",   need: 7 },
+    sapphire:  { name: "Sapphire",  acc: "86,140,230",  hi: "178,208,255", lo: "30,60,130",  deep: "60,104,200",  need: 30 },
+    amethyst:  { name: "Amethyst",  acc: "160,120,226", hi: "218,198,255", lo: "72,48,128",  deep: "124,88,196",  need: 100 }
   };
+  const bestStreak = () => { try { return +localStorage.getItem("sf-best-streak") || 0; } catch { return 0; } };
+  const open_ = k => !ACCENTS[k]?.need || bestStreak() >= ACCENTS[k].need;
   const BACKGROUNDS = {
     aurora: "Aurora",
     dust:   "Gold dust",
@@ -29,7 +35,7 @@
 
   /* ── Apply to CSS variables (runs immediately, before paint) ── */
   function applyVars() {
-    const a = ACCENTS[prefs.accent] || ACCENTS.gold;
+    const a = (open_(prefs.accent) && ACCENTS[prefs.accent]) || ACCENTS.gold;
     const st = root.style;
     st.setProperty("--acc", a.acc); st.setProperty("--acc-hi", a.hi);
     st.setProperty("--acc-lo", a.lo); st.setProperty("--acc-deep", a.deep);
@@ -149,8 +155,9 @@
         <button class="sfp-x" data-act="close" aria-label="Close">&times;</button></header>
       <div class="sfp-body">
         <section><h3>Accent</h3><div class="sfp-swatches">
-          ${Object.entries(ACCENTS).map(([k, a]) => `<button class="sfp-sw" data-accent="${k}" aria-pressed="${prefs.accent === k}"
-             style="--c:${a.acc};--h:${a.hi};--l:${a.lo}"><i></i><span>${a.name}</span></button>`).join("")}
+          ${Object.entries(ACCENTS).map(([k, a]) => open_(k) ? `<button class="sfp-sw" data-accent="${k}" aria-pressed="${prefs.accent === k}"
+             style="--c:${a.acc};--h:${a.hi};--l:${a.lo}"><i></i><span>${a.name}</span></button>`
+             : `<button class="sfp-sw locked" disabled title="Unlocks with a ${a.need}-day study streak" style="--c:${a.acc};--h:${a.hi};--l:${a.lo}"><i></i><span>${a.need}-day streak</span></button>`).join("")}
         </div></section>
 
         <section><h3>Background</h3><div class="sfp-bgs">
@@ -258,6 +265,7 @@
       }
     },
     refreshWidgets: applyWidgets,
+    accentOpen: open_,
     reapply: applyVars
   };
 

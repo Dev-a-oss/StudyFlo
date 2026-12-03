@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="theme-gold.css">
 <script src="customize.js"></script>
 <script src="seasonal.js"></script>
+<script src="streak.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
 /* ── Layout ── */
@@ -110,6 +111,14 @@
 .streak-top{display:flex;align-items:baseline;gap:.6rem;}
 .streak-n{font:600 4rem/0.9 var(--serif);color:var(--gold-hi);font-variant-numeric:lining-nums tabular-nums;}
 .streak-l{font-size:.95rem;color:#d9cdb1;}
+.streak-next{display:flex;align-items:center;gap:.5rem;margin-top:.7rem;padding:.55rem .75rem;border-radius:12px;border:1px solid var(--line);
+  background:rgba(var(--acc),.05);color:#d9cdb1;font-size:.8rem;text-decoration:none;transition:border-color .2s;}
+.streak-next:hover{border-color:var(--line2);}
+.streak-next svg{width:15px;height:15px;color:var(--gold-hi);flex:none;}
+.streak-next span{flex:1;min-width:0;}
+.streak-next b{color:var(--txt);font-weight:600;}
+.streak-next em{font-style:normal;color:var(--gold-hi);font-weight:600;white-space:nowrap;}
+.cal span.frz{background:rgba(147,197,253,.18);border:1px dashed rgba(147,197,253,.6);}
 .streak-note{font-size:.82rem;color:var(--mu);margin-top:.5rem;min-height:1.3em;}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:1.1rem 0 .2rem;}
 .cal-sum{font-size:.78rem;color:var(--mu);margin:.6rem 0 1rem;}
@@ -562,6 +571,7 @@ kbd{font:600 .7rem var(--sans);padding:.15rem .4rem;border-radius:6px;border:1px
       <div class="streak-note" id="streakNote">&nbsp;</div>
       <div class="cal" id="cal" aria-label="Days you studied, last week and this week"></div>
       <div class="cal-sum" id="calSum"></div>
+      <a class="streak-next" id="streakNext" href="profile.html#rewards" hidden></a>
       <div class="stats">
         <div class="stat"><b id="upN">–</b><span>Your uploads</span></div>
         <div class="stat"><b id="msgN">–</b><span>Messages sent</span></div>
@@ -778,14 +788,24 @@ function bestFrom(days) {
   }
   return best;
 }
-function renderStreak(days) {
-  const n = streakFrom(days), best = bestFrom(days);
+function renderStreak(days, freeze, used) {
+  const S = window.SFStreak, f = S ? S.cleanFreeze(freeze) : { n: 0, used: [] };
+  const { cur: n, best } = S ? S.compute(days, f) : { cur: streakFrom(days), best: bestFrom(days) };
   $("streakN").textContent = n; strip({ streak: n });
-    $("streakNote").textContent =
+  const fz = f.n ? ` ${f.n === 1 ? "1 streak freeze" : `${f.n} streak freezes`} ready.` : "";
+  $("streakNote").textContent =
+    used ? `A streak freeze covered ${used.length === 1 ? "the day you missed" : `the ${used.length} days you missed`}, so your streak is safe.${fz}` :
     n === 0 ? "Open StudyFlow on consecutive days to build a streak." :
-    n === 1 ? "Day one. Come back tomorrow to keep it going." :
-    n >= best ? `Your best run yet — ${n} days straight.` : `Your best so far is ${best} days.`;
-  const set = new Set(days), cal = $("cal"), today = dayKey(new Date());
+    n === 1 ? `Day one. Come back tomorrow to keep it going.${fz}` :
+    (n >= best ? `Your best run yet — ${n} days straight.` : `Your best so far is ${best} days.`) + fz;
+  if (S) {
+    const nx = S.next(best), el = $("streakNext");
+    el.hidden = false;
+    el.innerHTML = nx ? `<i data-lucide="gift"></i><span>Next reward: <b>${nx.name}</b> at ${nx.need} days</span><em>${nx.need - n} to go</em>`
+                      : `<i data-lucide="crown"></i><span>Every streak reward unlocked</span>`;
+    window.lucide && lucide.createIcons();
+  }
+  const set = new Set(days), frz = new Set(f.used), cal = $("cal"), today = dayKey(new Date());
   cal.innerHTML = "";
   // two calendar weeks (Mon–Sun), last week + this week
   const start = new Date(); start.setHours(0,0,0,0);
@@ -795,9 +815,9 @@ function renderStreak(days) {
     const d = new Date(start); d.setDate(start.getDate() + i);
     if (d > new Date()) { const s = document.createElement("span"); s.style.opacity = ".35"; cal.appendChild(s); continue; }
     const k = dayKey(d), s = document.createElement("span");
-    if (set.has(k)) s.classList.add("on");
+    if (set.has(k)) s.classList.add("on"); else if (frz.has(k)) s.classList.add("frz");
     if (k === today) s.classList.add("today");
-    s.title = d.toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" }) + (set.has(k) ? " — studied" : "");
+    s.title = d.toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" }) + (set.has(k) ? " — studied" : frz.has(k) ? " — covered by a streak freeze" : "");
     cal.appendChild(s);
   }
   let seen = 0;
@@ -863,8 +883,21 @@ onAuthStateChanged(auth, async user => {
     ud = (await getDoc(ref)).data() || {};
     const days = Array.isArray(ud.loginDates) ? ud.loginDates.slice() : [];
     if (!days.includes(today)) days.push(today);
-    const streak = renderStreak(days);
+    let freeze = ud.streakFreeze, used = null;
+    if (window.SFStreak) {
+      const r = SFStreak.settle(days, freeze);
+      freeze = r.freeze; used = r.events.find(e => e.type === "used")?.days || null;
+      if (r.changed) updateDoc(ref, { streakFreeze: freeze }).catch(e => console.warn("streak freeze:", e.code || e));
+    }
+    const streak = renderStreak(days, freeze, used);
     if (ud.streak !== streak) updateDoc(ref, { streak }).catch(() => {});
+    if (window.SFStreak) {
+      const { best } = SFStreak.compute(days, freeze);
+      SFStreak.remember(best, ud.frame);
+      const fr = SFStreak.fresh(best);
+      if (fr.list.length) setTimeout(() => SFStreak.celebrate(fr.list, streak, best, fr.mark), 1200);
+    }
+    addEventListener("sf:frame", e => updateDoc(ref, { frame: e.detail.frame }).catch(err => console.warn("frame:", err.code || err)));
     $("msgN").textContent = (ud.messagesSent || 0).toLocaleString();
     const premium = ud.isPremium === true && (ud.subscriptionEnd?.toMillis?.() ?? 0) > Date.now();
     let dismissed = false; try { dismissed = localStorage.getItem("sf-member-hide") === today; } catch {}

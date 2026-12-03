@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="theme-gold.css">
 <script src="customize.js"></script>
 <script src="seasonal.js"></script>
+<script src="streak.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;padding:0 1rem;border-radius:12px;font-size:.86rem;font-weight:600;cursor:pointer;
@@ -124,6 +125,42 @@
 .a b{display:block;font-size:.76rem;font-weight:600;}
 .a span{font-size:.66rem;color:var(--dim);}
 .a.got span{color:var(--gold-hi);}
+
+/* streak rewards */
+.rw-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.rw-now{display:flex;align-items:center;gap:.6rem;}
+.rw-now svg{width:30px;height:30px;color:#fb923c;filter:drop-shadow(0 0 10px rgba(251,146,60,.5));}
+.rw-now b{font:600 2.6rem/1 var(--serif);color:var(--gold-hi);}
+.rw-now span{font-size:.82rem;color:#d9cdb1;line-height:1.3;}
+.rw-now em{font-style:normal;color:var(--mu);font-size:.74rem;}
+.rw-frz{display:flex;align-items:center;gap:.35rem;font-size:.76rem;color:var(--mu);}
+.rw-frz i.f{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;border:1px dashed var(--line2);color:var(--dim);}
+.rw-frz i.f.on{border:1px solid rgba(147,197,253,.6);background:rgba(147,197,253,.12);color:#bfdbfe;box-shadow:0 0 14px rgba(147,197,253,.25);}
+.rw-frz svg{width:16px;height:16px;}
+.rw-track{position:relative;margin:1.4rem .6rem 1.6rem;height:4px;border-radius:4px;background:rgba(var(--acc),.12);}
+.rw-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));}
+.rw-track .ms{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#15110b;border:2px solid var(--line2);}
+.rw-track .ms.got{background:var(--gold-hi);border-color:var(--gold-hi);box-shadow:0 0 10px rgba(var(--acc),.5);}
+.rw-track .ms span{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:.66rem;color:var(--mu);white-space:nowrap;}
+.rw-track .ms.got span{color:var(--gold-hi);}
+.rw-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+.rw-list li{display:flex;align-items:center;gap:.65rem;padding:.6rem .7rem;border-radius:14px;border:1px solid var(--line);min-width:0;}
+.rw-list li.lock{opacity:.6;}
+.rw-pv{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(var(--acc),.1);color:var(--gold-hi);}
+.rw-pv svg{width:18px;height:18px;}
+.rw-pv.frame{border-radius:50%;background:#1a140c;width:32px;height:32px;margin:3px;}
+.rw-pv.accent{border-radius:50%;}
+.rw-pv.perk{color:#bfdbfe;background:rgba(147,197,253,.1);}
+.rw-tx{flex:1;min-width:0;}
+.rw-tx b{display:block;font-size:.84rem;font-weight:600;}
+.rw-tx small{display:block;font-size:.7rem;color:var(--mu);line-height:1.35;}
+.rw-b{flex:none;min-height:32px;padding:0 .65rem;border-radius:9px;border:1px solid var(--line2);background:none;color:var(--txt);font-size:.74rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.rw-b:hover{border-color:var(--gold);color:var(--gold-hi);}
+.rw-b.on{border-color:var(--gold);color:var(--gold-hi);background:rgba(var(--acc),.1);}
+.rw-st{flex:none;font-size:.7rem;color:var(--mu);white-space:nowrap;display:flex;align-items:center;gap:.25rem;}
+.rw-st svg{width:12px;height:12px;}
+.rw-st.got{color:var(--gold-hi);}
+@media (max-width:560px){.rw-list{grid-template-columns:1fr;}}
 
 /* account */
 .facts{display:grid;}
@@ -236,6 +273,19 @@
         </div>
       </section>
 
+      <section class="card" id="rewards">
+        <div class="card-hd"><h2>Streak rewards</h2><span class="more" id="rwSum" style="color:var(--mu)"></span></div>
+        <div class="card-body">
+          <div class="rw-top">
+            <div class="rw-now"><i data-lucide="flame"></i><b id="rwCur">0</b><span>day streak<br><em id="rwBest"></em></span></div>
+            <div class="rw-frz" id="rwFrz" title="Streak freezes"></div>
+          </div>
+          <div class="rw-track" id="rwTrack" aria-hidden="true"></div>
+          <ul class="rw-list" id="rwList"></ul>
+          <p class="note">A streak is the days in a row you open StudyFlow. Rewards unlock from your best streak, so they stay yours even if a streak ends. Every 7 days in a row earns a streak freeze (you can hold 2); if you miss a day, your next visit uses one to keep the streak going.</p>
+        </div>
+      </section>
+
       <section class="card">
         <div class="card-hd"><h2>Study history</h2><span class="more" style="color:var(--mu)">Last 12 weeks</span></div>
         <div class="card-body">
@@ -326,7 +376,8 @@ onAuthStateChanged(auth, async user => {
   updateDoc(doc(db, "users", user.uid), { isOnline: true, lastActive: serverTimestamp() }).catch(() => {});
   try { ud = (await getDoc(doc(db, "users", user.uid))).data() || {}; } catch {}
   try { uploads = (await getDocs(query(collection(db, "materials"), where("uid", "==", user.uid)))).docs.map(d => ({ id: d.id, ...d.data() })); } catch {}
-  renderHero(); renderLevel(); renderHeat(); renderFiles(); renderAccount();
+  renderHero(); renderLevel(); renderRewards(); renderHeat(); renderFiles(); renderAccount();
+  if (location.hash === "#rewards") setTimeout(() => $("rewards").scrollIntoView({ behavior: "smooth", block: "start" }), 300);
   loadShouts();
   onSnapshot(query(collection(db, "dms"), where("participants", "array-contains", user.uid)), snap => {
     let t = 0; snap.forEach(d => t += d.data()[`unread_${user.uid}`] || 0);
@@ -343,13 +394,55 @@ function counts() {
     goals: Object.values(ud.goalLog || {}).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) };
 }
 function streaks() {
-  const set = new Set([...(ud.loginDates || []), dayKey(new Date())]);
-  const d = new Date(); d.setHours(0, 0, 0, 0); let cur = 0;
+  const days = [...new Set([...(ud.loginDates || []), dayKey(new Date())])];
+  if (window.SFStreak) { const r = SFStreak.compute(days, ud.streakFreeze); return { cur: r.cur, best: r.best }; }
+  const set = new Set(days), d = new Date(); d.setHours(0, 0, 0, 0); let cur = 0;
   while (set.has(dayKey(d))) { cur++; d.setDate(d.getDate() - 1); }
   let best = 0, run = 0, prev = null;
   [...set].sort().forEach(k => { const t = new Date(k + "T00:00:00"); run = prev && (t - prev) / 864e5 === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; });
   return { cur, best };
 }
+
+// ── Streak rewards ──
+function renderRewards() {
+  const S = window.SFStreak; if (!S) { $("rewards").hidden = true; return; }
+  const { cur, best } = streaks(), f = S.cleanFreeze(ud.streakFreeze), accent = window.SFPrefs?.get().accent;
+  S.remember(best, typeof ud.frame === "string" ? ud.frame : undefined);   // the account's choice wins; otherwise this device's
+  let frame = ""; try { frame = localStorage.getItem("sf-frame") || ""; } catch {}
+  $("rwCur").textContent = cur;
+  $("rwBest").textContent = `Best ${best} ${best === 1 ? "day" : "days"}`;
+  const nx = S.next(best), got = S.unlocked(best);
+  $("rwSum").textContent = `${got.length} of ${S.REWARDS.length} unlocked`;
+  $("rwFrz").innerHTML = best >= 7
+    ? `<span>Freezes</span>` + Array.from({ length: S.MAX_FREEZE }, (_, i) => `<i class="f ${i < f.n ? "on" : ""}"><i data-lucide="snowflake"></i></i>`).join("")
+    : `<span>Freezes unlock at 7 days</span>`;
+  const M = S.MILESTONES, pos = i => (i / (M.length - 1) * 100);
+  let fill = 0; M.forEach((m, i) => { if (best >= m) fill = pos(i); else if (i && best > M[i - 1]) fill = pos(i - 1) + (best - M[i - 1]) / (m - M[i - 1]) * (pos(i) - pos(i - 1)); });
+  if (best && best < M[0]) fill = 0;
+  $("rwTrack").innerHTML = `<i class="fill" style="width:${fill}%"></i>` + M.map((m, i) => `<i class="ms ${best >= m ? "got" : ""}" style="left:${pos(i)}%"><span>${m}</span></i>`).join("");
+  const A = window.SFPrefs?.ACCENTS || {};
+  $("rwList").innerHTML = S.REWARDS.map(r => {
+    const ok = best >= r.need;
+    const pv = r.type === "accent" && A[r.id] ? `<span class="rw-pv accent" style="background:linear-gradient(145deg,rgb(${A[r.id].hi}),rgb(${A[r.id].acc}) 55%,rgb(${A[r.id].lo}))"></span>`
+      : r.type === "frame" ? `<span class="rw-pv frame sf-fr-${r.id}"></span>`
+      : `<span class="rw-pv ${r.type}"><i data-lucide="${r.icon}"></i></span>`;
+    const act = !ok ? `<span class="rw-st"><i data-lucide="lock"></i>${r.need} days</span>`
+      : r.type === "accent" ? `<button class="rw-b ${accent === r.id ? "on" : ""}" data-accent="${r.id}">${accent === r.id ? "In use" : "Use"}</button>`
+      : r.type === "frame" ? `<button class="rw-b ${frame === r.id ? "on" : ""}" data-frame="${frame === r.id ? "" : r.id}">${frame === r.id ? "Take off" : "Wear"}</button>`
+      : `<span class="rw-st got"><i data-lucide="check"></i>Unlocked</span>`;
+    return `<li class="${ok ? "" : "lock"}">${pv}<span class="rw-tx"><b>${esc(r.name)}</b><small>${esc(r.desc)}</small></span>${act}</li>`;
+  }).join("");
+  icons();
+}
+$("rwList").addEventListener("click", e => {
+  const a = e.target.closest("[data-accent]"), f = e.target.closest("[data-frame]");
+  if (a) { window.SFPrefs?.set({ accent: a.dataset.accent }); renderRewards(); toast(`${a.closest("li").querySelector("b").textContent} accent on`); }
+  if (f) {
+    const id = f.dataset.frame; ud.frame = id; window.SFStreak.wear(id); renderRewards();
+    updateDoc(doc(db, "users", me.uid), { frame: id }).catch(err => console.warn("frame:", err.code || err));
+    toast(id ? "Frame on" : "Frame off");
+  }
+});
 
 function renderHero() {
   const n = displayName();
@@ -362,7 +455,8 @@ function renderHero() {
   const s = streaks(), lv = levelOf(Object.keys(XP).reduce((a, k) => a + counts()[k] * XP[k], 0));
   $("badges").innerHTML = (premium() ? `<span class="bdg"><i data-lucide="crown"></i>Premium</span>` : `<span class="bdg free">Free plan</span>`) +
     `<span class="bdg"><i data-lucide="award"></i>Level ${lv} · ${TITLES[Math.min(lv - 1, 7)]}</span>` +
-    (s.cur > 1 ? `<span class="bdg"><i data-lucide="flame"></i>${s.cur}-day streak</span>` : "");
+    (s.cur > 1 ? `<span class="bdg"><i data-lucide="flame"></i>${s.cur}-day streak</span>` : "") +
+    (s.best >= 100 ? `<span class="bdg"><i data-lucide="medal"></i>Century</span>` : s.best >= 3 ? `<span class="bdg"><i data-lucide="sparkle"></i>Spark</span>` : "");
   icons();
 }
 

@@ -44,8 +44,9 @@ match /rooms/{roomId} {
 ```
 
 Also allow these fields on a user's own document if your rules list fields:
-`focusGoal`, `hideOnline`, `hideFromDirectory`, `taskLog`, `cardLog`, `examPlans`, `calendar`, `bio`, `photoURL`, `prefs`.
+`focusGoal`, `hideOnline`, `hideFromDirectory`, `taskLog`, `cardLog`, `examPlans`, `calendar`, `streakFreeze`, `frame`, `bio`, `photoURL`, `prefs`.
 (`calendar` holds the study sessions people add on the Calendar page.)
+(`streakFreeze` holds streak freezes, `frame` the profile frame people unlock with streak rewards.)
 
 ## 4. Feed posts with songs and videos
 

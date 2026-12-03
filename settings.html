@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="theme-gold.css">
 <script src="customize.js"></script>
 <script src="seasonal.js"></script>
+<script src="streak.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;padding:0 1rem;border-radius:12px;font-size:.86rem;font-weight:600;cursor:pointer;
@@ -77,6 +78,11 @@
 .swatch{display:grid;justify-items:center;gap:.35rem;padding:.45rem .3rem;min-width:72px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;color:var(--mu);font-size:.72rem;}
 .swatch i{width:34px;height:34px;border-radius:50%;}
 .swatch[aria-pressed="true"]{border-color:var(--line2);color:var(--txt);background:rgba(255,255,255,.03);}
+.swatch.locked{text-decoration:none;opacity:.55;}
+.swatch.locked i{filter:grayscale(.6) brightness(.6);display:grid;place-items:center;}
+.swatch.locked i::after{content:"";width:12px;height:12px;background:#f6ecd6;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat;}
+.swatch.locked:hover{opacity:.85;}
+:root{--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");}
 .seg{display:inline-grid;grid-auto-flow:column;padding:4px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);}
 .seg button{border:0;background:none;min-height:36px;padding:0 .9rem;border-radius:9px;cursor:pointer;color:var(--mu);font-size:.82rem;font-weight:600;}
 .seg button[aria-pressed="true"]{background:rgba(var(--acc),.16);color:var(--gold-hi);}
@@ -337,7 +343,9 @@ $("profForm").addEventListener("submit", async e => {
 const P = window.SFPrefs;
 function renderLook() {
   const p = P.get();
-  $("accents").innerHTML = Object.entries(P.ACCENTS).map(([k, a]) => `<button class="swatch" data-a="${k}" aria-pressed="${p.accent === k}"><i style="background:linear-gradient(145deg,rgb(${a.hi}),rgb(${a.acc}) 55%,rgb(${a.lo}))"></i>${a.name}</button>`).join("");
+  $("accents").innerHTML = Object.entries(P.ACCENTS).map(([k, a]) => (P.accentOpen?.(k) ?? true)
+    ? `<button class="swatch" data-a="${k}" aria-pressed="${p.accent === k}"><i style="background:linear-gradient(145deg,rgb(${a.hi}),rgb(${a.acc}) 55%,rgb(${a.lo}))"></i>${a.name}</button>`
+    : `<a class="swatch locked" href="profile.html#rewards" title="Unlocks with a ${a.need}-day study streak"><i style="background:linear-gradient(145deg,rgb(${a.hi}),rgb(${a.acc}) 55%,rgb(${a.lo}))"></i>${a.need}-day streak</a>`).join("");
   $("bgSeg").innerHTML = ["aurora", "dust", "grid", "plain"].map(k => `<button data-v="${k}" aria-pressed="${p.bg === k}">${P.BACKGROUNDS[k]}</button>`).join("");
   $("fontSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === p.font)));
   $("denSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === p.density)));
